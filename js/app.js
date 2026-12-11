@@ -1,6 +1,7 @@
 // Ngôn Ngữ Truyền Kỳ — khung app dùng chung cho mọi ngôn ngữ. Nội dung nằm hết trong data/*.json
 import { S, save, resetAll, today, dayDiff, levelOf, rankOf, QUESTS, dailyRoll, questsDone, addXp, streakNow,
-  courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins } from './store.js';
+  courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markStudied } from './store.js';
+import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, GIFTS, BOND } from './items.js';
 import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -77,7 +78,10 @@ function showLevelUp() {
 const allTracks = () => INDEX.languages.flatMap((l) => l.tracks.map((t) => ({ ...t, lang: l })));
 const allCourses = () => allTracks().flatMap((t) => t.courses.map((c) => ({ ...c, track: t })));
 const TH = () => C.theme;
-const themeIcon = () => (TH().kind === 'factory' ? '🏭' : '🍵');
+const themeIcon = () => TH().icon || (TH().kind === 'factory' ? '🏭' : '🍵');
+const isShop = () => TH().kind !== 'factory';
+const HOME = () => TH().home || (TH().kind === 'factory' ? 'Xưởng' : 'Tiệm');
+const home = () => HOME().toLowerCase();
 const coins = () => courseState(C.id).coins;
 function earn(n, el) { addCoins(C.id, n); if (L) L.coins = (L.coins || 0) + n; if (el) setTimeout(() => xpPop(0, el, '+' + n + ' ' + TH().currency), 160); const c = $('#coinchip b'); if (c) c.textContent = coins(); }
 function shopRank() { const r = TH().ranks; return r[Math.min(r.length - 1, Math.floor(courseState(C.id).owned.length / 2))]; }
@@ -129,7 +133,7 @@ function modeName() { const m = C.modes.find((x) => x.days === courseState(C.id)
 function nav() {
   const due = srsDue(C.id).length;
   const unread = Math.max(0, storyOpen() - courseState(C.id).story.read);
-  const items = [['map', themeIcon(), TH().kind === 'factory' ? 'Xưởng' : 'Tiệm'], ['review', '🔁', 'Ôn tập'], ['chat', '💬', 'Tin nhắn'], ['gym', '🎙️', 'Luyện âm'], ['profile', '👤', 'Hồ sơ']];
+  const items = [['map', themeIcon(), HOME()], ['review', '🔁', 'Ôn tập'], ['chat', '💬', 'Tin nhắn'], ['gym', '🎙️', 'Luyện âm'], ['profile', '👤', 'Hồ sơ']];
   const badge = (k) => (k === 'review' && due ? `<span class="dot">${due > 99 ? '99+' : due}</span>` : k === 'chat' && unread ? `<span class="dot">${unread}</span>` : '');
   return `<div class="nav">${items.map(([k, i, t]) => `<button data-go="${k}" class="${view === k || (k === 'map' && ['shop', 'days'].includes(view)) ? 'on' : ''}"><span class="i">${i}</span>${t}${badge(k)}</button>`).join('')}</div>`;
 }
@@ -139,7 +143,7 @@ function go(v) {
   view = v; lessonOn = false;
   const map = v === 'map';
   if (world3d) world3d.show(map);
-  ({ map: renderMap, review: renderReview, gym: renderGym, profile: renderProfile, worlds: renderWorlds, chat: renderChat, shop: renderShop, days: renderDays, modes: () => renderModes(false) }[v] || renderMap)();
+  ({ map: renderMap, review: renderReview, gym: renderGym, profile: renderProfile, worlds: renderWorlds, chat: renderChat, shop: renderShop, days: renderDays, gift: renderGift, ward: renderWard, spin: renderSpin, night: renderNight, along: renderAlong, modes: () => renderModes(false) }[v] || renderMap)();
 }
 
 // ---------- Màn chào: chọn tuyến ----------
@@ -184,7 +188,7 @@ function renderModes(first) {
     app.innerHTML = `<div class="screen solid" style="padding-top:calc(24px + var(--safe-t))">
       ${first ? '' : '<button class="btn ghost sm" data-go="profile">‹ Quay lại</button>'}
       <div class="h1" style="margin-top:12px">Chọn độ khó phó bản</div>
-      ${cs.upgraded ? `<div class="card" style="border-color:var(--gold)"><b style="color:var(--gold)">📢 Bài học đã lên chuẩn mới</b><div class="small">${esc(C.title)} giờ theo ${esc(C.source)}. Tiền, đồ trong tiệm và truyện vẫn giữ; lịch ngày làm lại từ đầu.</div></div>` : ''}
+      ${cs.upgraded ? `<div class="card" style="border-color:var(--gold)"><b style="color:var(--gold)">📢 Bài học đã lên chuẩn mới</b><div class="small">${esc(C.title)} giờ theo ${esc(C.source)}. Tiền, đồ đã mua và truyện vẫn giữ; lịch ngày làm lại từ đầu.</div></div>` : ''}
       <p class="sub">${themeIcon()} <b style="color:var(--ink)">${esc(TH().name)}</b> · ${esc(C.title)}: ${esc(C.subtitle)}. Cùng một kho bài, máy tự chia theo số ngày. Ngày cuối là ${esc(C.exam.title.replace(/^Trùm cuối:\s*/, ''))} (${C.exam.total} điểm, đạt từ ${C.exam.pass}). ${esc(C.exam.note)}.</p>
       ${C.modes.map((m) => `<div class="mode m${m.days} ${sel === m.days ? 'on' : ''}" data-m="${m.days}">
         <div class="days">${m.days}</div>
@@ -203,7 +207,8 @@ function renderModes(first) {
       if (cs.mode !== sel || first) setMode(C.id, sel);
       if (cs.upgraded) { delete cs.upgraded; save(); }
       PLAN = buildSchedule(C, sel);
-      await ensureWorld(); go('map');
+      await ensureWorld();
+      if (market() && !cay().tut) startTutorial(); else go('map');
     };
   };
   draw();
@@ -229,15 +234,17 @@ function townRefresh() {
   world3d.setTown({ kind: TH().kind, owned: cs.owned, patrons: 2 + Math.floor(cs.owned.length / 2) + Math.min(2, Object.keys(cs.days).length) });
 }
 function buddyLine() {
-  const cs = courseState(C.id), b = TH().buddy, shop = TH().kind === 'shop';
+  const cs = courseState(C.id), b = TH().buddy, shop = isShop();
   const cheapest = TH().builds.filter((x) => !cs.owned.includes(x.id)).sort((a, c) => a.cost - c.cost)[0];
   const unread = storyOpen() - cs.story.read;
   const due = srsDue(C.id).length;
+  dailyRoll();
+  if (market() && !S.daily.lessons && new Date().getHours() >= 20) return 'Tối rồi mà em chưa học bài hôm nay. 15 phút thôi, anh ngồi trông sạp cùng em!';
   if (unread > 0) return `Có tin nhắn mới từ ${esc(Object.values(C.chars).find((c) => c.zh)?.name || 'bạn')}! Vào 💬 đọc nhé.`;
-  if (cheapest && cs.coins >= cheapest.cost) return `Đủ tiền mua ${cheapest.emoji} ${esc(cheapest.name)} rồi! Chạm vào ${shop ? 'tiệm' : 'xưởng'} để nâng cấp.`;
+  if (cheapest && cs.coins >= cheapest.cost) return `Đủ tiền mua ${cheapest.emoji} ${esc(cheapest.name)} rồi! Chạm vào ${home()} để nâng cấp.`;
   if (due >= 10) return `Có ${due} từ sắp quên. Ôn 5 phút để khỏi quên nhé!`;
   if (cheapest) return `Còn ${cheapest.cost - cs.coins}${TH().currency} nữa là mua được ${cheapest.emoji} ${esc(cheapest.name)}.`;
-  return shop ? 'Tiệm mình đẹp nhất ngõ rồi! Giữ chuỗi ngày nhé.' : 'Xưởng chạy hết công suất rồi! Giữ chuỗi ngày nhé.';
+  return shop ? HOME() + ' mình đẹp nhất chợ rồi! Giữ chuỗi ngày nhé.' : 'Xưởng chạy hết công suất rồi! Giữ chuỗi ngày nhé.';
 }
 
 async function renderMap() {
@@ -251,13 +258,13 @@ async function renderMap() {
   const allDone = PLAN.every((x) => cs.days[x.day]?.done);
   dailyRoll();
   const qd = QUESTS.filter((q) => S.daily[q.key] >= q.goal).length;
-  const shop = TH().kind === 'shop';
+  const shop = isShop();
   const nCust = Math.max(5, Math.min(8, Math.round(p.words.length / 3) + 3));
   app.innerHTML = hud() + `
     ${world3d ? '' : `<div class="flat-town">${themeIcon()}<div>${esc(TH().name)}</div></div>`}
     <div class="town-name"><b>${esc(TH().name)}</b><span>${esc(shopRank())} · ${esc(C.world)}</span></div>
     <div class="map-ui">
-      <div class="buddy"><span class="b-face">${TH().buddy.emoji}</span><div class="b-say"><b>${esc(TH().buddy.name)}</b>${buddyLine()}</div></div>
+      <div class="buddy" ${market() ? 'data-go="along"' : ''}><span class="b-face">${buddyFace()}</span><div class="b-say"><b>${esc(TH().buddy.name)}${market() ? ' · ' + esc(BOND[bondLv() - 1].n) : ''}</b>${buddyLine()}</div></div>
       <div class="quest-card">
         <div class="quest-top"><span class="badge">${p.exam ? 'TRÙM CUỐI' : 'NGÀY ' + p.day + '/' + PLAN.length}</span><span class="pace">Ngày thứ ${cal} · ${pace}</span></div>
         <div class="strip">${PLAN.map((x) => `<i class="${dayState(x)} ${x.exam ? 'boss' : ''}"></i>`).join('')}</div>
@@ -271,8 +278,11 @@ async function renderMap() {
         <div class="row2"><button class="btn ghost sm" data-go="shop">🛠️ Nâng cấp</button><button class="btn ghost sm" data-go="days">📅 Lịch ${PLAN.length} ngày</button></div>
       </div>
     </div>` + nav();
-  bindGo();
+  app.insertAdjacentHTML('beforeend', dockHTML());
+  bindGo(); bindDock();
   $('#play').onclick = () => { sfx('tap'); openDay(p.day); };
+  seedStudied(); if (market() && !cay().tut) return startTutorial();
+  setTimeout(() => { if (view !== 'map' || lessonOn || document.querySelector('.modal')) return; checkUnlocks() || checkBond() || eveningPing(); }, 600);
 }
 
 // ---------- Lịch các ngày ----------
@@ -289,10 +299,10 @@ function renderDays() {
 // ---------- Nâng cấp tiệm / xưởng ----------
 function renderShop() {
   if (world3d) world3d.show(false);
-  const cs = courseState(C.id), shop = TH().kind === 'shop';
+  const cs = courseState(C.id), shop = isShop();
   app.innerHTML = hud() + `<div class="screen solid">
-    <div class="h1">🛠️ Nâng cấp ${shop ? 'tiệm' : 'xưởng'}</div>
-    <p class="sub">Học đúng là có tiền: mỗi câu đúng +5${TH().currency}, ${shop ? 'khách vui' : 'lô hàng đạt'} +10${TH().currency}, xong một ngày +50${TH().currency}, trả lời tin nhắn đúng +20${TH().currency}. Đồ mua xong hiện ngay trên ${shop ? 'tiệm' : 'xưởng'} 3D.</p>
+    <div class="h1">🛠️ Nâng cấp ${home()}</div>
+    <p class="sub">Học đúng là có tiền: mỗi câu đúng +5${TH().currency}, ${shop ? 'khách vui' : 'lô hàng đạt'} +10${TH().currency}, xong một ngày +50${TH().currency}, trả lời tin nhắn đúng +20${TH().currency}. Đồ mua xong hiện ngay trên ${home()} 3D.</p>
     <div class="card row"><span style="font-size:30px">💰</span><div class="grow"><b style="font-size:24px;color:var(--gold)">${cs.coins}${TH().currency}</b><div class="small">${esc(shopRank())} · ${cs.owned.length}/${TH().builds.length} món</div></div></div>
     ${TH().builds.map((b) => { const own = cs.owned.includes(b.id), can = cs.coins >= b.cost; return `<div class="build ${own ? 'own' : ''}"><div class="b-emo">${b.emoji}</div><div class="grow"><b>${esc(b.name)}</b><div class="small">${esc(b.desc)}</div></div>${own ? '<span class="pill">✓ Đã có</span>' : `<button class="btn sm ${can ? '' : 'ghost'}" data-buy="${b.id}" ${can ? '' : 'disabled'}>${b.cost}${TH().currency}</button>`}</div>`; }).join('')}
   </div>` + nav();
@@ -436,7 +446,7 @@ let L = null;
 function startLesson(steps, opt) {
   if (!steps.length) { toast('Chưa có gì để luyện ở đây.'); return; }
   lessonOn = true; if (world3d) world3d.show(false);
-  L = { served: 0, coins: 0, steps, i: Math.min(opt.resume || 0, steps.length - 1), combo: 0, maxCombo: 0, ok: 0, total: 0, xp: 0, opt, wrongQ: [], noSpeak: false, bossHp: {}, t0: Date.now() };
+  L = { served: 0, coins: 0, steps, i: Math.min(opt.resume || 0, steps.length - 1), combo: 0, maxCombo: 0, ok: 0, total: 0, xp: 0, opt, wrongQ: [], noSpeak: false, bossHp: {}, t0: Date.now(), tc: Date.now() };
   renderStep();
 }
 function lessonShell(body, foot = '') {
@@ -447,7 +457,7 @@ function lessonShell(body, foot = '') {
     <div class="l-body" id="lb">${body}</div>
     <div class="l-foot" id="lf"><div class="fb" id="fb"></div>${foot}</div></div>`;
   $('#quit').onclick = () => {
-    stopListen(); speechSynthesis?.cancel?.();
+    stopListen(); speechSynthesis?.cancel?.(); addStudyTime();
     if (L.opt.day && !L.opt.exam) { courseState(C.id).prog[L.opt.day] = L.i; save(); toast('Đã lưu chỗ đang học, lúc khác chơi tiếp.'); }
     L = null; go(view === 'map' ? 'map' : view);
   };
@@ -455,7 +465,7 @@ function lessonShell(body, foot = '') {
 function patronFace() { const p = TH().patrons; return p[(L.served + (L.opt.day || 0)) % p.length]; }
 function serveCustomer() {
   L.served++; earn(10);
-  const shop = TH().kind === 'shop';
+  const shop = isShop();
   toast(shop ? `😊 Khách vui, trả thêm 10${TH().currency}!` : `✅ Lô hàng đạt, thưởng 10${TH().currency}!`, 1400);
   const f = $('#pface'); if (f) { f.textContent = shop ? '😊' : '✅'; f.classList.add('pop'); }
 }
@@ -481,7 +491,7 @@ function answer(ok, el, explain = '', step) {
     navigator.vibrate?.(80);
   }
   if (step?.w && L.opt.srs !== false) srsGrade(C.id, step.w, ok);
-  if (L.opt.review && ok !== undefined) { dailyRoll(); S.daily.review++; }
+  if (L.opt.review && ok !== undefined) { dailyRoll(); S.daily.review++; if (ok) cay().week.n++; }
   if (step?.boss) bossHit(ok);
   save();
   showNext();
@@ -497,7 +507,8 @@ function next() { L.i++; if (L.i >= L.steps.length) return finishLesson(); rende
 function renderStep() {
   const s = L.steps[L.i];
   if ((s.kind === 'speak' || s.kind === 'speak-s') && L.noSpeak) return next();
-  ({ tones: stTones, 'tone-q': stToneQ, learn: stLearn, 'q-mean': stMCQ, 'q-listen': stMCQ, 'q-rev': stMCQ, 'q-tone': stMCQ, speak: stSpeak, 'speak-s': stSpeak,
+  restCheck();
+  ({ al: stAl, tones: stTones, 'tone-q': stToneQ, learn: stLearn, 'q-mean': stMCQ, 'q-listen': stMCQ, 'q-rev': stMCQ, 'q-tone': stMCQ, speak: stSpeak, 'speak-s': stSpeak,
     'g-learn': stGLearn, 'g-order': stOrder, 'g-fill': stFill, 'boss-intro': stBossIntro, x: stExamQ })[s.kind](s);
 }
 
@@ -542,7 +553,7 @@ function stLearn(s) {
   say(w.text);
   $('#snd').onclick = () => say(w.text); $('#slow').onclick = () => say(w.text, true);
   if (w.ex) $('#exs').onclick = () => say(w.ex.text);
-  if (isNew) { srsGrade(C.id, w.id, true); save(); }
+  if (isNew && L.opt.srs !== false) { srsGrade(C.id, w.id, true); save(); }
   showNext('Nhớ rồi ▶');
 }
 // --- Trắc nghiệm từ
@@ -556,7 +567,7 @@ function stMCQ(s) {
   } else if (s.kind === 'q-listen') {
     kicker = 'Nghe chọn chữ'; title = 'Bạn nghe thấy từ nào?';
     prompt = `<button class="sound big" id="snd">🔊</button><div style="text-align:center"><button id="slow" class="small" style="color:var(--gold);font-weight:800">🐢 nghe chậm</button></div>`; play = w.text;
-    opts = shuffle([w, ...distractors(w, 3, 'text', r)], r).map((x) => ({ v: x.id, html: `<span class="han">${esc(x.text)}</span>` })); ans = w.id; cols = 'g2';
+    opts = shuffle([w, ...(s.pool ? s.pool.filter((id) => id !== w.id).map((id) => C._w[id]) : distractors(w, 3, 'text', r))], r).map((x) => ({ v: x.id, html: `<span class="han">${esc(x.text)}</span>` })); ans = w.id; cols = 'g2';
   } else if (s.kind === 'q-rev') {
     kicker = 'Dịch sang ' + C.langName; title = `Chọn chữ có nghĩa: <span style="color:var(--gold)">"${esc(w.mean)}"</span>`;
     prompt = `<div class="word-hero"><div class="emoji" style="font-size:72px">${w.emoji || '❓'}</div></div>`;
@@ -619,8 +630,8 @@ function stSpeak(s) {
   const finish = (score, html) => {
     tries++;
     $('#res').innerHTML = ring(score) + html;
-    const ok = score >= 70;
-    if (ok) { dailyRoll(); S.daily.speak++; }
+    const ok = score >= (L.opt.tut ? 45 : 70);
+    if (ok) { dailyRoll(); S.daily.speak++; readHook(); }
     const lf = $('#lf'); lf.className = 'l-foot ' + (ok ? 'ok' : 'bad');
     $('#fb').innerHTML = ok ? (score >= 90 ? 'Phát âm chuẩn!' : 'Đạt rồi!') : 'Chưa đạt, nghe mẫu rồi thử lại nhé';
     if (ok) { L.ok++; L.total++; L.combo++; const g = Math.round(15 * mult() * modeXp()); L.xp += g; gainXp(g, $('#mic')); earn(8, $('#mic')); if (L.ok % 4 === 0) serveCustomer(); sfx('ok'); if (s.w) srsGrade(C.id, s.w, true); }
@@ -717,7 +728,7 @@ function bossBar(uid) {
 function stBossIntro(s) {
   const u = C._u[s.unit];
   L.bossHp[s.unit] = 100;
-  lessonShell(s.unit === '__exam' ? `<div class="result"><div class="big">👹</div><div class="h1">${esc(u.title)}</div><p class="sub"></p></div>` : `<div class="result"><div class="big">${TH().kind === 'shop' ? '🧐' : '🚨'}</div><div class="h1">${TH().kind === 'shop' ? 'Khách khó tính tới!' : 'Lô hàng gấp!'}</div><p class="sub">${esc(u.icon)} ${esc(u.title)}: ${s.n} câu liền, trả lời đúng để làm ${TH().kind === 'shop' ? 'khách hài lòng' : 'kịp giao hàng'}. Sai một câu là thanh kiên nhẫn hồi lại.</p></div>`);
+  lessonShell(s.unit === '__exam' ? `<div class="result"><div class="big">👹</div><div class="h1">${esc(u.title)}</div><p class="sub"></p></div>` : `<div class="result"><div class="big">${isShop() ? '🧐' : '🚨'}</div><div class="h1">${isShop() ? 'Khách khó tính tới!' : 'Lô hàng gấp!'}</div><p class="sub">${esc(u.icon)} ${esc(u.title)}: ${s.n} câu liền, trả lời đúng để làm ${isShop() ? 'khách hài lòng' : 'kịp giao hàng'}. Sai một câu là thanh kiên nhẫn hồi lại.</p></div>`);
   sfx('up');
   showNext('Chiến! ⚔️');
 }
@@ -746,16 +757,20 @@ function finishLesson() {
     dailyRoll(); S.daily.lessons++;
     save();
   }
+  addStudyTime();
+  if (o.tut) { const c = cay(); if (!c.tut) { c.tut = true; addCoins(C.id, 100); L.coins = (L.coins || 0) + 100; save(); } }
+  const extra = o.tut ? ['🔑 Chìa khoá sạp: từ giờ sạp là của em', '💰 Thưởng mở hàng +100' + TH().currency] : cayAfter(o, acc);
   L.done = true; sfx('up'); confetti(stars * 40);
   if (L.pendingUp) setTimeout(showLevelUp, 900);
   app.innerHTML = `<div class="lesson"><div class="l-body"><div class="result">
     <div class="big">${stars === 3 ? '🏆' : stars === 2 ? '🎖️' : '🎉'}</div>
-    <div class="h1">${o.day ? (TH().kind === 'shop' ? 'Đóng cửa ngày ' : 'Hết ca ngày ') + o.day + '!' : esc(o.title) + ' xong!'}</div>
+    <div class="h1">${o.day ? (isShop() ? 'Đóng cửa ngày ' : 'Hết ca ngày ') + o.day + '!' : esc(o.title) + ' xong!'}</div>
     <div class="stars">${[1, 2, 3].map((k) => `<span class="${k <= stars ? '' : 'off'}">⭐</span>`).join('')}</div>
-    <div class="stat-grid"><div class="stat"><b style="color:var(--gold)">+${L.coins || 0}${TH().currency}</b><span>${L.served} ${TH().kind === 'shop' ? 'khách vui' : 'lô đạt'}</span></div><div class="stat"><b style="color:var(--blue)">+${L.xp + bonus}</b><span>XP</span></div><div class="stat"><b style="color:var(--jade)">${Math.round(acc * 100)}%</b><span>Chính xác</span></div><div class="stat"><b style="color:#ff9a5a">🔥${L.maxCombo}</b><span>Combo</span></div></div>
+    <div class="stat-grid"><div class="stat"><b style="color:var(--gold)">+${L.coins || 0}${TH().currency}</b><span>${L.served} ${isShop() ? 'khách vui' : 'lô đạt'}</span></div><div class="stat"><b style="color:var(--blue)">+${L.xp + bonus}</b><span>XP</span></div><div class="stat"><b style="color:var(--jade)">${Math.round(acc * 100)}%</b><span>Chính xác</span></div><div class="stat"><b style="color:#ff9a5a">🔥${L.maxCombo}</b><span>Combo</span></div></div>
     <p class="sub">⏱ ${mins} phút${o.day && bonus ? ' · thưởng xong ngày +100 XP, +50' + TH().currency : ''}</p>
-    <div class="buddy" style="text-align:left"><span class="b-face">${TH().buddy.emoji}</span><div class="b-say"><b>${esc(TH().buddy.name)}</b>${stars === 3 ? 'Giỏi quá! Hôm nay ai cũng khen.' : stars === 2 ? 'Tốt lắm! Mai cố thêm chút nữa nhé.' : 'Không sao, vào Ôn tập luyện lại mấy từ hay sai nhé.'}</div></div>
-  </div></div><div class="l-foot"><button class="btn jade" id="back">${o.backTo ? 'Xong' : TH().kind === 'shop' ? 'Về tiệm' : 'Về xưởng'}</button></div></div>`;
+    ${extra.length ? `<div class="card rew">${extra.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}
+    <div class="buddy" style="text-align:left"><span class="b-face">${buddyFace()}</span><div class="b-say"><b>${esc(TH().buddy.name)}</b>${o.tut ? 'Mặc cả được rồi đấy! Chìa khoá sạp đây, mai anh dạy tiếp.' : o.night ? 'Ca đêm vất vả rồi. Từ cũ nhớ chắc hơn rồi đấy!' : stars === 3 ? 'Giỏi quá! Hôm nay ai cũng khen.' : stars === 2 ? 'Tốt lắm! Mai cố thêm chút nữa nhé.' : 'Không sao, vào Ôn tập luyện lại mấy từ hay sai nhé.'}</div></div>
+  </div></div><div class="l-foot"><button class="btn jade" id="back">${o.backTo ? 'Xong' : 'Về ' + home()}</button></div></div>`;
   $('#back').onclick = () => { L = null; go(o.backTo || 'map'); };
 }
 
@@ -943,11 +958,14 @@ function renderProfile() {
   const voiceOk = hasTTS(C.speech.tts);
   app.innerHTML = hud() + `<div class="screen">
     <div class="card" style="text-align:center;background:linear-gradient(160deg,rgba(255,209,102,.18),var(--card))">
-      <div style="font-size:54px">🧙‍♀️</div><div class="h1">${esc(S.name || 'Hiệp khách')}</div>
+      <div style="font-size:54px">${cay().eq.o ? IT[cay().eq.o].e : '🙋‍♀️'}</div><div class="h1">${esc(S.name || 'Hiệp khách')}</div>
       <div style="color:var(--gold);font-weight:900">Cấp ${Lv.level} · ${rankOf(Lv.level)}</div>
       <div class="bar gold" style="margin:10px 0 4px"><i style="width:${(Lv.into / Lv.need) * 100}%"></i></div><div class="small">${Lv.into}/${Lv.need} XP lên cấp</div>
       <div class="stat-grid" style="margin-bottom:0"><div class="stat"><b>🔥${streakNow()}</b><span>Chuỗi ngày</span></div><div class="stat"><b>${C.words.filter((w) => srsSeen(C.id, w.id)).length}</b><span>Từ đã học</span></div><div class="stat"><b>${cs.exam.best || '–'}</b><span>Điểm thi cao nhất</span></div></div>
     </div>
+    <div class="card"><div class="q-kicker">Hồ sơ sạp</div><div class="stat-grid g4" style="margin:0"><div class="stat"><b>${assets().toLocaleString('vi-VN')}${TH().currency}</b><span>Tài sản</span></div><div class="stat"><b>${owned()}/${ALL_ITEMS.length}</b><span>Tủ đồ</span></div><div class="stat"><b style="font-size:17px">💛 ${esc(BOND[bondLv() - 1].n)}</b><span>Với A Long</span></div><div class="stat"><b>${cay().week.n}</b><span>Từ ôn đúng tuần này</span></div></div>${cay().badges.includes('night') ? '<div class="small" style="margin-top:8px">Huy hiệu: 🌙 Ca đêm</div>' : ''}
+      <button class="btn jade" id="share" style="margin-top:12px" ${opened('card') ? '' : 'disabled'}>${opened('card') ? '📤 Gửi ảnh hồ sơ cho bạn (Zalo)' : '🔒 Ảnh hồ sơ mở vào ngày học thứ 5'}</button>
+      <div class="small" style="margin-top:8px">Mời bạn, thăm sạp nhau, bảng thi đua: đang chờ làm máy chủ, sắp có.</div></div>
     <div class="card"><div class="q-kicker">Độ thuộc theo chặng</div>${C.units.map((u) => `<div class="row" style="margin:10px 0"><span style="font-size:22px">${u.icon}</span><div class="grow"><div class="small" style="color:var(--ink);font-weight:700">${esc(u.title)}</div><div class="bar" style="margin-top:4px"><i style="width:${mastery(C.id, u.words) * 100}%;background:${u.color}"></i></div></div><b class="small">${Math.round(mastery(C.id, u.words) * 100)}%</b></div>`).join('')}</div>
     <div class="card"><div class="q-kicker">Phó bản</div><div class="row"><div class="grow"><b>${esc(modeName())}</b><div class="small">Bắt đầu ${esc(cs.start || '')}</div></div><button class="btn ghost sm" data-go="modes">Đổi</button></div>
       <button class="btn red" id="exam" style="margin-top:12px">Luyện thi: ${esc(C.exam.title.replace(/^Trùm cuối:\s*/, ''))} 👹</button>
@@ -965,6 +983,7 @@ function renderProfile() {
   bindGo();
   app.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { const k = b.dataset.k; if (k === 'rate') S.settings.rate = S.settings.rate < 0.8 ? 0.85 : 0.6; else S.settings[k] = !S.settings[k]; save(); renderProfile(); }));
   $('#exam').onclick = () => startExam(null);
+  if (opened('card')) $('#share').onclick = shareCard;
   $('#test').onclick = async () => {
     say(C.words[0].ex?.text || C.words[0].text);
     if (hasASR) { $('#testres').innerHTML += '<br>🎤 Nói "你好" …'; try { const a = await listen(C.speech.asr, 4000); $('#testres').innerHTML += '<br>Máy nghe: ' + esc(a[0]?.text || '(không có)'); } catch (e) { $('#testres').innerHTML += '<br>Micro: ' + esc(e.message); } }
@@ -977,12 +996,337 @@ function renderProfile() {
 function renderWorlds() {
   if (world3d) world3d.show(false);
   const curT = C.track;
-  app.innerHTML = hud() + `<div class="screen solid"><div class="h1">🔀 Con đường & cấp học</div><p class="sub">Mỗi con đường có tiệm/xưởng, tiền và tiến độ riêng, đổi qua lại không mất gì. Thi đạt cấp này thì sang cấp sau.</p>
+  app.innerHTML = hud() + `<div class="screen solid"><div class="h1">🔀 Con đường & cấp học</div><p class="sub">Mỗi con đường có sạp/xưởng, tiền và tiến độ riêng, đổi qua lại không mất gì. Thi đạt cấp này thì sang cấp sau.</p>
     ${allTracks().map((t) => `<div class="q-kicker" style="margin-top:14px">${t.icon} ${esc(t.name)} · ${esc(t.game)}</div>` + t.courses.map((c, i) => { const st = S.courses[c.id]; const done = st ? Object.values(st.days || {}).filter((d) => d.done).length : 0; return `<div class="world-item ${c.soon ? 'lock' : ''} ${c.id === C.id ? 'on' : ''}" data-c="${c.soon ? '' : c.id}"><div class="num">${i + 1}</div><div class="grow"><b>${esc(c.title)} · ${esc(c.world)}</b><div class="small">${c.words} từ${c.soon ? ' · đang xây' : c.id === C.id ? ' · đang học' : st?.mode ? ' · đã học ' + done + ' ngày' : ''}</div></div>${c.soon ? '🔒' : c.id === C.id ? '✅' : '▶'}</div>`; }).join('')).join('')}
   </div>` + nav();
   bindGo();
   app.querySelectorAll('[data-c]').forEach((el) => el.dataset.c && el.dataset.c !== C.id && (el.onclick = async () => { S.active = el.dataset.c; save(); await loadCourse(S.active); courseState(C.id).mode ? go('map') : renderModes(true); }));
 }
+// ================= ĐI BUÔN: A Long, 5 phút đầu, quà ngày, tủ đồ, vòng quay, chợ đêm, hồ sơ =================
+// Mọi phần thưởng chỉ đến từ học. Không có chỗ nạp tiền thật. Vé quay tối đa 3/ngày gộp mọi nguồn.
+const market = () => TH().kind === 'market';
+const IT = Object.fromEntries(ALL_ITEMS.map((x) => [x.id, x]));
+function buddyFace(cls = '') { const b = TH().buddy; return b.img ? `<img class="al-face ${cls}" src="${b.img}" alt="${esc(b.name)}">` : b.emoji; }
+function charFace(c) { return c.img ? `<img class="al-face" src="${c.img}" alt="">` : c.emoji; }
+function modal(html, btns) {
+  const d = document.createElement('div'); d.className = 'modal';
+  d.innerHTML = `<div class="m-box">${html}<div class="m-btns">${btns.map((b, i) => `<button class="btn ${b.cls || ''}" data-i="${i}">${b.t}</button>`).join('')}</div></div>`;
+  d.querySelectorAll('[data-i]').forEach((x) => (x.onclick = () => { d.remove(); btns[+x.dataset.i].fn?.(); }));
+  document.body.appendChild(d); return d;
+}
+function alBubble(zh, py, vi) {
+  return `<div class="al-talk">${buddyFace()}<div class="al-bub"><b>${esc(TH().buddy.name)}</b>${zh ? `<div class="han" data-al="${esc(zh)}">${esc(zh)} <span class="al-snd">🔊</span></div>` : ''}${zh && py && S.settings.pinyin ? `<div class="py">${pyLine(py)}</div>` : ''}<div class="vi">${vi}</div></div></div>`;
+}
+function bindAl(root = document) { root.querySelectorAll('[data-al]').forEach((x) => (x.onclick = () => say(x.dataset.al))); }
+
+// --- mở dần tính năng trong 7 ngày
+const FEAT = [
+  { id: 'stall', d: 1, e: '🧥', n: 'Sạp nhỏ', t: 'Bán cho những khách đầu tiên' },
+  { id: 'ward', d: 2, e: '👗', n: 'Tủ đồ', t: 'Tặng bộ áo đầu tiên' },
+  { id: 'spin', d: 3, e: '🎡', n: 'Vòng quay', t: 'Tặng 3 vé quay' },
+  { id: 'bond', d: 4, e: '🤝', n: 'Bạn hàng', t: 'Mỗi tối A Long nhắn cho chị' },
+  { id: 'card', d: 5, e: '📇', n: 'Hồ sơ của chị', t: 'Gửi ảnh hồ sơ khoe bạn' },
+  { id: 'new', d: 6, e: '📦', n: 'Hàng mới về', t: 'A Long dẫn đi xem hàng (chương truyện)' },
+  { id: 'fair', d: 7, e: '🎪', n: 'Hội chợ cuối tuần', t: 'Quà tuần: áo hiếm' },
+];
+function seedStudied() { const c = cay(); if (c.studied.length || c._seed) return; c._seed = 1; const ds = new Set(); Object.values(S.courses).forEach((x) => Object.values(x.days || {}).forEach((d) => d.date && ds.add(d.date))); c.studied = [...ds].sort(); save(); }
+function dayNo() { const c = cay(); return Math.max(1, c.studied.length + (c.studied.includes(today()) ? 0 : 1)); }
+const opened = (id) => cay().unl.includes(id);
+function checkUnlocks() {
+  const c = cay(), n = dayNo(), fresh = FEAT.filter((f) => f.d <= n && !c.unl.includes(f.id));
+  if (!fresh.length) return false;
+  const lines = [];
+  fresh.forEach((f) => {
+    c.unl.push(f.id);
+    if (f.id === 'ward') { giveItem('sFirst'); c.eq.o = c.eq.o || 'sFirst'; lines.push('🎽 Áo đồng phục sạp đã vào tủ đồ'); }
+    if (f.id === 'spin') { const g = grantTk(3, 'mở vòng quay'); lines.push(`🎟️ +${g} vé quay`); }
+  });
+  save();
+  modal(`<div class="m-kick">Ngày ${n} · Mở khoá mới</div>${fresh.map((f) => `<div class="unl"><span>${f.e}</span><div><b>${esc(f.n)}</b><div class="small">${esc(f.t)}</div></div></div>`).join('')}${lines.length ? `<div class="small" style="margin-top:8px;color:var(--gold)">${lines.join('<br>')}</div>` : ''}
+    ${alBubble('', '', n === 1 ? 'Sạp của em đây! Mỗi ngày học xong là có thứ mới mở, mai lại có quà để mong.' : 'Hôm nay có món mới cho em đấy. Học xong bài chính rồi ghé xem nhé!')}`, [{ t: 'Xem ngay', cls: 'jade', fn: () => go('map') }]);
+  return true;
+}
+
+// --- độ thân với A Long: chỉ tăng nhờ ngày học và câu đọc đạt
+function passed(id) { const s = S.courses[id]; return !!(s && s.exam && s.exam.passed); }
+function bondLv() { const c = cay(); let l = 1; if (c.studied.length >= 3) l = 2; if (l >= 2 && c.readOk >= 100) l = 3; if (l >= 3 && passed('zh-hsk2')) l = 4; if (l >= 4 && passed('zh-hsk3')) l = 5; return l; }
+function checkBond() {
+  const c = cay(), l = bondLv(); if (!c.bondSeen) c.bondSeen = 1;
+  if (l <= c.bondSeen) return false;
+  c.bondSeen = l; save(); sfx('up'); confetti(80);
+  const b = BOND[l - 1];
+  modal(`<div class="m-kick">Thân hơn với A Long</div><div class="h1" style="text-align:center">${esc(b.n)}</div>${alBubble(...BONDSAY[l - 2], `Mở: ${esc(b.unlock)}.`)}`, [{ t: 'Tuyệt', cls: 'jade' }]);
+  bindAl(); return true;
+}
+const BONDSAY = [['你好，我的朋友！', 'nǐ hǎo, wǒ de péng you!'], ['我们是朋友了。', 'wǒ men shì péng you le.'], ['你是我的好朋友。', 'nǐ shì wǒ de hǎo péng you.'], ['我很想你。', 'wǒ hěn xiǎng nǐ.']];
+const EVE = [['今天你学汉语了吗？', 'jīn tiān nǐ xué hàn yǔ le ma?', 'Hôm nay em học tiếng Trung chưa?'], ['你今天卖了多少件衣服？', 'nǐ jīn tiān mài le duō shao jiàn yī fu?', 'Hôm nay em bán được bao nhiêu chiếc áo?'], ['明天我们去看新衣服，好吗？', 'míng tiān wǒ men qù kàn xīn yī fu, hǎo ma?', 'Mai mình đi xem hàng mới nhé?']];
+
+// Bạn hàng trở lên: tối (từ 18h) A Long nhắn 1 tin trong app, mỗi ngày 1 lần
+function eveningPing() {
+  const c = cay(); if (!market() || !opened('bond') || new Date().getHours() < 18 || c.eve === today()) return false;
+  c.eve = today(); save();
+  const m = EVE[(c.studied.length + new Date().getDate()) % EVE.length];
+  modal(`<div class="m-kick">💬 Tin nhắn tối</div>${alBubble(m[0], m[1], esc(m[2]) + (S.daily.lessons ? '' : '<br><b>Em chưa học bài hôm nay đấy, 15 phút thôi!</b>'))}`, S.daily.lessons ? [{ t: 'Trả lời: 好的！', cls: 'jade' }] : [{ t: 'Để sau', cls: 'ghost' }, { t: 'Học ngay', cls: 'jade', fn: () => openDay(currentDay(C.id, PLAN)) }]);
+  bindAl(); return true;
+}
+// --- đồ + vé
+function giveItem(id) { const c = cay(), it = IT[id], dup = !!c.inv[id]; c.inv[id] = (c.inv[id] || 0) + 1; if (dup) c.shard += { c: 1, r: 3, e: 10 }[it.r]; save(); return { it, dup }; }
+function giveRandom(r, t) { const c = cay(); const pool = ITEMS.filter((x) => x.r === r && (!t || x.t === t)); const fresh = pool.filter((x) => !c.inv[x.id]); const p = (fresh.length ? fresh : pool); return giveItem(p[Math.floor(Math.random() * p.length)].id); }
+function owned() { return Object.keys(cay().inv).length; }
+function tkLeft() { return TK_CAP - cay().d.tk; }
+
+// --- quà hằng ngày
+function giftReady() { dailyRoll(); return S.daily.lessons > 0 && cay().gift.last !== today(); }
+function renderGift() {
+  if (world3d) world3d.show(false);
+  const c = cay(), ready = giftReady(), s = streakNow();
+  app.innerHTML = hud() + `<div class="screen solid">
+    <div class="h1">🎁 Quà hằng ngày</div><p class="sub">Học xong bài hôm nay mới nhận quà. Bỏ 1 ngày thì quà đứng yên, không quay về ngày 1.</p>
+    <div class="gift-row">${GIFTS.map((g, i) => `<div class="gift ${i < c.gift.i ? 'got' : ''} ${i === c.gift.i ? 'cur' : ''}"><small>Ngày ${i + 1}</small><span>${g.e}</span><b>${esc(g.t)}</b></div>`).join('')}</div>
+    <button class="btn ${ready ? '' : 'ghost'}" id="claim" ${ready ? '' : 'disabled'}>${ready ? 'Nhận quà ngày ' + (c.gift.i + 1) + ' 🎁' : c.gift.last === today() ? 'Đã nhận hôm nay, mai quay lại nhé' : 'Học xong bài hôm nay để nhận'}</button>
+    <div class="card" style="margin-top:14px"><div class="q-kicker">Chuỗi ngày 🔥${s}</div>
+      ${[[7, 'sFrame'], [30, 'sNight'], [100, 'sGold']].map(([m, id]) => `<div class="row" style="margin:8px 0"><span style="font-size:28px">${IT[id].e}</span><div class="grow"><b>${m} ngày</b> · ${esc(IT[id].n)}<div class="bar gold" style="margin-top:4px"><i style="width:${Math.min(100, (s / m) * 100)}%"></i></div></div>${c.miles.includes(m) ? '✅' : `<b class="small">${Math.min(s, m)}/${m}</b>`}</div>`).join('')}
+      <div class="small" style="margin-top:6px">+1 vé quay mỗi 7 ngày chuỗi. 🛌 Phiếu nghỉ: <b style="color:var(--ink)">${c.frz}</b> (giữ chuỗi khi bận, tối đa ${FRZ_WEEK} phiếu/tuần, máy tự dùng khi chị lỡ 1 ngày).</div></div>
+  </div>` + nav();
+  bindGo();
+  if (ready) $('#claim').onclick = () => {
+    const g = GIFTS[c.gift.i]; let msg = g.e + ' ' + g.t;
+    if (g.k === 'coin') addCoins(C.id, g.n);
+    else if (g.k === 'tk') { const got = grantTk(g.n, 'quà ngày'); if (got < g.n) msg += ` (hôm nay đủ ${TK_CAP} vé rồi, nhận ${got})`; }
+    else if (g.k === 'frz') c.frz++;
+    else { const { it, dup } = giveRandom('r', 'o'); msg = `${it.e} ${it.n}${dup ? ' (trùng, đổi thành mảnh)' : ''}`; }
+    c.gift.i = (c.gift.i + 1) % GIFTS.length; c.gift.last = today(); save();
+    sfx('up'); confetti(90); toast('🎁 ' + msg, 2600); renderGift();
+  };
+}
+function streakRewards() {
+  const c = cay(), s = streakNow(), out = [];
+  [[7, 'sFrame'], [30, 'sNight'], [100, 'sGold']].forEach(([m, id]) => { if (s >= m && !c.miles.includes(m)) { c.miles.push(m); giveItem(id); out.push(`${IT[id].e} Chuỗi ${m} ngày: ${IT[id].n}`); } });
+  if (s > 0 && s % 7 === 0 && c.tk7 !== s) { c.tk7 = s; const g = grantTk(1, 'chuỗi 7 ngày'); if (g) out.push('🎟️ +1 vé: tròn ' + s + ' ngày chuỗi'); }
+  save(); return out;
+}
+
+// --- tủ đồ
+let wardTab = 'o';
+function renderWard() {
+  if (world3d) world3d.show(false);
+  if (!opened('ward')) { toast('👗 Tủ đồ mở vào ngày học thứ 2'); go('map'); return; }
+  const c = cay(), rk = (x) => (x.how ? 0 : { e: 1, r: 2, c: 3 }[x.r]), on = (x) => (x.t === 'o' ? c.eq.o === x.id : c.eq.d.includes(x.id));
+  const list = ALL_ITEMS.filter((x) => x.t === wardTab).sort((a, b) => on(b) - on(a) || !!c.inv[b.id] - !!c.inv[a.id] || rk(a) - rk(b));
+  app.innerHTML = hud() + `<div class="screen solid">
+    <div class="h1">👗 Tủ đồ</div><p class="sub">Chạm món đã có để mặc / bày lên sạp (tối đa 6 món). Đồ chỉ để đẹp, không làm bài dễ hơn. 🧩 Mảnh: <b style="color:var(--gold)">${c.shard}</b> · 10 mảnh đổi 1 món thường/hiếm tự chọn.</p>
+    <div class="seg"><button data-w="o" class="${wardTab === 'o' ? 'on' : ''}">Trang phục</button><button data-w="d" class="${wardTab === 'd' ? 'on' : ''}">Đồ bày sạp</button></div>
+    <div class="items">${list.map((x) => { const has = !!c.inv[x.id], on = wardTab === 'o' ? c.eq.o === x.id : c.eq.d.includes(x.id); return `<button class="item r-${x.r} ${has ? '' : 'no'} ${on ? 'on' : ''}" data-it="${x.id}"><span>${has ? x.e : '❔'}</span><b>${has ? esc(x.n) : esc(RNAME[x.r])}</b>${x.how && !has ? `<small>${esc(x.how)}</small>` : has && c.inv[x.id] > 1 ? `<small>x${c.inv[x.id]}</small>` : ''}</button>`; }).join('')}</div>
+    <p class="small" style="text-align:center">${owned()}/${ALL_ITEMS.length} món · ${on2()}</p>
+  </div>` + nav();
+  function on2() { return c.eq.o ? 'Đang mặc ' + IT[c.eq.o].e : 'Chưa mặc món nào'; }
+  bindGo();
+  app.querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => { wardTab = b.dataset.w; renderWard(); }));
+  app.querySelectorAll('[data-it]').forEach((b) => (b.onclick = () => {
+    const x = IT[b.dataset.it];
+    if (c.inv[x.id]) {
+      if (x.t === 'o') c.eq.o = c.eq.o === x.id ? null : x.id;
+      else if (c.eq.d.includes(x.id)) c.eq.d = c.eq.d.filter((i) => i !== x.id);
+      else { if (c.eq.d.length >= 6) c.eq.d.shift(); c.eq.d.push(x.id); }
+      save(); sfx('tap'); renderWard(); return;
+    }
+    if (x.how) { toast(`${x.n}: nhận khi ${x.how.toLowerCase()}`); return; }
+    if (x.r === 'e') { toast('Đồ Quý chỉ có từ vòng quay (lượt 40 chắc chắn ra)'); return; }
+    if (c.shard < 10) { toast(`Cần 10 mảnh để đổi (đang có ${c.shard}). Quay trùng đồ sẽ ra mảnh.`); return; }
+    if (!confirm(`Đổi 10 mảnh lấy ${x.e} ${x.n}?`)) return;
+    c.shard -= 10; giveItem(x.id); sfx('up'); confetti(50); renderWard();
+  }));
+}
+
+// --- vòng quay
+let spinLast = null;
+function renderSpin() {
+  const lp = spinLast; spinLast = null;
+  if (world3d) world3d.show(false);
+  if (!opened('spin')) { toast('🎡 Vòng quay mở vào ngày học thứ 3'); go('map'); return; }
+  const c = cay(), canEx = !c.d.exch && coins() >= 300 && tkLeft() > 0;
+  app.innerHTML = hud() + `<div class="screen solid">
+    <div class="h1">🎡 Vòng quay đồ đẹp</div>
+    <div class="spin-stage"><div class="spin-card ${lp ? 'flip' : ''}" id="card"><div class="face back">🎁</div><div class="face front ${lp ? lp.cls : ''}" id="front">${lp ? lp.html : ''}</div></div></div>
+    <div class="row" style="justify-content:center;gap:10px;margin-bottom:12px"><span class="pill">🎟️ ${c.tk} vé</span><span class="pill">Hôm nay ${c.d.tk}/${TK_CAP} vé</span><span class="pill">🧩 ${c.shard} mảnh</span></div>
+    <button class="btn" id="roll" ${c.tk ? '' : 'disabled'}>${c.tk ? 'Quay 1 vé 🎡' : 'Hết vé, học để kiếm vé'}</button>
+    <button class="btn ghost sm" id="ex" style="margin-top:10px" ${canEx ? '' : 'disabled'}>${c.d.exch ? 'Hôm nay đã đổi tệ lấy vé' : !tkLeft() ? `Hôm nay đủ ${TK_CAP} vé rồi, mai đổi tiếp` : coins() < 300 ? `Cần 300${TH().currency} để đổi 1 vé` : `Đổi 300${TH().currency} lấy 1 vé (mỗi ngày 1 lần)`}</button>
+    <div class="card" style="margin-top:14px"><div class="q-kicker">Tỉ lệ công khai</div>
+      ${['c', 'r', 'e'].map((r) => `<div class="row" style="margin:6px 0"><b class="rt r-${r}">${RNAME[r]}</b><div class="bar grow"><i class="r-${r}" style="width:${RATE[r]}%"></i></div><b>${RATE[r]}%</b></div>`).join('')}
+      <div class="small">Lượt thứ ${PITY.r} chắc chắn ra món Hiếm (còn <b style="color:var(--ink)">${PITY.r - c.pity.r}</b> lượt) · lượt thứ ${PITY.e} chắc chắn ra món Quý (còn <b style="color:var(--ink)">${PITY.e - c.pity.e}</b> lượt). Trùng đồ thành mảnh.</div></div>
+    <div class="card"><div class="q-kicker">Vé chỉ đến từ học</div><div class="small" style="line-height:1.7">+1 vé học xong bài ngày · +1 vé đọc đạt 5 câu · +1 vé mỗi 7 ngày chuỗi · quà ngày · 300${TH().currency} đổi 1 vé<br><b style="color:var(--gold)">Tối đa ${TK_CAP} vé mỗi ngày, tính gộp mọi nguồn.</b> Không có chỗ nạp tiền thật.</div></div>
+  </div>` + nav();
+  bindGo();
+  if (c.tk) $('#roll').onclick = () => {
+    $('#roll').disabled = true;
+    c.pity.r++; c.pity.e++;
+    let r; if (c.pity.e >= PITY.e) r = 'e'; else if (c.pity.r >= PITY.r) r = Math.random() < RATE.e / (RATE.e + RATE.r) ? 'e' : 'r';
+    else { const x = Math.random() * 100; r = x < RATE.e ? 'e' : x < RATE.e + RATE.r ? 'r' : 'c'; }
+    if (r !== 'c') c.pity.r = 0; if (r === 'e') c.pity.e = 0;
+    c.tk--; c.pulls++;
+    const pool = ITEMS.filter((x) => x.r === r), pk = pool[Math.floor(Math.random() * pool.length)];
+    const { it, dup } = giveItem(pk.id);
+    $('#front').className = 'face front r-' + it.r; $('#front').innerHTML = `<span>${it.e}</span><b>${esc(it.n)}</b><small>${RNAME[it.r]}${dup ? ' · trùng → +' + { c: 1, r: 3, e: 10 }[it.r] + ' mảnh' : ' · món mới!'}</small>`;
+    sfx('tap'); $('#card').classList.add('flip');
+    setTimeout(() => { sfx(it.r === 'c' ? 'ok' : 'up'); if (it.r !== 'c') confetti(it.r === 'e' ? 160 : 70); }, 700);
+    setTimeout(() => { if (view !== 'spin') return; spinLast = { cls: $('#front').className.replace('face front', ''), html: $('#front').innerHTML }; renderSpin(); }, 1300);
+  };
+  if (canEx) $('#ex').onclick = () => { if (!confirm(`Đổi 300${TH().currency} lấy 1 vé quay?`)) return; c.d.exch = true; addCoins(C.id, -300); grantTk(1, 'đổi tệ'); sfx('ok'); renderSpin(); };
+}
+
+// --- A Long + độ thân
+function renderAlong() {
+  if (world3d) world3d.show(false);
+  const c = cay(), l = bondLv(), b = TH().buddy;
+  const prog = [`${Math.min(3, c.studied.length)}/3`, `${Math.min(100, c.readOk)}/100`, passed('zh-hsk2') ? 'đã qua' : 'chưa qua', passed('zh-hsk3') ? 'đã qua' : 'chưa qua'];
+  app.innerHTML = hud() + `<div class="screen solid">
+    <div class="al-hero"><img src="${b.full || b.img}" alt=""><div class="al-name"><b>${esc(b.zh || '')} ${esc(b.name)}</b><span>Ā Lóng Shuài · chủ sạp sỉ chợ quần áo Quảng Châu</span></div></div>
+    <p class="sub">Hay trêu, chiều em, nhưng dạy nghề thì nghiêm. Giữ chữ tín. Dẫn em đi chợ, sửa câu em nói, tối nhắn tin.</p>
+    <div class="card"><div class="q-kicker">Độ thân · bậc ${l}/5</div>${BOND.map((x, i) => `<div class="bond ${i < l ? 'on' : ''} ${i === l - 1 ? 'cur' : ''}"><div class="n">${i + 1}</div><div class="grow"><b>${esc(x.n)}</b><div class="small">${esc(x.need)}${i >= 1 ? ' (' + esc(prog[i - 1]) + ')' : ''} → ${esc(x.unlock)}</div></div>${i < l ? '💛' : '🔒'}</div>`).join('')}
+      <div class="small" style="margin-top:8px">Không món quà, vé quay hay tiền nào mua được độ thân. Chỉ ngày học và câu đọc đạt mới tăng.</div></div>
+    <div class="card"><div class="q-kicker">Câu A Long hay nói · chạm để nghe</div>${[['你好！我是阿龙帅。', 'nǐ hǎo! wǒ shì Ā Lóng Shuài.', 'Chào em! Anh là A Long Soái.'], ['太贵了！便宜一点吧。', 'tài guì le! pián yi yì diǎn ba.', 'Đắt quá! Bớt chút đi mà.'], ['你的汉语很好！', 'nǐ de hàn yǔ hěn hǎo!', 'Tiếng Trung của em giỏi đấy!']].map(([z, p, v]) => `<div class="ex" data-al="${esc(z)}"><span class="sound sm">🔊</span><div><div class="han">${esc(z)}</div><div class="py">${pyLine(p)}</div><div class="vi">${esc(v)}</div></div></div>`).join('')}</div>
+  </div>` + nav();
+  bindGo(); bindAl(app);
+}
+
+// --- chợ đêm: cày thêm sau bài chính, chỉ ôn từ cũ + luyện nói; từ mới tối đa 2 lô/ngày
+function seenIds() { return C.words.filter((w) => srsSeen(C.id, w.id)).map((w) => w.id); }
+function renderNight() {
+  if (world3d) world3d.show(false);
+  dailyRoll();
+  const c = cay(), open = S.daily.lessons > 0, seen = seenIds();
+  const canNew = c.d.nr < 2 && c.d.np > c.d.nr;
+  const left = C.words.filter((w) => !srsSeen(C.id, w.id)).length;
+  app.innerHTML = hud() + `<div class="screen solid night">
+    <div class="h1">🌙 Chợ đêm</div>
+    <p class="sub">Cho ai muốn cày thêm: bán thêm khách để ôn từ cũ và luyện nói, kiếm thêm ${TH().currency}. Vẫn tính độ thân và từ ôn đúng vì là học. Vé quay vẫn tối đa ${TK_CAP}/ngày.</p>
+    ${open ? '' : `<div class="card" style="text-align:center">🔒 <b>Xong bài chính hôm nay (khoảng 15 phút) là chợ đêm mở.</b></div>`}
+    <div class="stat-grid g4"><div class="stat"><b>${c.d.np}</b><span>Ca ôn đạt hôm nay</span></div><div class="stat"><b>${c.d.nr}/2</b><span>Lô hàng mới hôm nay</span></div><div class="stat"><b>${c.night}</b><span>Tổng ca đêm</span></div><div class="stat"><b>${c.week.n}</b><span>Từ ôn đúng tuần này</span></div></div>
+    <button class="btn" id="nrv" ${open && seen.length >= 4 ? '' : 'disabled'}>🏮 Bán ca đêm · ôn 8 từ cũ ▶</button>
+    <button class="btn ghost" id="nnew" style="margin-top:10px" ${open && canNew && left ? '' : 'disabled'}>📦 Lô hàng mới · 6 từ ${!left ? '(đã học hết từ)' : c.d.nr >= 2 ? '(hôm nay đủ 2 lô, mai nhập tiếp)' : !canNew ? '(ôn đạt 1 ca cũ trước)' : ''}</button>
+    <div class="card" style="margin-top:14px"><div class="q-kicker">Thưởng riêng ca đêm</div>
+      <div class="row" style="margin:6px 0"><span style="font-size:26px">🌙</span><div class="grow"><b>Huy hiệu "Ca đêm"</b><div class="small">Bán xong 1 ca đêm</div></div>${c.badges.includes('night') ? '✅' : '🔒'}</div>
+      <div class="row" style="margin:6px 0"><span style="font-size:26px">🔦</span><div class="grow"><b>Đèn ca đêm (bày sạp)</b><div class="small">${Math.min(5, c.night)}/5 ca</div></div>${c.inv.sLamp ? '✅' : '🔒'}</div>
+      <div class="small">Ca ôn đạt = đúng từ 80%. Học quá 60 phút/ngày A Long sẽ nhắc nghỉ, không khoá.</div></div>
+  </div>` + nav();
+  bindGo();
+  const r = rng(Date.now());
+  $('#nrv').onclick = () => {
+    const due = srsDue(C.id).filter((id) => C._w[id]);
+    const ids = [...new Set([...due, ...shuffle(seen, r)])].slice(0, 8);
+    const kinds = ['q-mean', 'q-listen', 'q-rev', ...(tones() ? ['q-tone'] : [])];
+    const steps = ids.map((id, k) => quizFor(C._w[id], kinds[k % kinds.length], r));
+    pick(ids, 2, r).forEach((id) => steps.push({ kind: 'speak', w: id }));
+    startLesson(shuffle(steps, r), { title: 'Ca đêm', night: 'review', review: true, backTo: 'night' });
+  };
+  $('#nnew').onclick = () => {
+    const ids = PLAN.flatMap((p) => p.words).filter((id) => !srsSeen(C.id, id)).slice(0, 6);
+    const steps = [];
+    ids.forEach((id) => steps.push({ kind: 'learn', w: id }));
+    const qs = []; ids.forEach((id) => { const w = C._w[id]; qs.push(quizFor(w, 'q-mean', r), quizFor(w, 'q-listen', r)); });
+    pick(ids, 2, r).forEach((id) => qs.push({ kind: 'speak', w: id }));
+    startLesson([...steps, ...shuffle(qs, r)], { title: 'Lô hàng mới', night: 'new', backTo: 'night' });
+  };
+}
+
+// --- sau mỗi phiên học: vé, chuỗi, ca đêm. Trả về các dòng thưởng để hiện ở màn kết quả.
+function cayAfter(o, acc) {
+  const c = cay(), out = [];
+  if (o.day) {
+    markStudied();
+    if (!c.d.src.lesson && !c.d.lessonTk) { c.d.lessonTk = 1; const g = grantTk(1, 'lesson'); out.push(g ? '🎟️ +1 vé quay: học xong bài ngày' : `🎟️ Hôm nay đã đủ ${TK_CAP} vé quay, mai nhận tiếp`); }
+    out.push(...streakRewards());
+  }
+  if (o.night) {
+    c.night++;
+    if (o.night === 'review' && acc >= 0.8) c.d.np++;
+    if (o.night === 'new') c.d.nr++;
+    if (!c.badges.includes('night')) { c.badges.push('night'); out.push('🌙 Huy hiệu "Ca đêm"'); }
+    if (c.night >= 5 && !c.inv.sLamp) { giveItem('sLamp'); out.push('🔦 Đèn ca đêm cho sạp'); }
+    if (o.night === 'review' && acc < 0.8) out.push('Ca này chưa đạt 80%, ôn lại 1 ca nữa để mở lô hàng mới');
+  }
+  save(); return out;
+}
+function readHook() {
+  const c = cay(); c.readOk++; c.d.read++;
+  if (c.d.read === 5) { const g = grantTk(1, 'đọc 5 câu'); if (g) toast('🎟️ +1 vé quay: đọc đạt 5 câu hôm nay', 2200); }
+  save();
+}
+// --- thời gian học + nhắc nghỉ (không khoá)
+function addStudyTime() { if (L && L.tc) { cay().d.sec += (Date.now() - L.tc) / 1000; L.tc = Date.now(); save(); } }
+function restCheck() {
+  const c = cay(); if (c.d.rest || !L || L.opt.exam) return;
+  if (c.d.sec + (Date.now() - L.tc) / 1000 < 3600) return;
+  c.d.rest = true; save();
+  modal(`<div class="m-kick">Nghỉ chút đã</div>${alBubble('休息一下吧！', 'xiū xi yí xià ba!', 'Hôm nay em học hơn 60 phút rồi đấy. Đứng dậy uống nước, nghỉ mắt 5 phút rồi học tiếp nhé. Muốn học tiếp ngay cũng được.')}`, [{ t: 'Học tiếp', cls: 'ghost' }, { t: 'Nghỉ chút, lưu bài', cls: 'jade', fn: () => $('#quit')?.click() }]);
+  bindAl();
+}
+
+// --- 5 phút đầu cùng A Long (không có trang chữ hướng dẫn)
+function startTutorial() {
+  const W = (t) => C.words.find((w) => w.text === t);
+  const ds = W('多少'), qian = W('钱'), yf = W('衣服'), py = W('便宜'), nh = W('你好');
+  const dsq = { id: 't-dsq', unit: ds.unit, text: '多少钱', roman: [...ds.roman, ...qian.roman], tones: [...ds.tones, ...qian.tones], mean: 'bao nhiêu tiền', emoji: '💴', ex: { text: '这件衣服多少钱？', roman: 'zhè jiàn yī fu duō shao qián?', mean: 'Chiếc áo này bao nhiêu tiền?' } };
+  C._w[dsq.id] = dsq;
+  const r = rng(42);
+  const steps = [
+    { kind: 'al', zh: '你好！我是阿龙帅。', py: 'nǐ hǎo! wǒ shì Ā Lóng Shuài.', vi: 'Chào em! Anh là A Long, chủ sạp sỉ ở chợ quần áo Quảng Châu. Em sang buôn hàng à? Nói câu đầu tiên với anh đi: 你好 (chào).' },
+    { kind: 'speak', w: nh.id },
+    { kind: 'al', zh: '我们去看衣服吧。', py: 'wǒ men qù kàn yī fu ba.', vi: 'Đi đánh lô hàng đầu nào! Anh dạy 3 từ, rồi anh nói, em chạm đúng món. Sai anh chỉ lại, không trừ gì.' },
+    { kind: 'learn', w: yf.id }, { kind: 'learn', w: dsq.id }, { kind: 'learn', w: py.id },
+    ...shuffle([yf, dsq, py], r).map((w) => ({ ...quizFor(w, 'q-listen', r), pool: [yf.id, dsq.id, py.id, nh.id] })),
+    { kind: 'al', zh: '太贵了！便宜一点吧。', py: 'tài guì le! pián yi yì diǎn ba.', vi: 'Giỏi! Giờ mặc cả câu đầu tiên. Đọc to theo anh: 便宜一点吧 (bớt chút đi mà). Chưa chuẩn vẫn đi tiếp được.' },
+    { kind: 'speak-s', text: '便宜一点吧！', roman: 'pián yi yì diǎn ba!', mean: 'Bớt chút đi mà!' },
+  ];
+  startLesson(steps, { title: '5 phút đầu', tut: true, srs: false, backTo: 'map' });
+}
+function stAl(s) {
+  lessonShell(`<div class="al-step"><img src="${TH().buddy.full || TH().buddy.img}" alt="">${alBubble(s.zh, s.py, esc(s.vi))}</div>`);
+  say(s.zh); bindAl(app);
+  showNext('Tiếp ▶');
+  const lf = $('#lf'); lf.className = 'l-foot';
+}
+
+// --- dock bên phải trang chủ
+function dockHTML() {
+  const c = cay(), lock = (id) => !opened(id);
+  const b = (go, e, t, badge, locked, need) => `<button class="dk ${locked ? 'lk' : ''}" ${locked ? `data-lk="${need}"` : `data-go="${go}"`}><span>${locked ? '🔒' : e}</span><small>${t}</small>${badge ? `<i>${badge}</i>` : ''}</button>`;
+  dailyRoll();
+  return `<div class="dock">
+    ${b('gift', '🎁', 'Quà', giftReady() ? '!' : '', false)}
+    ${b('ward', '👗', 'Tủ đồ', '', lock('ward'), 2)}
+    ${b('spin', '🎡', 'Quay', c.tk || '', lock('spin'), 3)}
+    ${b('night', '🌙', 'Chợ đêm', '', false)}
+    ${market() ? b('along', '', 'A Long', '', false).replace('<span></span>', `<span>${buddyFace('dk-face')}</span>`) : ''}
+  </div>`;
+}
+function bindDock() { app.querySelectorAll('[data-lk]').forEach((x) => (x.onclick = () => toast(`🔒 Mở vào ngày học thứ ${x.dataset.lk}. Mỗi ngày học xong mở thêm 1 món.`))); }
+
+// --- hồ sơ: ảnh khoe bạn (mời bạn, thăm sạp, thi đua cần máy chủ: làm sau)
+function assets() { const cs = courseState(C.id); return cs.coins + TH().builds.filter((b) => cs.owned.includes(b.id)).reduce((a, b) => a + b.cost, 0); }
+async function shareCard() {
+  const c = cay(), cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350;
+  const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#3a1a6e'); g.addColorStop(0.55, '#7a2a6e'); g.addColorStop(1, '#1a0f36'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+  const rr = (X, Y, W, H, R, fill) => { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.fillStyle = fill; x.fill(); };
+  if (c.inv.sFrame) { x.strokeStyle = '#ffd166'; x.lineWidth = 18; x.strokeRect(24, 24, 1032, 1302); }
+  x.textAlign = 'center'; x.fillStyle = '#fff';
+  x.font = '160px serif'; x.fillText(c.eq.o ? IT[c.eq.o].e : '🙋‍♀️', 540, 250);
+  x.font = '900 76px system-ui, sans-serif'; x.fillText(S.name && S.name !== 'Bạn' ? 'Bà chủ ' + S.name : 'Bà chủ sạp', 540, 380);
+  x.font = '700 40px system-ui, sans-serif'; x.fillStyle = '#ffd166'; x.fillText(`${C.title} · ${shopRank()}`, 540, 445);
+  const st = [[assets().toLocaleString('vi-VN') + ' ' + TH().currency, 'Tài sản'], [seenIds().length + ' từ', 'Đã học'], [streakNow() + ' ngày', 'Chuỗi học'], [owned() + '/' + ALL_ITEMS.length, 'Tủ đồ']];
+  st.forEach(([v, k], i) => { const X = 90 + (i % 2) * 460, Y = 510 + Math.floor(i / 2) * 230; rr(X, Y, 440, 200, 36, 'rgba(255,255,255,.12)'); x.fillStyle = '#fff'; x.font = '900 64px system-ui, sans-serif'; x.fillText(v, X + 220, Y + 100); x.fillStyle = '#d9cff5'; x.font = '600 34px system-ui, sans-serif'; x.fillText(k, X + 220, Y + 160); });
+  rr(90, 990, 900, 120, 60, 'rgba(255,209,102,.18)'); x.fillStyle = '#ffd166'; x.font = '800 38px system-ui, sans-serif'; x.fillText(`💛 ${BOND[bondLv() - 1].n} của A Long · ${c.readOk} câu đọc đạt`, 600, 1065);
+  if (TH().buddy.img) { try { const im = new Image(); im.src = TH().buddy.img; await im.decode(); x.save(); x.beginPath(); x.arc(150, 1050, 74, 0, Math.PI * 2); x.closePath(); x.clip(); x.drawImage(im, 76, 976, 148, 148); x.restore(); x.strokeStyle = '#ffd166'; x.lineWidth = 6; x.beginPath(); x.arc(150, 1050, 74, 0, Math.PI * 2); x.stroke(); } catch {} }
+  x.font = '120px serif'; x.fillText(c.eq.d.map((i) => IT[i].e).join(' ') || '🏮', 540, 1240);
+  x.fillStyle = '#b8aee0'; x.font = '600 30px system-ui, sans-serif'; x.fillText('Học tiếng Trung đi buôn Quảng Châu', 540, 1310);
+  const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+  const file = new File([blob], 'ho-so-sap.png', { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Sạp của tôi' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ho-so-sap.png'; a.click();
+  toast('Đã lưu ảnh hồ sơ vào máy, mở Zalo gửi ảnh nhé');
+}
+
 // ---------- PWA ----------
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
