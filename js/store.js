@@ -55,8 +55,13 @@ export function streakNow() { if (!S.streak.last) return 0; const g = dayDiff(S.
 // ---------- Khoá học / phó bản ----------
 export function courseState(id) {
   if (!S.courses[id]) S.courses[id] = { mode: null, start: null, days: {}, prog: {}, exam: { best: 0, tries: 0 } };
-  return S.courses[id];
+  const c = S.courses[id];
+  if (c.coins == null) c.coins = 0;
+  if (!c.owned) c.owned = [];
+  if (!c.story) c.story = { read: 0, at: 0 };
+  return c;
 }
+export function addCoins(id, n) { const c = courseState(id); c.coins = Math.max(0, c.coins + n); save(); return c.coins; }
 export function setMode(id, days) {
   const c = courseState(id);
   c.mode = days; c.start = today(); c.days = {}; c.prog = {};
