@@ -1,8 +1,8 @@
 // Ngôn Ngữ Truyền Kỳ — khung app dùng chung cho mọi ngôn ngữ. Nội dung nằm hết trong data/*.json
 import { S, save, resetAll, today, dayDiff, levelOf, rankOf, QUESTS, dailyRoll, questsDone, addXp, streakNow,
   courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markStudied } from './store.js';
-import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, GIFTS, BOND, TIERS, SHARD, RWHY } from './items.js';
-import { avatarSVG, DEFAULT_ME, SKIN, HAIRC, HAIR, OUTFIT, PERS } from './avatar.js';
+import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, RZH, GIFTS, BOND, TIERS, SHARD, RWHY, ICO } from './items.js';
+import { meHTML, composeMe, DEFAULT_ME, SKIN, HAIRC, HAIR, STARTER } from './avatar.js';
 import { autoIcons } from './icons.js';
 import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js';
 
@@ -247,9 +247,8 @@ function buddyLine() {
   const unread = storyOpen() - cs.story.read;
   const due = srsDue(C.id).length;
   dailyRoll();
-  if (market() && !cay().tut) return `Chào ${esc(S.name || 'em')}! ${S.me ? pers().hi + ' ' : ''}Đây là sạp của em đấy. Sẵn sàng thì bấm «Mở sạp», anh dạy em mặc cả câu đầu tiên.`;
-  if (market() && !S.daily.lessons && new Date().getHours() >= 20) return `Tối rồi mà ${esc(S.name || 'em')} chưa học bài hôm nay. ${S.me ? pers().night : 'Mở sạp học bài đi, anh ngồi trông sạp cùng em!'}`;
-  if (market() && S.me && Math.random() < 0.35) return pers().tip;
+  if (market() && !cay().tut) return `Chào ${esc(S.name || 'em')}! Đây là sạp của em đấy. Sẵn sàng thì bấm «Mở sạp», anh dạy em mặc cả câu đầu tiên.`;
+  if (market() && !S.daily.lessons && new Date().getHours() >= 20) return `Tối rồi mà ${esc(S.name || 'em')} chưa học bài hôm nay. Mở sạp học bài đi, anh ngồi trông sạp cùng em!`;
   if (unread > 0) return `Có tin nhắn mới từ ${esc(Object.values(C.chars).find((c) => c.zh)?.name || 'bạn')}! Vào 💬 đọc nhé.`;
   if (cheapest && cs.coins >= cheapest.cost) return `Đủ tiền mua ${cheapest.emoji} ${esc(cheapest.name)} rồi! Chạm vào ${home()} để nâng cấp.`;
   if (due >= 10) return `Có ${due} từ sắp quên. Ôn 5 phút để khỏi quên nhé!`;
@@ -258,41 +257,57 @@ function buddyLine() {
 }
 
 // ---------- Nhân vật của mình (spec 001 US1) ----------
+// spec 003: mặc theo ô. Save cũ chỉ có c.eq.o (1 món) → chuyển sang ô của món đó.
+function worn() {
+  const c = cay();
+  if (c.eq.o) { const x = IT[c.eq.o]; if (x && x.t === 'o') c.eq.w[x.s] = x.id; c.eq.o = null; save(); }
+  return Object.fromEntries(Object.entries(c.eq.w).filter(([, id]) => IT[id] && c.inv[id]));
+}
+function wearItem(x) { // mặc/cởi 1 món; bộ liền thay áo + quần và ngược lại
+  const w = cay().eq.w;
+  if (w[x.s] === x.id) { delete w[x.s]; return false; }
+  if (x.s === 'dress') { delete w.top; delete w.bot; }
+  if (x.s === 'top' || x.s === 'bot') delete w.dress;
+  w[x.s] = x.id; return true;
+}
+const isOn = (x) => (x.t === 'o' ? worn()[x.s] === x.id : cay().eq.d.includes(x.id));
+const nmOf = (x) => ((S.me || DEFAULT_ME).g === 'm' && x.nm ? x.nm : x.n);
 function eqTier() { // bậc cao nhất trong đồ đang mặc/bày
-  const c = cay(), ids = [c.eq.o, ...c.eq.d].filter(Boolean), rank = { c: 0, r: 1, e: 2, l: 3 };
+  const c = cay(), ids = [...Object.values(worn()), ...c.eq.d].filter(Boolean), rank = { c: 0, r: 1, e: 2, l: 3 };
   return ids.map((i) => IT[i]?.r).filter(Boolean).sort((a, b) => rank[b] - rank[a])[0] || '';
 }
-function outfitTier() { const o = cay().eq.o; return o && IT[o] && IT[o].r !== 'c' ? IT[o].r : ''; }
-function meSVG(mode = 'full') { return avatarSVG(S.me || DEFAULT_ME, outfitTier(), mode); }
-function pers() { return PERS[(S.me || DEFAULT_ME).p] || PERS[0]; }
+function meSVG(mode = 'full') { return meHTML(S.me || DEFAULT_ME, worn(), mode === 'head' ? 'head' : 'full'); }
 const TPERK = { r: 2, e: 5, l: 10 };
-function custBonus() { return (TPERK[eqTier()] || 0) + (S.me && pers().k === 'hien' ? 3 : 0); }
+function custBonus() { return TPERK[eqTier()] || 0; }
 function renderCreator(first) {
   if (world3d) world3d.show(false);
   view = 'creator';
   const L0 = { ...DEFAULT_ME, ...(S.me || {}) };
+  const hasClothes = () => Object.keys(worn()).length > 0;
+  const pickStart = first || !hasClothes();
   let nm = S.name && S.name !== 'Bạn' ? S.name : '';
+  const lab2 = (vi, zh) => `${vi}<small class="zh">${zh}</small>`;
   const sw = (k, arr, lab) => `<div class="cr-row"><div class="cr-lab">${lab}</div><div class="cr-opts">${arr}</div></div>`;
+  const startWorn = () => { const [a, b] = STARTER[L0.st || 0].ids; return { [IT[a].s]: a, [IT[b].s]: b }; };
+  const preview = () => meHTML(L0, pickStart ? startWorn() : worn(), 'full');
   function draw() {
     app.innerHTML = `<div class="screen solid creator">
       <div class="h1">${first ? 'Chủ sạp mới là ai?' : 'Sửa nhân vật'}</div>
       <p class="sub">${first ? 'Chọn dáng của chính bạn. Nhân vật này đứng giữa sạp, mặc đồ bạn kiếm được.' : 'Đổi lúc nào cũng được, không mất đồ.'}</p>
-      <div class="cr-stage"><div class="cr-me">${avatarSVG(L0, '', 'full')}</div></div>
+      <div class="cr-stage"><div class="cr-me">${preview()}</div></div>
       <div class="card cr-card">
-        ${sw('g', [['f', 'Nữ'], ['m', 'Nam']].map(([v, n]) => `<button class="cr-chip ${L0.g === v ? 'on' : ''}" data-k="g" data-v="${v}">${n}</button>`).join(''), 'Giới')}
-        ${sw('h', HAIR[L0.g].map((n, i) => `<button class="cr-chip ${L0.h === i ? 'on' : ''}" data-k="h" data-v="${i}">${n}</button>`).join(''), 'Kiểu tóc')}
-        ${sw('hc', HAIRC.map((x, i) => `<button class="cr-dot ${L0.hc === i ? 'on' : ''}" data-k="hc" data-v="${i}" style="--c:${x.c}" aria-label="${x.n}"></button>`).join(''), 'Màu tóc')}
-        ${sw('s', SKIN.map((c, i) => `<button class="cr-dot ${L0.s === i ? 'on' : ''}" data-k="s" data-v="${i}" style="--c:${c}" aria-label="Màu da ${i + 1}"></button>`).join(''), 'Màu da')}
-        ${sw('o', OUTFIT.map((x, i) => `<button class="cr-chip ${L0.o === i ? 'on' : ''}" data-k="o" data-v="${i}">${x.n}</button>`).join(''), 'Trang phục')}
-        ${sw('p', PERS.map((x, i) => `<button class="cr-chip ${L0.p === i ? 'on' : ''}" data-k="p" data-v="${i}">${x.n}</button>`).join('') + '<div class="cr-pers"></div>', 'Tính cách')}
-        <div class="cr-row"><div class="cr-lab">Tên</div><input class="name" id="nm" maxlength="20" placeholder="Ví dụ: Hà" value="${esc(nm)}"></div>
+        ${sw('g', [['f', 'Nữ'], ['m', 'Nam']].map(([v, n]) => `<button class="cr-chip ${L0.g === v ? 'on' : ''}" data-k="g" data-v="${v}">${n}</button>`).join(''), lab2('Giới', '性别'))}
+        ${sw('h', HAIR[L0.g].map((n, i) => `<button class="cr-chip ${L0.h === i ? 'on' : ''}" data-k="h" data-v="${i}">${n}</button>`).join(''), lab2('Kiểu tóc', '发型'))}
+        ${sw('hc', HAIRC.map((x, i) => `<button class="cr-dot ${L0.hc === i ? 'on' : ''}" data-k="hc" data-v="${i}" style="--c:${x.c}" aria-label="Tóc ${x.n}"></button>`).join(''), lab2('Màu tóc', '发色'))}
+        ${sw('s', SKIN.map((x, i) => `<button class="cr-dot ${L0.s === i ? 'on' : ''}" data-k="s" data-v="${i}" style="--c:${x.c}" aria-label="${x.n}"></button>`).join(''), lab2('Màu da', '肤色'))}
+        ${pickStart ? sw('st', STARTER.map((x, i) => `<button class="cr-chip ${L0.st === i ? 'on' : ''}" data-k="st" data-v="${i}">${x.n}</button>`).join(''), lab2('Bộ đồ đầu', '衣服')) : ''}
+        <div class="cr-row"><div class="cr-lab">${lab2('Tên', '名字')}</div><input class="name" id="nm" maxlength="20" placeholder="Ví dụ: Hà" value="${esc(nm)}"></div>
       </div>
       <div class="row2"><button class="btn ghost sm" id="rnd">Ngẫu nhiên</button><button class="btn" id="ok">${first ? 'Vào chợ' : 'Lưu'}</button></div>
     </div>`;
     // chỉ vẽ lại nhân vật + bật nút, không dựng lại cả trang (A29: không nhảy cuộn)
     const refresh = () => {
-      app.querySelector('.cr-me').innerHTML = avatarSVG(L0, '', 'full');
-      const P = PERS[L0.p]; app.querySelector('.cr-pers').innerHTML = `<span>${esc(P.d)}</span><em>${esc(P.perk)}</em>`;
+      app.querySelector('.cr-me').innerHTML = preview();
       app.querySelectorAll('[data-k]').forEach((b) => b.classList.toggle('on', String(L0[b.dataset.k]) === b.dataset.v));
     };
     const bind = () => app.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => {
@@ -302,8 +317,11 @@ function renderCreator(first) {
       sfx('tap'); refresh();
     }));
     bind(); refresh();
-    $('#rnd').onclick = () => { const r = (n) => Math.floor(Math.random() * n); Object.assign(L0, { h: r(4), hc: r(HAIRC.length), s: r(SKIN.length), o: r(OUTFIT.length), p: r(PERS.length) }); sfx('tap'); refresh(); };
-    $('#ok').onclick = () => { S.me = { ...L0 }; S.name = $('#nm').value.trim() || S.name || 'Bạn'; save(); sfx('up'); go(first ? 'map' : 'profile'); };
+    $('#rnd').onclick = () => { const r = (n) => Math.floor(Math.random() * n); Object.assign(L0, { h: r(4), hc: r(HAIRC.length), s: r(SKIN.length), st: r(STARTER.length) }); sfx('tap'); refresh(); };
+    $('#ok').onclick = () => {
+      if (pickStart) STARTER[L0.st || 0].ids.forEach((id) => { if (!cay().inv[id]) giveItem(id); if (!isOn(IT[id])) wearItem(IT[id]); });
+      S.me = { ...L0 }; S.name = $('#nm').value.trim() || S.name || 'Bạn'; save(); sfx('up'); go(first ? 'map' : 'profile');
+    };
   }
   draw();
 }
@@ -544,7 +562,7 @@ function answer(ok, el, explain = '', step) {
     dailyRoll(); S.daily.combo = Math.max(S.daily.combo, L.combo);
     S.bestCombo = Math.max(S.bestCombo, L.combo);
     const g = Math.round(10 * mult() * modeXp()); L.xp += g; gainXp(g, el);
-    if (!L.opt.exam) { earn(5 + (S.me && pers().k === 'lem' && L.combo >= 5 ? 1 : 0), el); if (L.ok % 4 === 0) serveCustomer(); }
+    if (!L.opt.exam) { earn(5, el); if (L.ok % 4 === 0) serveCustomer(); }
     sfx('ok'); lf.className = 'l-foot ok';
     fb.innerHTML = ['Chuẩn luôn!', 'Xuất sắc!', 'Quá đỉnh!', 'Đúng rồi!'][L.total % 4] + (mult() > 1 ? ` <span style="color:var(--gold)">x${mult()} combo</span>` : '') + (explain ? `<small>${explain}</small>` : '');
     const c = $('#combo'); c.textContent = L.combo >= 3 ? '🔥' + L.combo : ''; c.classList.add('pop'); setTimeout(() => c.classList.remove('pop'), 200);
@@ -818,7 +836,7 @@ function finishLesson() {
     const prev = cs.days[o.day];
     cs.days[o.day] = { done: true, stars: Math.max(stars, prev?.stars || 0), date: today() };
     delete cs.prog[o.day];
-    if (!prev?.done) { bonus = 100; gainXp(bonus); earn(50 + (S.me && pers().k === 'cham' ? 20 : 0)); }
+    if (!prev?.done) { bonus = 100; gainXp(bonus); earn(50); }
     dailyRoll(); S.daily.lessons++;
     save();
   }
@@ -1077,6 +1095,7 @@ function renderWorlds() {
 // Mọi phần thưởng chỉ đến từ học. Không có chỗ nạp tiền thật. Vé quay tối đa 3/ngày gộp mọi nguồn.
 const market = () => TH().kind === 'market';
 const IT = Object.fromEntries(ALL_ITEMS.map((x) => [x.id, x]));
+const SLOT_VI = { top: 'Áo', bot: 'Quần, váy', dress: 'Bộ liền (thay áo + quần)', shoe: 'Giày', hat: 'Đầu', face: 'Mặt', neck: 'Cổ', hand: 'Tay', back: 'Lưng', lip: 'Môi' };
 function buddyFace(cls = '') { const b = TH().buddy; return b.img ? `<img class="al-face ${cls}" src="${b.img}" alt="${esc(b.name)}">` : b.emoji; }
 function charFace(c) { return c.img ? `<img class="al-face" src="${c.img}" alt="">` : c.emoji; }
 function modal(html, btns) {
@@ -1109,8 +1128,8 @@ function checkUnlocks() {
   const lines = [];
   fresh.forEach((f) => {
     c.unl.push(f.id);
-    if (f.id === 'ward') { giveItem('sFirst'); c.eq.o = c.eq.o || 'sFirst'; lines.push('🎽 Áo đồng phục sạp đã vào tủ đồ'); }
-    if (f.id === 'spin') { const g = grantTk(3, 'mở vòng quay'); lines.push(`🎟️ +${g} vé quay`); }
+    if (f.id === 'ward') { giveItem('sFirst'); lines.push('Áo đồng phục sạp đã vào tủ đồ'); }
+    if (f.id === 'spin') { const g = grantTk(3, 'mở vòng quay'); lines.push(`+${g} vé quay`); }
   });
   save();
   modal(`<div class="m-kick">Ngày ${n} · Mở khoá mới</div>${fresh.map((f) => `<div class="unl"><span>${f.e}</span><div><b>${esc(f.n)}</b><div class="small">${esc(f.t)}</div></div></div>`).join('')}${lines.length ? `<div class="small" style="margin-top:8px;color:var(--gold)">${lines.join('<br>')}</div>` : ''}
@@ -1141,7 +1160,7 @@ function eveningPing() {
   bindAl(); return true;
 }
 // --- đồ + vé
-function giveItem(id) { const c = cay(), it = IT[id], dup = !!c.inv[id]; c.inv[id] = (c.inv[id] || 0) + 1; if (dup) c.shard += SHARD[it.r] + (S.me && pers().k === 'sanh' ? 1 : 0); save(); return { it, dup }; }
+function giveItem(id) { const c = cay(), it = IT[id], dup = !!c.inv[id]; c.inv[id] = (c.inv[id] || 0) + 1; if (dup) c.shard += SHARD[it.r]; save(); return { it, dup }; }
 function giveRandom(r, t) { const c = cay(); const pool = ITEMS.filter((x) => x.r === r && (!t || x.t === t)); const fresh = pool.filter((x) => !c.inv[x.id]); const p = (fresh.length ? fresh : pool); return giveItem(p[Math.floor(Math.random() * p.length)].id); }
 function owned() { return Object.keys(cay().inv).length; }
 function tkLeft() { return TK_CAP - cay().d.tk; }
@@ -1152,28 +1171,28 @@ function renderGift() {
   if (world3d) world3d.show(false);
   const c = cay(), ready = giftReady(), s = streakNow();
   app.innerHTML = hud() + `<div class="screen solid">
-    <div class="h1">🎁 Quà hằng ngày</div><p class="sub">Học xong bài hôm nay mới nhận quà. Bỏ 1 ngày thì quà đứng yên, không quay về ngày 1.</p>
+    <div class="h1">Quà hằng ngày <small class="zh">每日礼物</small></div><p class="sub">Học xong bài hôm nay mới nhận quà. Bỏ 1 ngày thì quà đứng yên, không quay về ngày 1.</p>
     <div class="gift-row">${GIFTS.map((g, i) => `<div class="gift ${i < c.gift.i ? 'got' : ''} ${i === c.gift.i ? 'cur' : ''}"><small>Ngày ${i + 1}</small><span>${g.e}</span><b>${esc(g.t)}</b></div>`).join('')}</div>
-    <button class="btn ${ready ? '' : 'ghost'}" id="claim" ${ready ? '' : 'disabled'}>${ready ? 'Nhận quà ngày ' + (c.gift.i + 1) + ' 🎁' : c.gift.last === today() ? 'Đã nhận hôm nay, mai quay lại nhé' : 'Học xong bài hôm nay để nhận'}</button>
-    <div class="card" style="margin-top:14px"><div class="q-kicker">Chuỗi ngày 🔥${s}</div>
-      ${[[7, 'sFrame'], [30, 'sNight'], [100, 'sGold']].map(([m, id]) => `<div class="row" style="margin:8px 0"><span style="font-size:28px">${IT[id].e}</span><div class="grow"><b>${m} ngày</b> · ${esc(IT[id].n)}<div class="bar gold" style="margin-top:4px"><i style="width:${Math.min(100, (s / m) * 100)}%"></i></div></div>${c.miles.includes(m) ? '✅' : `<b class="small">${Math.min(s, m)}/${m}</b>`}</div>`).join('')}
-      <div class="small" style="margin-top:6px">+1 vé quay mỗi 7 ngày chuỗi. 🛌 Phiếu nghỉ: <b style="color:var(--ink)">${c.frz}</b> (giữ chuỗi khi bận, tối đa ${FRZ_WEEK} phiếu/tuần, máy tự dùng khi chị lỡ 1 ngày).</div></div>
+    <button class="btn ${ready ? '' : 'ghost'}" id="claim" ${ready ? '' : 'disabled'}>${ready ? 'Nhận quà ngày ' + (c.gift.i + 1) : c.gift.last === today() ? 'Đã nhận hôm nay, mai quay lại nhé' : 'Học xong bài hôm nay để nhận'}</button>
+    <div class="card" style="margin-top:14px"><div class="q-kicker">Chuỗi ngày: ${s}</div>
+      ${[[7, 'sFrame'], [30, 'sNight'], [100, 'sGold']].map(([m, id]) => `<div class="row" style="margin:8px 0"><span class="mile-ic">${IT[id].e}</span><div class="grow"><b>${m} ngày</b> · ${esc(IT[id].n)}<div class="bar gold" style="margin-top:4px"><i style="width:${Math.min(100, (s / m) * 100)}%"></i></div></div>${c.miles.includes(m) ? '<b class="small" style="color:var(--jade,#2F6B5A)">Đã nhận</b>' : `<b class="small">${Math.min(s, m)}/${m}</b>`}</div>`).join('')}
+      <div class="small" style="margin-top:6px">+1 vé quay mỗi 7 ngày chuỗi. Phiếu nghỉ: <b style="color:var(--ink)">${c.frz}</b> (giữ chuỗi khi bận, tối đa ${FRZ_WEEK} phiếu/tuần, máy tự dùng khi chị lỡ 1 ngày).</div></div>
   </div>` + nav();
   bindGo();
   if (ready) $('#claim').onclick = () => {
-    const g = GIFTS[c.gift.i]; let msg = g.e + ' ' + g.t;
+    const g = GIFTS[c.gift.i]; let msg = g.t;
     if (g.k === 'coin') addCoins(C.id, g.n);
     else if (g.k === 'tk') { const got = grantTk(g.n, 'quà ngày'); if (got < g.n) msg += ` (hôm nay đủ ${TK_CAP} vé rồi, nhận ${got})`; }
     else if (g.k === 'frz') c.frz++;
-    else { const { it, dup } = giveRandom('r', 'o'); msg = `${it.e} ${it.n}${dup ? ' (trùng, đổi thành mảnh)' : ''}`; }
+    else { const { it, dup } = giveRandom('r', 'o'); msg = `${nmOf(it)}${dup ? ' (trùng, đổi thành mảnh)' : ''}`; }
     c.gift.i = (c.gift.i + 1) % GIFTS.length; c.gift.last = today(); save();
-    sfx('up'); confetti(90); toast('🎁 ' + msg, 2600); renderGift();
+    sfx('up'); confetti(90); toast(msg, 2600); renderGift();
   };
 }
 function streakRewards() {
   const c = cay(), s = streakNow(), out = [];
-  [[7, 'sFrame'], [30, 'sNight'], [100, 'sGold']].forEach(([m, id]) => { if (s >= m && !c.miles.includes(m)) { c.miles.push(m); giveItem(id); out.push(`${IT[id].e} Chuỗi ${m} ngày: ${IT[id].n}`); } });
-  if (s > 0 && s % 7 === 0 && c.tk7 !== s) { c.tk7 = s; const g = grantTk(1, 'chuỗi 7 ngày'); if (g) out.push('🎟️ +1 vé: tròn ' + s + ' ngày chuỗi'); }
+  [[7, 'sFrame'], [30, 'sNight'], [100, 'sGold']].forEach(([m, id]) => { if (s >= m && !c.miles.includes(m)) { c.miles.push(m); giveItem(id); out.push(`Chuỗi ${m} ngày: ${IT[id].n}`); } });
+  if (s > 0 && s % 7 === 0 && c.tk7 !== s) { c.tk7 = s; const g = grantTk(1, 'chuỗi 7 ngày'); if (g) out.push('+1 vé: tròn ' + s + ' ngày chuỗi'); }
   save(); return out;
 }
 
@@ -1182,15 +1201,15 @@ let wardTab = 'o';
 function renderWard() {
   if (world3d) world3d.show(false);
   if (!opened('ward')) { toast('👗 Tủ đồ mở vào ngày học thứ 2'); go('map'); return; }
-  const c = cay(), rk = (x) => (x.how ? 0 : { l: 0, e: 1, r: 2, c: 3 }[x.r]), on = (x) => (x.t === 'o' ? c.eq.o === x.id : c.eq.d.includes(x.id));
+  const c = cay(), rk = (x) => (x.how ? 0 : { l: 0, e: 1, r: 2, c: 3 }[x.r]), on = isOn;
   const list = ALL_ITEMS.filter((x) => x.t === wardTab).sort((a, b) => on(b) - on(a) || !!c.inv[b.id] - !!c.inv[a.id] || rk(a) - rk(b));
   app.innerHTML = hud() + `<div class="screen solid">
-    <div class="h1">👗 Tủ đồ</div><p class="sub">Chạm món để xem vì sao nó quý, rồi mặc hoặc bày lên sạp (tối đa 6 món). Đồ càng quý càng được thêm tệ mỗi khách, không làm bài dễ hơn. 🧩 Mảnh: <b style="color:var(--gold)">${c.shard}</b> · 10 mảnh đổi 1 món thường/hiếm tự chọn.</p>
-    <div class="seg"><button data-w="o" class="${wardTab === 'o' ? 'on' : ''}">Trang phục</button><button data-w="d" class="${wardTab === 'd' ? 'on' : ''}">Đồ bày sạp</button></div>
-    <div class="items">${list.map((x) => { const has = !!c.inv[x.id], on = wardTab === 'o' ? c.eq.o === x.id : c.eq.d.includes(x.id); return `<button class="item r-${x.r} ${has ? '' : 'no'} ${on ? 'on' : ''}" data-it="${x.id}"><i class="tier">${RNAME[x.r]}</i><span>${has ? x.e : '❔'}</span><b>${has ? esc(x.n) : 'Chưa có'}</b>${x.how && !has ? `<small>${esc(x.how)}</small>` : has && c.inv[x.id] > 1 ? `<small>x${c.inv[x.id]}</small>` : ''}</button>`; }).join('')}</div>
+    <div class="h1">Tủ đồ <small class="zh">衣柜</small></div><p class="sub">Chạm món để xem vì sao nó quý, rồi mặc hoặc bày lên sạp (tối đa 6 món). Đồ càng quý càng được thêm tệ mỗi khách, không làm bài dễ hơn. Mảnh: <b style="color:var(--gold)">${c.shard}</b> · 10 mảnh đổi 1 món thường/hiếm tự chọn.</p>
+    <div class="seg"><button data-w="o" class="${wardTab === 'o' ? 'on' : ''}">Trang phục 衣服</button><button data-w="d" class="${wardTab === 'd' ? 'on' : ''}">Đồ bày sạp 摆设</button></div>
+    <div class="items">${list.map((x) => { const has = !!c.inv[x.id], on = isOn(x); return `<button class="item r-${x.r} ${has ? '' : 'no'} ${on ? 'on' : ''}" data-it="${x.id}"><i class="tier">${RNAME[x.r]}</i><span>${x.e}</span><b>${esc(nmOf(x))}</b><small class="zh">${x.zh || ''}</small>${x.how && !has ? `<small>${esc(x.how)}</small>` : has && c.inv[x.id] > 1 ? `<small>x${c.inv[x.id]}</small>` : ''}</button>`; }).join('')}</div>
     <p class="small" style="text-align:center">${owned()}/${ALL_ITEMS.length} món · ${on2()}</p>
   </div>` + nav();
-  function on2() { return c.eq.o ? 'Đang mặc ' + IT[c.eq.o].e : 'Chưa mặc món nào'; }
+  function on2() { const n = Object.keys(worn()).length; return n ? `Đang mặc ${n} món` : 'Chưa mặc món nào'; }
   bindGo();
   app.querySelectorAll('[data-w]').forEach((b) => (b.onclick = () => { wardTab = b.dataset.w; renderWard(); }));
   app.querySelectorAll('[data-it]').forEach((b) => (b.onclick = () => {
@@ -1199,7 +1218,7 @@ function renderWard() {
   }));
   function wearOrBuy(x) {
     if (c.inv[x.id]) {
-      if (x.t === 'o') c.eq.o = c.eq.o === x.id ? null : x.id;
+      if (x.t === 'o') wearItem(x);
       else if (c.eq.d.includes(x.id)) c.eq.d = c.eq.d.filter((i) => i !== x.id);
       else { if (c.eq.d.length >= 6) c.eq.d.shift(); c.eq.d.push(x.id); }
       save(); sfx('tap'); renderWard(); return;
@@ -1212,14 +1231,14 @@ function renderWard() {
 }
 // spec 001 US3: thẻ chi tiết cho thấy vì sao món quý khác đồ thường
 function itemDetail(x, act) {
-  const c = cay(), has = !!c.inv[x.id], w = RWHY[x.r], on = x.t === 'o' ? c.eq.o === x.id : c.eq.d.includes(x.id);
+  const c = cay(), has = !!c.inv[x.id], w = RWHY[x.r], on = isOn(x);
   const rows = TIERS.map((r) => `<i class="${r === x.r ? 'on' : ''} r-${r}">${RNAME[r]}</i>`).join('<b>›</b>');
   const btn = has ? (on ? (x.t === 'o' ? 'Cởi ra' : 'Cất khỏi sạp') : (x.t === 'o' ? 'Mặc vào' : 'Bày lên sạp'))
     : x.how ? null : (x.r === 'e' || x.r === 'l') ? null : (c.shard >= 10 ? 'Đổi 10 mảnh lấy món này' : null);
   modal(`<div class="it-detail r-${x.r}">
-    <div class="it-big"><span>${has || x.r !== 'c' ? x.e : '❔'}</span><i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i></div>
-    <div class="it-tier">${RNAME[x.r]}</div><div class="it-ladder">${rows}</div>
-    <h3>${esc(x.n)}</h3>
+    <div class="it-big"><span>${ICO(x.id, 'ico big')}</span><i class="spk s1"></i><i class="spk s2"></i><i class="spk s3"></i></div>
+    <div class="it-tier">${RNAME[x.r]} · ${RZH[x.r]}</div><div class="it-ladder">${rows}</div>
+    <h3>${esc(nmOf(x))}<small class="zh">${x.zh}</small></h3>${x.t === 'o' ? `<div class="small" style="text-align:center">Mặc ở ô: ${SLOT_VI[x.s] || ''}</div>` : ''}
     <dl><dt>Chất liệu</dt><dd>${w.mat}</dd><dt>Nhìn khác ở đâu</dt><dd>${w.look}</dd><dt>Thưởng</dt><dd><b>${w.perk}</b>${x.r !== 'c' ? '<br><small>Chỉ tính món quý nhất đang mặc hoặc bày, không cộng dồn.</small>' : ''}</dd><dt>Cách có</dt><dd>${x.how ? esc(x.how) : w.get}</dd>${has && c.inv[x.id] > 1 ? `<dt>Đang có</dt><dd>${c.inv[x.id]} cái (trùng đổi ra ${SHARD[x.r]} mảnh)</dd>` : ''}</dl>
   </div>`, [...(btn ? [{ t: btn, fn: act }] : []), { t: 'Đóng', cls: 'ghost' }]);
 }
@@ -1232,10 +1251,10 @@ function renderSpin() {
   if (!opened('spin')) { toast('🎡 Vòng quay mở vào ngày học thứ 3'); go('map'); return; }
   const c = cay(), canEx = !c.d.exch && coins() >= 300 && tkLeft() > 0;
   app.innerHTML = hud() + `<div class="screen solid">
-    <div class="h1">🎡 Vòng quay đồ đẹp</div>
-    <div class="spin-stage"><div class="spin-card ${lp ? 'flip' : ''}" id="card"><div class="face back">🎁</div><div class="face front ${lp ? lp.cls : ''}" id="front">${lp ? lp.html : ''}</div></div></div>
-    <div class="row" style="justify-content:center;gap:10px;margin-bottom:12px"><span class="pill">🎟️ ${c.tk} vé</span><span class="pill">Hôm nay ${c.d.tk}/${TK_CAP} vé</span><span class="pill">🧩 ${c.shard} mảnh</span></div>
-    <button class="btn" id="roll" ${c.tk ? '' : 'disabled'}>${c.tk ? 'Quay 1 vé 🎡' : 'Hết vé, học để kiếm vé'}</button>
+    <div class="h1">Vòng quay đồ đẹp <small class="zh">抽奖</small></div>
+    <div class="spin-stage"><div class="spin-card ${lp ? 'flip' : ''}" id="card"><div class="face back">${ICO('g-gift', 'ico big')}</div><div class="face front ${lp ? lp.cls : ''}" id="front">${lp ? lp.html : ''}</div></div></div>
+    <div class="row" style="justify-content:center;gap:10px;margin-bottom:12px"><span class="pill">${ICO('g-tk', 'ico sm')} ${c.tk} vé</span><span class="pill">Hôm nay ${c.d.tk}/${TK_CAP} vé</span><span class="pill">${c.shard} mảnh</span></div>
+    <button class="btn" id="roll" ${c.tk ? '' : 'disabled'}>${c.tk ? 'Quay 1 vé' : 'Hết vé, học để kiếm vé'}</button>
     <button class="btn ghost sm" id="ex" style="margin-top:10px" ${canEx ? '' : 'disabled'}>${c.d.exch ? 'Hôm nay đã đổi tệ lấy vé' : !tkLeft() ? `Hôm nay đủ ${TK_CAP} vé rồi, mai đổi tiếp` : coins() < 300 ? `Cần 300${TH().currency} để đổi 1 vé` : `Đổi 300${TH().currency} lấy 1 vé (mỗi ngày 1 lần)`}</button>
     <div class="card" style="margin-top:14px"><div class="q-kicker">Tỉ lệ công khai</div>
       ${TIERS.map((r) => `<div class="row" style="margin:6px 0"><b class="rt r-${r}">${RNAME[r]}</b><div class="bar grow"><i class="r-${r}" style="width:${RATE[r]}%"></i></div><b>${RATE[r]}%</b></div>`).join('')}
@@ -1252,7 +1271,7 @@ function renderSpin() {
     c.tk--; c.pulls++;
     const pool = ITEMS.filter((x) => x.r === r), pk = pool[Math.floor(Math.random() * pool.length)];
     const { it, dup } = giveItem(pk.id);
-    $('#front').className = 'face front r-' + it.r; $('#front').innerHTML = `<span>${it.e}</span><b>${esc(it.n)}</b><small>${RNAME[it.r]}${dup ? ' · trùng → +' + SHARD[it.r] + ' mảnh' : ' · món mới!'}</small>`; $('#card').dataset.r = it.r;
+    $('#front').className = 'face front r-' + it.r; $('#front').innerHTML = `<span>${it.e}</span><b>${esc(nmOf(it))}</b><small class="zh">${it.zh}</small><small>${RNAME[it.r]}${dup ? ' · trùng → +' + SHARD[it.r] + ' mảnh' : ' · món mới!'}</small>`; $('#card').dataset.r = it.r;
     sfx('tap'); $('#card').classList.add('flip');
     setTimeout(() => { sfx(it.r === 'c' ? 'ok' : 'up'); if (it.r !== 'c') confetti({ r: 50, e: 110, l: 200 }[it.r]); }, 700);
     setTimeout(() => { if (view !== 'spin') return; spinLast = { cls: $('#front').className.replace('face front', ''), html: $('#front').innerHTML }; renderSpin(); }, 1300);
@@ -1291,8 +1310,8 @@ function renderNight() {
     <button class="btn" id="nrv" ${open && seen.length >= 4 ? '' : 'disabled'}>🏮 Bán ca đêm · ôn 8 từ cũ ▶</button>
     <button class="btn ghost" id="nnew" style="margin-top:10px" ${open && canNew && left ? '' : 'disabled'}>📦 Lô hàng mới · 6 từ ${!left ? '(đã học hết từ)' : c.d.nr >= 2 ? '(hôm nay đủ 2 lô, mai nhập tiếp)' : !canNew ? '(ôn đạt 1 ca cũ trước)' : ''}</button>
     <div class="card" style="margin-top:14px"><div class="q-kicker">Thưởng riêng ca đêm</div>
-      <div class="row" style="margin:6px 0"><span style="font-size:26px">🌙</span><div class="grow"><b>Huy hiệu "Ca đêm"</b><div class="small">Bán xong 1 ca đêm</div></div>${c.badges.includes('night') ? '✅' : '🔒'}</div>
-      <div class="row" style="margin:6px 0"><span style="font-size:26px">🔦</span><div class="grow"><b>Đèn ca đêm (bày sạp)</b><div class="small">${Math.min(5, c.night)}/5 ca</div></div>${c.inv.sLamp ? '✅' : '🔒'}</div>
+      <div class="row" style="margin:6px 0">${ICO('sNight','ico')}<div class="grow"><b>Huy hiệu "Ca đêm"</b><div class="small">Bán xong 1 ca đêm</div></div>${c.badges.includes('night') ? '<b class=\"small\">Đã có</b>' : '<span class=\"small\">Chưa có</span>'}</div>
+      <div class="row" style="margin:6px 0">${ICO('sLamp','ico')}<div class="grow"><b>Đèn ca đêm (bày sạp)</b><div class="small">${Math.min(5, c.night)}/5 ca</div></div>${c.inv.sLamp ? '<b class=\"small\">Đã có</b>' : '<span class=\"small\">Chưa có</span>'}</div>
       <div class="small">Ca ôn đạt = đúng từ 80%. Học quá 60 phút/ngày A Long sẽ nhắc nghỉ, không khoá.</div></div>
   </div>` + nav();
   bindGo();
@@ -1320,7 +1339,7 @@ function cayAfter(o, acc) {
   const c = cay(), out = [];
   if (o.day) {
     markStudied();
-    if (!c.d.src.lesson && !c.d.lessonTk) { c.d.lessonTk = 1; const g = grantTk(1, 'lesson'); out.push(g ? '🎟️ +1 vé quay: học xong bài ngày' : `🎟️ Hôm nay đã đủ ${TK_CAP} vé quay, mai nhận tiếp`); }
+    if (!c.d.src.lesson && !c.d.lessonTk) { c.d.lessonTk = 1; const g = grantTk(1, 'lesson'); out.push(g ? '+1 vé quay: học xong bài ngày' : `Hôm nay đã đủ ${TK_CAP} vé quay, mai nhận tiếp`); }
     out.push(...streakRewards());
   }
   if (o.night) {
@@ -1335,7 +1354,7 @@ function cayAfter(o, acc) {
 }
 function readHook() {
   const c = cay(); c.readOk++; c.d.read++;
-  if (c.d.read === 5) { const g = grantTk(1, 'đọc 5 câu'); if (g) toast('🎟️ +1 vé quay: đọc đạt 5 câu hôm nay', 2200); }
+  if (c.d.read === 5) { const g = grantTk(1, 'đọc 5 câu'); if (g) toast('+1 vé quay: đọc đạt 5 câu hôm nay', 2200); }
   save();
 }
 // --- thời gian học + nhắc nghỉ (không khoá)
@@ -1386,7 +1405,7 @@ function dockHTML() {
     ${market() ? b('along', '', 'A Long', '', false).replace('<span></span>', `<span>${buddyFace('dk-face')}</span>`) : ''}
   </div>`;
 }
-function bindDock() { app.querySelectorAll('[data-lk]').forEach((x) => (x.onclick = () => toast(`🔒 Mở vào ngày học thứ ${x.dataset.lk}. Mỗi ngày học xong mở thêm 1 món.`))); }
+function bindDock() { app.querySelectorAll('[data-lk]').forEach((x) => (x.onclick = () => toast(`Mở vào ngày học thứ ${x.dataset.lk}. Mỗi ngày học xong mở thêm 1 món.`))); }
 
 // --- hồ sơ: ảnh khoe bạn (mời bạn, thăm sạp, thi đua cần máy chủ: làm sau)
 function assets() { const cs = courseState(C.id); return cs.coins + TH().builds.filter((b) => cs.owned.includes(b.id)).reduce((a, b) => a + b.cost, 0); }
@@ -1397,14 +1416,14 @@ async function shareCard() {
   const rr = (X, Y, W, H, R, fill) => { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.fillStyle = fill; x.fill(); };
   if (c.inv.sFrame) { x.strokeStyle = '#ffd166'; x.lineWidth = 18; x.strokeRect(24, 24, 1032, 1302); }
   x.textAlign = 'center'; x.fillStyle = '#fff';
-  x.font = '160px serif'; x.fillText(c.eq.o ? IT[c.eq.o].e : '🙋‍♀️', 540, 250);
+  try { const im = new Image(); im.src = await composeMe(S.me || DEFAULT_ME, worn()); await im.decode(); const s = im.width * 0.5; x.drawImage(im, (im.width - s) / 2, 0, s, s, 390, 20, 300, 300); } catch {}
   x.font = '900 76px system-ui, sans-serif'; x.fillText(S.name && S.name !== 'Bạn' ? 'Bà chủ ' + S.name : 'Bà chủ sạp', 540, 380);
   x.font = '700 40px system-ui, sans-serif'; x.fillStyle = '#ffd166'; x.fillText(`${C.title} · ${shopRank()}`, 540, 445);
   const st = [[assets().toLocaleString('vi-VN') + ' ' + TH().currency, 'Tài sản'], [seenIds().length + ' từ', 'Đã học'], [streakNow() + ' ngày', 'Chuỗi học'], [owned() + '/' + ALL_ITEMS.length, 'Tủ đồ']];
   st.forEach(([v, k], i) => { const X = 90 + (i % 2) * 460, Y = 510 + Math.floor(i / 2) * 230; rr(X, Y, 440, 200, 36, 'rgba(255,255,255,.12)'); x.fillStyle = '#fff'; x.font = '900 64px system-ui, sans-serif'; x.fillText(v, X + 220, Y + 100); x.fillStyle = '#d9cff5'; x.font = '600 34px system-ui, sans-serif'; x.fillText(k, X + 220, Y + 160); });
   rr(90, 990, 900, 120, 60, 'rgba(255,209,102,.18)'); x.fillStyle = '#ffd166'; x.font = '800 38px system-ui, sans-serif'; x.fillText(`💛 ${BOND[bondLv() - 1].n} của A Long · ${c.readOk} câu đọc đạt`, 600, 1065);
   if (TH().buddy.img) { try { const im = new Image(); im.src = TH().buddy.img; await im.decode(); x.save(); x.beginPath(); x.arc(150, 1050, 74, 0, Math.PI * 2); x.closePath(); x.clip(); x.drawImage(im, 76, 976, 148, 148); x.restore(); x.strokeStyle = '#ffd166'; x.lineWidth = 6; x.beginPath(); x.arc(150, 1050, 74, 0, Math.PI * 2); x.stroke(); } catch {} }
-  x.font = '120px serif'; x.fillText(c.eq.d.map((i) => IT[i].e).join(' ') || '🏮', 540, 1240);
+  const dd = c.eq.d.filter((i) => IT[i]).slice(0, 6); for (let k = 0; k < dd.length; k++) { try { const im = new Image(); im.src = `img/do/${dd[k]}.webp`; await im.decode(); x.drawImage(im, 540 - dd.length * 60 + k * 120, 1140, 110, 110); } catch {} }
   x.fillStyle = '#b8aee0'; x.font = '600 30px system-ui, sans-serif'; x.fillText('Học tiếng Trung đi buôn Quảng Châu', 540, 1310);
   const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
   const file = new File([blob], 'ho-so-sap.png', { type: 'image/png' });
