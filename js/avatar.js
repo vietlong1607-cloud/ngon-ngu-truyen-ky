@@ -1,6 +1,6 @@
 // Nhân vật người chơi (spec 003): ảnh vẽ Dreamina ghép lớp trên canvas.
 // Thân + kiểu tóc (tóc vẽ màu xám để nhuộm), mặt nạ da/tóc để đổi màu; đồ mặc là lớp cắt sẵn (img/do/<id>-<g>.webp).
-import { DH } from './do-hoa.js?v=22';
+import { DH } from './do-hoa.js?v=23';
 
 // Da: 3 màu thật + 7 cầu vồng; tóc: đen, nâu + 7 cầu vồng (anh Long chốt 11/12, chỉ dùng ở nhân vật)
 const RAIN = [['#D8443A', 'Đỏ'], ['#E8893A', 'Cam'], ['#E9C64A', 'Vàng'], ['#4FA05A', 'Lục'], ['#3F7FD0', 'Lam'], ['#3B3F9E', 'Chàm'], ['#8A4FB8', 'Tím']];
@@ -56,7 +56,8 @@ export async function composeMe(me, worn = {}) {
     const ls = await Promise.all(slots.map((s) => load(`img/do/${worn[s]}-${me.g}.webp`)));
     slots.forEach((s, i) => { const off = DH.wear[`${worn[s]}-${me.g}`]; if (ls[i] && off) x.drawImage(ls[i], off[0], off[1]); });
     // tóc dài buông trước ngực: vẽ lại phần tóc vùng vai-ngực đè lên áo
-    if (hairLayer && slots.length) x.drawImage(hairLayer, 0, H * 0.17, W, H * 0.25, 0, H * 0.17, W, H * 0.25);
+    // A55: dải cũ dừng ở 42% thân → tóc dài bị cắt ngang ngực; mặt nạ tóc chỉ tới 56% nên vẽ hết tới đó
+    if (hairLayer && slots.length) x.drawImage(hairLayer, 0, H * 0.17, W, H * 0.41, 0, H * 0.17, W, H * 0.41);
     return c.toDataURL('image/webp', 0.85);
   })();
   cache.set(key, p);
