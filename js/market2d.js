@@ -63,12 +63,14 @@ export function setTown({ owned = [] }) {
   R.box.classList.toggle('lit', owned.includes('lantern') || owned.includes('neon'));
 }
 export function cheer() { if (R) R.bounce = 1; }
-export function show(v) { if (!R) return; R.visible = v; R.box.style.visibility = v ? 'visible' : 'hidden'; document.body.classList.toggle('w2', v); if (v) { start(); requestAnimationFrame(fit); } }
+export function show(v) { if (!R) return; R.visible = v; R.box.style.visibility = v ? 'visible' : 'hidden'; document.body.classList.toggle('w2', v); if (v) { start(); requestAnimationFrame(fit); if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(fit)); } }
 function fit() {
   const q = document.querySelector('.map-ui .quest-card'); if (!q || !R) return;
   const top = q.getBoundingClientRect().top, tn = document.querySelector('.town-name');
   document.documentElement.style.setProperty('--card-h', (innerHeight - top) + 'px');
   // A23: đầu A Long phải nằm dưới tiêu đề sạp, không bị chữ đè mặt
   const roof = tn ? tn.getBoundingClientRect().bottom + 8 : 120;
+  const dock = document.querySelector('.dock'); // A23: dock nằm dưới tên sạp, không đè thẻ việc
+  if (dock) { dock.classList.remove('tight'); dock.style.top = roof + 'px'; if (dock.getBoundingClientRect().bottom > top - 6) dock.classList.add('tight'); }
   R.al.style.height = Math.max(150, Math.min(innerHeight * 0.36, 330, top - 2 - roof)) + 'px';
 }
