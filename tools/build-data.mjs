@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
 const { pinyin } = require(process.env.PINYIN_PRO || 'pinyin-pro');
 
@@ -67,7 +68,7 @@ const EXAM_SECTIONS = [
 const COURSES = [
   {
     id: 'zh-hsk1', count: 300, dataVer: 2, official: 'hsk1-chinh-thuc.tsv', title: 'HSK 1', level: 1, track: 'giaotiep',
-    world: 'Ngõ nhỏ Thượng Hải', subtitle: '300 từ · 38 điểm ngữ pháp · 4 thanh điệu (chuẩn HSK 3.0 mới nhất)',
+    world: 'Cổng chợ Quảng Châu', subtitle: '300 từ · 38 điểm ngữ pháp · 4 thanh điệu (chuẩn HSK 3.0 mới nhất)',
     source: 'đại cương HSK 3.0 mới nhất《中文水平考试 HSK考试大纲》(CTI, phát hành 11/2025, áp dụng 7/2026, thi từ 13/12/2026), cấp 1 = 300 từ; giáo trình đi kèm《新HSK教程1》(FLTRP, 2026)',
     examTitle: 'Trùm cuối: Thi thử HSK 1 (đề mới)', examNote: 'Theo khung đề mẫu HSK 3.0 cấp 1: 40 câu, nghe 20 + đọc 20, khoảng 40 phút. Điểm chuẩn đề mới chưa công bố, app tính đạt từ 60%',
     exam: [
@@ -164,9 +165,9 @@ for (const cfg of COURSES) {
     }),
   }));
   if (cfg.official) { // A6: ngữ pháp chỉ dùng chữ trong cấp (trừ tên riêng)
-    const ok = new Set([...read(cfg.official), ...'小美王李明北京越南']);
-    const out = [...new Set(grammarSrc.flatMap((g) => [...g.ex.map((e) => e[0]), ...g.drills.map((d) => d.tokens ? d.tokens.join('') : d.text + d.opts.join(''))]).join(''))].filter((c) => isHan(c) && !ok.has(c));
-    if (out.length) throw new Error(cfg.id + ': ngữ pháp dùng chữ ngoài cấp: ' + out.join(' '));
+    const ok = new Set([...read(cfg.official), ...'小美王李明北京越南阿龙帅']);
+    const out = [...new Set([...grammarSrc.flatMap((g) => [...g.ex.map((e) => e[0]), ...g.drills.map((d) => d.tokens ? d.tokens.join('') : d.text + d.opts.join(''))]), ...game.story.flatMap((ch) => ch.lines.flatMap((l) => l.choices ? l.choices.map((c) => c.zh) : [l.zh]))].join(''))].filter((c) => isHan(c) && !ok.has(c));
+    if (out.length) throw new Error(cfg.id + ': ngữ pháp/truyện dùng chữ ngoài cấp: ' + out.join(' '));
   }
   // A8/A14: số từ/ngày ghi trong phó bản phải khớp
   for (const m of cfg.modes) { const n = +(m.note.match(/~(\d+) từ/) || [])[1]; const real = cfg.count / (m.days - 1); if (n && Math.abs(n - real) > 1.5) throw new Error(cfg.id + ': phó bản ' + m.days + ' ngày ghi ~' + n + ' từ/ngày, thật ' + real.toFixed(1)); }
@@ -202,3 +203,12 @@ for (const cfg of COURSES) {
   }
   console.log('OK', cfg.id, words.length, 'từ,', grammar.length, 'ngữ pháp,', units.length, 'chặng,', story.length, 'chương truyện');
 }
+
+// Sổ lỗi A16: soát cú pháp mọi file js/ theo kiểu module (node --check trên .js không bắt lỗi ESM)
+for (const fn of fs.readdirSync(path.join(ROOT_JS(), ''))) {
+  if (!fn.endsWith('.js')) continue;
+  try { execFileSync(process.execPath, ['--input-type=module', '--check'], { input: fs.readFileSync(path.join(ROOT_JS(), fn)), stdio: ['pipe', 'ignore', 'pipe'] }); }
+  catch (e) { console.error('LỖI CÚ PHÁP js/' + fn + '\n' + String(e.stderr || e.message).slice(0, 600)); process.exit(1); }
+}
+console.log('OK cú pháp js/');
+function ROOT_JS() { return path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..', 'js'); }
