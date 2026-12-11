@@ -7,13 +7,13 @@
       "flag": "🇨🇳",
       "tracks": [
         {
-          "id": "giaotiep", "name": "Tiếng Trung giao tiếp", "icon": "🍵", "game": "Tiệm trà Thượng Hải",
-          "desc": "Mở tiệm trà ở Thượng Hải, bán cho khách bằng tiếng Trung. Theo đúng cấp thi HSK.",
+          "id": "giaotiep", "name": "Tiếng Trung giao tiếp", "icon": "🧥", "game": "Đi buôn Quảng Châu",
+          "desc": "Sang chợ quần áo Quảng Châu mở sạp, học tiếng Trung bằng chuyện mua bán, mặc cả cùng A Long Soái. Theo đúng cấp thi HSK.",
           "courses": [
-            { "id": "zh-hsk1", "file": "zh-hsk1.json", "title": "HSK 1", "world": "Ngõ nhỏ", "words": 300 },
-            { "id": "zh-hsk2", "file": null, "title": "HSK 2", "world": "Phố cổ", "words": 200, "soon": true },
-            { "id": "zh-hsk3", "file": null, "title": "HSK 3", "world": "Bến Thượng Hải", "words": 300, "soon": true },
-            { "id": "zh-hsk4", "file": null, "title": "HSK 4", "world": "Phố đèn neon", "words": 600, "soon": true }
+            { "id": "zh-hsk1", "file": "zh-hsk1.json", "title": "HSK 1", "world": "Cổng chợ", "words": 300 },
+            { "id": "zh-hsk2", "file": null, "title": "HSK 2", "world": "Dãy sạp sỉ", "words": 200, "soon": true },
+            { "id": "zh-hsk3", "file": null, "title": "HSK 3", "world": "Xưởng may ngoại ô", "words": 300, "soon": true },
+            { "id": "zh-hsk4", "file": null, "title": "HSK 4", "world": "Phố thương hiệu", "words": 600, "soon": true }
           ]
         },
         {
