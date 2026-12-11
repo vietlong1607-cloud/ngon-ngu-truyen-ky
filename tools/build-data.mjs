@@ -52,7 +52,7 @@ const UNITS = [
 
 for (const [k, v] of Object.entries(EXTRA)) DICT.set(k, v);
 for (const line of src.split(/\r?\n/)) { if (!line.trim() || line.startsWith('#')) continue; const p = line.split('|'); DICT.set(p[1], p[2].trim()); }
-const PIC = new Set('爸爸 妈妈 儿子 女儿 老师 学生 医生 杯子 菜 茶 吃 喝 出租车 打电话 电脑 电视 电影 狗 猫 飞机 火车站 米饭 苹果 水 水果 书 衣服 椅子 桌子 医院 学校 商店 饭馆 下雨 冷 热 睡觉 看 听 写 钱 一 二 三 四 五 六 七 八 九 十 零 大 小 爱 高兴 中国 家 人 月 日 他 她 我们 说话 买 坐'.split(' '));
+const PIC = new Set('爸爸 妈妈 儿子 老师 学生 医生 菜 茶 吃 出租车 打电话 电脑 电视 电影 狗 猫 飞机 火车站 米饭 苹果 水 书 衣服 椅子 医院 学校 商店 饭馆 下雨 冷 热 睡觉 看 听 写 钱 一 二 三 四 五 六 七 八 九 十 零 大 小 爱 高兴 中国 家 人 月 日 我们 说话 买 坐'.split(' '));
 const words = [];
 let n = 0;
 for (const line of src.split(/\r?\n/)) {
@@ -72,7 +72,7 @@ const grammar = grammarSrc.map((g) => ({
   id: g.id, unit: 'u' + g.day, title: g.title, pattern: g.pattern, explain: g.explain,
   ex: g.ex.map(([t, m]) => ({ text: t, roman: sentencePinyin(t), mean: m })),
   drills: g.drills.map((d) => d.t === 'order'
-    ? { type: 'order', tokens: d.tokens.map((t) => ({ text: t, roman: sentencePinyin(t) })), mean: d.vi }
+    ? { type: 'order', tokens: (() => { const full = sentencePinyin(d.tokens.join('')).replace(/[,.?!]/g, ' ').split(' ').filter(Boolean); let k = 0; return d.tokens.map((t) => { const n = [...t].filter((c) => /\p{Script=Han}/u.test(c)).length; const r = full.slice(k, k + n); k += n; return { text: t, roman: r.length === n && n > 0 ? r.join(' ') : sentencePinyin(t) }; }); })(), mean: d.vi }
     : { type: 'fill', text: d.text, options: d.opts, answer: d.a, mean: d.vi, roman: sentencePinyin(d.text.replace('___', d.a)) }),
 }));
 
