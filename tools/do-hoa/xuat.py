@@ -11,16 +11,37 @@ from danh_sach import I, G
 from tach import tach
 H = os.path.dirname(os.path.abspath(__file__)); RAW = os.path.join(H, 'raw'); LOP = os.path.join(H, 'lop')
 APP = os.path.abspath(os.path.join(H, '..', '..'))
-S = 3  # thu nhỏ 1248x1872 -> 416x624
+S = 2  # thu nhỏ 1248x1872 -> 624x936 (12/12: 416 bị phóng ~3 lần trên điện thoại nên viền sạn)
 W, Hh = 1248 // S, 1872 // S
 for d in ('img/nv', 'img/do', 'img/canh'): os.makedirs(os.path.join(APP, d), exist_ok=True)
 BASE = {'f': os.path.join(RAW, 'base-nu-0.png'), 'm': os.path.join(RAW, 'base-nam-0.png')}
 
 def small(im): return im.resize((W, Hh), Image.LANCZOS)
 def save(im, rel, q=82): im.save(os.path.join(APP, rel), 'WEBP', quality=q, method=6); return rel
-def maskimg(m):
-    a = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1))
+def maskimg(m, r=2.2):
+    from scipy import ndimage
+    m = m.astype(bool); lab, n = ndimage.label(~m)  # lấp lỗ nhỏ trong mặt nạ (chấm sạn)
+    if n > 1:
+        sz = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1)); m = m | np.isin(lab, 1 + np.nonzero(sz < 300)[0])
+    lab, n = ndimage.label(m)  # bỏ mảnh lẻ
+    if n > 1:
+        sz = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1)); m = np.isin(lab, 1 + np.nonzero(sz >= max(300, sz.max() * 0.01))[0])
+    a = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))
     o = Image.new('RGBA', a.size, (255, 255, 255, 0)); o.putalpha(a); return o
+# A46/T7: viền lớp mặc: bỏ chấm lẻ, lấp lỗ li ti, làm mềm mép 1-2px (ở khổ xuất) và ăn bớt viền nền dính
+def lam_muot(A):
+    from scipy import ndimage
+    m = A > 40; lab, n = ndimage.label(m)
+    if n > 1:
+        sz = ndimage.sum(m, lab, range(1, n + 1)); A = np.where(np.isin(lab, 1 + np.nonzero(sz >= max(400, sz.max() * 0.004))[0]), A, 0)
+    holes = ndimage.binary_fill_holes(A > 40) & (A <= 40)
+    lab, n = ndimage.label(holes)
+    if n:
+        sz = ndimage.sum(holes, lab, range(1, n + 1)); small_h = np.isin(lab, 1 + np.nonzero(sz < 120)[0])
+        A = np.where(small_h, 255, A)
+    A = np.where(A < 24, 0, A).astype(np.float32)
+    soft = np.asarray(Image.fromarray(A.astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.2))).astype(np.float32)
+    return np.minimum(A, soft * 1.15).clip(0, 255)
 
 out = {'size': [W, Hh], 'hair': {}, 'wear': {}, 'icon': {}}
 # Thân + tóc + mặt nạ
@@ -55,8 +76,12 @@ for g in 'fm':
 # Lớp mặc
 ONLY_NV = len(sys.argv) > 1 and sys.argv[1] == 'nv'
 if ONLY_NV: sys.exit(0)
+CHI = set(os.environ.get('CHI', '').split(',')) - {''}  # CHI=i95,i61 chỉ xuất lại vài món (giữ toạ độ món khác)
+if CHI:
+    old = open(os.path.join(APP, 'js', 'do-hoa.js'), encoding='utf-8').read(); old = json.loads(old[old.index('{'):old.rindex('}') + 1])
+    out['wear'] = old['wear']; out['icon'] = old['icon']; out['hair'] = old['hair']
 for it in ([] if ONLY_NV else I):
-    if it['s'] == 'd': continue
+    if it['s'] == 'd' or (CHI and it['id'] not in CHI): continue
     for g in 'fm':
         p = os.path.join(RAW, f'w-{it["id"]}-{g}.png')
         if not os.path.exists(p): continue
@@ -94,6 +119,13 @@ for it in ([] if ONLY_NV else I):
             filled = ndimage.binary_fill_holes(A > 40)
             E = np.asarray(Image.open(p).convert('RGBA'))
             A = np.where(filled & (A <= 40), E[..., 3], A)
+        if it['s'] == 'dress':  # A48: đầm vải màu da bị tách thủng (i95): lấp kín trong bóng đầm bằng màu ảnh vẽ
+            M = ndimage.binary_fill_holes(ndimage.binary_closing(A > 40, iterations=14))
+            hole = M & (A <= 200)
+            if hole.any():
+                R0 = np.asarray(Image.open(p).convert('RGB')); Lr = np.asarray(L).copy()
+                Lr[hole, :3] = R0[hole]; L = Image.fromarray(Lr, 'RGBA'); A = np.where(hole, 255, A)
+        A = lam_muot(A)
         L.putalpha(Image.fromarray(A.astype(np.uint8)))
         l = small(L); bb = l.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
         if not bb: continue
