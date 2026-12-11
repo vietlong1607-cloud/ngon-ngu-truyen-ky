@@ -388,3 +388,5 @@ body.w2 .map-ui .buddy{margin:0 0 10px 0}
 body.w2 .map-ui .buddy .b-say{margin-right:0;max-width:56%;border-radius:16px 16px 4px 16px;font-size:13.5px}
 body.w2 .map-ui .buddy .b-say::after{content:"";position:absolute;right:-9px;bottom:8px;border:9px solid transparent;border-left-color:#fff;border-right:0}
 body.w2 #world2d .w2-al{right:12%;top:auto;bottom:calc(var(--card-h,350px) + 2px);height:min(36vh,330px)}
+/* Màn thấp (≤760px): dock gọn lại để không đè dòng tiến độ (A23) */
+@media (max-height:760px){.dock{gap:4px;top:calc(96px + var(--safe-t))}.dk{width:46px;padding:2px 0}.dk span{font-size:18px}.dk small{font-size:9.5px}}
