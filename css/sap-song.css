@@ -199,3 +199,104 @@ body.still .me-svg .arm-w,.pf-av .arm-w{animation:none!important}
 .pf-av .me-img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
 .cr-opts{flex-wrap:wrap}
 #world2d .w2-decor{z-index:3}
+
+/* ===== spec 002 (12/12): người chơi là trung tâm, A Long chỉ còn mặt tròn, thẻ việc thu gọn ===== */
+body.w2 #world2d .w2-al{display:none}
+body.w2 #world2d .w2-me{left:50%;z-index:2}
+body.w2 .town-name{top:calc(54px + var(--safe-t));left:12px;right:76px;text-align:left}
+body.w2 .town-name b{font-size:26px;line-height:1.05;display:inline}
+body.w2 .town-name .zh{display:inline;margin-left:8px;font-size:14px;color:#E9D3A6}
+body.w2 .town-name span{font-size:11.5px;margin-top:2px}
+/* HUD gọn, không cắt chữ */
+body.w2 .hud{gap:6px;padding-left:10px;padding-right:10px}
+body.w2 .hud .chip{flex:0 0 auto;padding:5px 9px;font-size:13px}
+body.w2 .hud .chip.world{flex:0 1 auto;max-width:34vw}
+body.w2 .hud .chip.world span:last-child{overflow:visible;text-overflow:clip}
+body.w2 .hud .lvl{margin-left:auto}
+/* A Long: mặt tròn góc trái dưới tên sạp + bóng lời tự ẩn (chỉ ẩn lời, giữ mặt) */
+body.w2 .map-ui .buddy{position:fixed;left:8px;top:calc(var(--roof,120px) + 2px);margin:0;display:flex;align-items:flex-start;gap:6px;max-width:72%;z-index:4}
+body.w2 .map-ui .buddy .b-face{display:block;flex:0 0 46px;width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid #B1916D;box-shadow:0 3px 8px rgba(0,0,0,.45);background:#3C2C21}
+body.w2 .map-ui .buddy .b-face img{width:100%;height:100%;object-fit:cover}
+body.w2 .map-ui .buddy .b-say{max-width:none;font-size:13px;border-radius:4px 12px 12px 12px;padding:7px 10px}
+body.w2 .map-ui .buddy .b-say::after,body.w2 .map-ui .buddy .b-say::before{display:none}
+body.w2 .map-ui .buddy.hush{opacity:1;transform:none;pointer-events:auto}
+body.w2 .map-ui .buddy.hush .b-say{opacity:0;transform:translateX(-6px);pointer-events:none;transition:opacity .5s,transform .5s}
+/* thanh két + khách xếp hàng + hàng hot + cấp sạp */
+.till-row{display:flex;gap:6px;margin:0 0 6px;align-items:stretch}
+.till{flex:0 0 42%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1px 6px;text-align:left;padding:6px 9px;border-radius:5px;background:var(--tex-wood),#3C2C21;border:1.5px solid #8A6143;color:#F3E6CA;box-shadow:0 3px 0 #221915}
+.till .t-lab{font:700 12px/1.1 var(--f-body);color:#D9C29C}.till .t-lab .zh{font-size:10px;color:#B1916D}
+.till b{font:400 22px/1 var(--f-sign);text-align:right;color:#F3E6CA}
+.till .t-bar{grid-column:1/-1}.till small{grid-column:1/-1;font-size:10.5px;color:#D9C29C}
+.till.full{border-color:#B1916D;box-shadow:0 3px 0 #221915,0 0 0 2px rgba(177,145,109,.5);animation:tillp 1.6s ease-in-out infinite alternate}
+@keyframes tillp{to{box-shadow:0 3px 0 #221915,0 0 0 5px rgba(177,145,109,.25)}}
+.t-bar{display:block;height:5px;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden;margin:3px 0 1px}
+.t-bar i{display:block;height:100%;background:linear-gradient(90deg,#8A6143,#D8BC8E)}
+.till-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:5px 8px;border-radius:5px;background:rgba(243,230,202,.94);color:#2A1D16;font-size:11.5px;line-height:1.25;font-weight:600;box-shadow:0 3px 0 rgba(34,25,21,.6)}
+.till-info .zh{display:inline;font-size:10px;margin-left:3px}
+.till-info .hot{color:#A8322A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.till-info .hot.on{color:#2F6B5A}
+.till-info .lv-line .t-bar{margin-top:2px}
+/* thẻ Hôm nay thu thành thanh gọn, kéo lên xem đủ */
+.quest-card .qc-pull{display:block;width:100%;height:16px;margin:-8px 0 2px;position:relative}
+.quest-card .qc-pull i{position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:rgba(138,97,67,.55)}
+.quest-card .qc-line{display:none}
+.quest-card.mini{padding:10px 12px 12px}
+.quest-card.mini .qc-line{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-width:0}
+.quest-card.mini .qc-line b{font:400 19px/1.15 var(--f-sign);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quest-card.mini .quest-top,.quest-card.mini .strip,.quest-card.mini .quest-title,.quest-card.mini .quest-meta,.quest-card.mini .row2,.quest-card.mini .rush-b{display:none}
+.quest-card.mini #play{margin:0}
+.quest-card .btn .zh,.dk .zh{display:inline;font-size:.72em;margin-left:5px;color:inherit;opacity:.8}
+.quest-card .rush-b{margin-top:8px}
+body.w2 .map-ui{padding-bottom:calc(66px + var(--safe-b))}
+/* thanh dưới + cột nút song ngữ */
+.nav button .zh{display:block;font-size:9.5px;line-height:1;margin-top:1px;color:inherit;opacity:.75;letter-spacing:.08em}
+.dk small .zh{display:block;margin:1px 0 0;font-size:9px;font-style:normal;letter-spacing:.06em}
+/* trong bài: khách hỏi tiếng Trung + thanh kiên nhẫn */
+.patron .p-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.p-ask{display:block;text-align:left;padding:2px 8px;border-radius:10px 10px 10px 2px;background:#F3E6CA;color:#2A1D16;border:1px solid #8A6143;max-width:100%}
+.p-ask b{display:block;font:600 15px/1.2 "Noto Sans SC","Microsoft YaHei",sans-serif;color:#A8322A}
+.p-ask small{display:block;font-size:10.5px;color:#6E5841}
+.rush-t{margin-left:6px;font:700 15px/1 var(--f-body);color:#F3E6CA;background:#A8322A;padding:4px 8px;border-radius:4px}
+.pat{height:6px;margin:4px 14px 0;border-radius:3px;background:rgba(0,0,0,.3);overflow:hidden}
+.pat i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#A8322A,#B1916D 40%,#2F6B5A);transform-origin:0 50%;animation:patd linear forwards}
+@keyframes patd{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.note-card{display:block;width:100%;text-align:center;padding:12px}
+/* FR-13 hướng dẫn lần đầu */
+.coach{position:fixed;inset:0;z-index:60;background:transparent}
+.co-bub{position:absolute;width:260px;padding:10px 12px 8px;border-radius:6px;background:#F3E6CA;color:#2A1D16;border:2px solid #8A6143;font-size:14px;line-height:1.4;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.co-bub b{display:block;font:400 18px/1 var(--f-sign);color:#A8322A;margin-bottom:3px}
+.co-bub small{display:block;margin-top:5px;font-size:11px;color:#8A6143}
+.co-bub.down::before,.co-bub.up::after{content:"";position:absolute;left:var(--ax,50%);margin-left:-9px;border:9px solid transparent}
+.co-bub.down::before{top:-18px;border-bottom-color:#8A6143}
+.co-bub.up::after{bottom:-18px;border-top-color:#8A6143}
+.co-bub.mid{left:50%;top:40%;transform:translate(-50%,-50%)}
+.co-on{outline:3px solid #A8322A!important;outline-offset:3px;animation:coP 1s ease-in-out infinite alternate}@keyframes coP{to{outline-offset:6px}}
+/* không che người chơi: lời A Long ẩn, chỉ còn mặt tròn + chấm báo; chạm mặt vào màn A Long */
+body.w2 .map-ui .buddy .b-say{display:none}
+body.w2 .map-ui .buddy .b-face{position:relative}
+body.w2 .map-ui .buddy.has-say .b-face::after{content:"";position:absolute;right:1px;top:1px;width:11px;height:11px;border-radius:50%;background:#A8322A;border:2px solid #F3E6CA}
+body.qc-open .dock{opacity:0;pointer-events:none;transition:opacity .2s}
+/* HUD: icon và số nằm ngang 1 hàng, chip thấp; tên sạp ngay dưới HUD */
+body.w2 .hud .chip{display:inline-flex;align-items:center;gap:5px;height:34px;min-height:0;flex-direction:row;justify-content:flex-start;line-height:1}
+body.w2 .hud .chip .ico{display:inline-flex;width:18px;height:18px;margin:0}
+body.w2 .hud .chip .ico svg{width:18px;height:18px}
+body.w2 .town-name{top:calc(var(--hud-b,56px) + 4px)}
+/* vòng 2 duyệt (A50): người chơi ≥55-60% cao: tên sạp gọn 1 dòng, thanh két 1 hàng, cột nút hẹp sát mép */
+body.w2 .town-name b{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;display:inline-block;vertical-align:bottom}
+body.w2 .town-name span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.till-row{margin-bottom:4px}
+.till{flex-basis:38%;padding:4px 8px;grid-template-columns:auto 1fr}
+.till small{display:none}.till b{font-size:19px}
+.till-info{padding:3px 8px;font-size:11px;gap:1px}
+.till-info .lv-line{display:none}
+body.qc-open .till-info .lv-line{display:block}
+body.w2 .dock{right:4px}
+body.w2 .dock .dk{width:48px;min-width:0;padding-left:0;padding-right:0}
+body.w2 .dock .dk small{font-size:10.5px}
+.p-face.p-me{width:46px;height:46px;border-radius:50%;overflow:hidden;background:#3C2C21;border:2px solid #B1916D;flex:0 0 46px;display:block}
+.p-face.p-me img{width:100%;height:100%;object-fit:cover}
+.note-card{display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.35}
+.note-card .han{line-height:1.3}
+.quest-card .row2 .btn .zh{display:block;margin:2px 0 0}
+.quest-card .row2 .btn{white-space:nowrap;flex-direction:column;line-height:1.15}
+.quest-card .row2 .btn .zh{display:block;white-space:nowrap;margin:1px 0 0}
+.note-card{background:#F3E6CA;border:1.5px solid #8A6143;border-radius:6px}
