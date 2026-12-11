@@ -309,7 +309,7 @@ function renderShop() {
   const cs = courseState(C.id), shop = isShop();
   app.innerHTML = hud() + `<div class="screen solid">
     <div class="h1">🛠️ Nâng cấp ${home()}</div>
-    <p class="sub">Học đúng là có tiền: mỗi câu đúng +5${TH().currency}, ${shop ? 'khách vui' : 'lô hàng đạt'} +10${TH().currency}, xong một ngày +50${TH().currency}, trả lời tin nhắn đúng +20${TH().currency}. Đồ mua xong hiện ngay trên ${home()} 3D.</p>
+    <p class="sub">Học đúng là có tiền: mỗi câu đúng +5${TH().currency}, ${shop ? 'khách vui' : 'lô hàng đạt'} +10${TH().currency}, xong một ngày +50${TH().currency}, trả lời tin nhắn đúng +20${TH().currency}. Đồ mua xong hiện ngay trên ${home()}.</p>
     <div class="card row"><span style="font-size:30px">💰</span><div class="grow"><b style="font-size:24px;color:var(--gold)">${cs.coins}${TH().currency}</b><div class="small">${esc(shopRank())} · ${cs.owned.length}/${TH().builds.length} món</div></div></div>
     ${TH().builds.map((b) => { const own = cs.owned.includes(b.id), can = cs.coins >= b.cost; return `<div class="build ${own ? 'own' : ''}"><div class="b-emo">${b.emoji}</div><div class="grow"><b>${esc(b.name)}</b><div class="small">${esc(b.desc)}</div></div>${own ? '<span class="pill">✓ Đã có</span>' : `<button class="btn sm ${can ? '' : 'ghost'}" data-buy="${b.id}" ${can ? '' : 'disabled'}>${b.cost}${TH().currency}</button>`}</div>`; }).join('')}
   </div>` + nav();
