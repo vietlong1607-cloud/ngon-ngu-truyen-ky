@@ -1,6 +1,8 @@
 param([string]$Root, [string]$Repo, [string]$Msg = "Cap nhat app")
 # Đẩy app lên GitHub Pages: CHỈ file khác bản trên web (so mã blob), bỏ thư mục nháp (A45).
 $ErrorActionPreference = 'Stop'
+# A53: mỗi lần đăng tự tăng tk-vN + gắn ?v=N vào js/css, máy đã mở bản cũ không dính bộ nhớ đệm
+python (Join-Path $Root 'tools\dong-dau.py')
 $skip = '\\(node_modules|\.git|\.specify|\.claude|specs|raw|lop|__pycache__)\\'
 $files = Get-ChildItem $Root -Recurse -File | Where-Object { $_.FullName -notmatch $skip -and $_.Name -ne 'SO-LOI.md' }
 $remote = @{}
