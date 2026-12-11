@@ -1,4 +1,4 @@
-// Cảnh 3D trang chủ: tiệm trà (shop) hoặc xưởng (factory) low-poly, lớn dần theo món đã mua.
+// Cảnh 3D trang chủ: sạp quần áo (market), tiệm trà (shop) hoặc xưởng (factory) low-poly, lớn dần theo món đã mua.
 // Khách / công nhân đi lại, gấu trúc Đoàn Đoàn đứng cạnh quầy. Kéo ngang để xoay, chạm để mở Nâng cấp.
 import * as T from '../vendor/three.min.js';
 
@@ -58,14 +58,14 @@ export function setTown({ kind = 'shop', owned = [], patrons = 3 }) {
   const has = (id) => owned.includes(id);
   const base = new T.Group(); R.root.add(base);
   // đảo nền nổi
-  const top = kind === 'shop' ? 0xcdb89a : 0x9ea8b3;
+  const top = kind !== 'factory' ? 0xcdb89a : 0x9ea8b3;
   base.add(cyl(6.2, 6.0, 0.5, 28, top, 0, -0.25, 0));
-  base.add(cyl(6.25, 6.25, 0.08, 28, kind === 'shop' ? 0x8a6a4a : 0x5c6670, 0, 0.0, 0));
+  base.add(cyl(6.25, 6.25, 0.08, 28, kind !== 'factory' ? 0x8a6a4a : 0x5c6670, 0, 0.0, 0));
   const soil = cyl(6.0, 0.6, 3.2, 10, 0x4b3466, 0, -2.1, 0); base.add(soil);
   const soil2 = cyl(2.2, 0.2, 1.8, 7, 0x3a2752, 2.4, -3.3, 1.2); base.add(soil2);
   // đường lát
-  for (let i = -5; i <= 5; i++) base.add(box(0.9, 0.04, 1.1, kind === 'shop' ? (i % 2 ? 0xb9a383 : 0xc4ae8e) : (i % 2 ? 0x707a85 : 0x7b858f), i * 0.95, 0.06, 2.75));
-  (kind === 'shop' ? buildShop : buildFactory)(has);
+  for (let i = -5; i <= 5; i++) base.add(box(0.9, 0.04, 1.1, kind !== 'factory' ? (i % 2 ? 0xb9a383 : 0xc4ae8e) : (i % 2 ? 0x707a85 : 0x7b858f), i * 0.95, 0.06, 2.75));
+  (kind === 'factory' ? buildFactory : buildShop)(has, kind);
   buildBuddy(kind);
   const n = Math.max(1, Math.min(7, patrons));
   for (let i = 0; i < n; i++) R.walkers.push(makeWalker(kind, i, n));
@@ -81,7 +81,8 @@ function neighbors(cols) {
   });
 }
 
-function buildShop(has) {
+function buildShop(has, kind) {
+  const mk = kind === 'market';
   neighbors([[-4.3, -2.6, 1.8, 2.2, 0xd9c2a5, 0x4b4f63], [4.3, -2.4, 1.9, 1.8, 0xc9b199, 0x5a4a63], [-2.3, -4.3, 1.6, 2.8, 0xbfa58b, 0x3f4757], [2.6, -4.4, 1.8, 3.2, 0xd1bba0, 0x4b3f57]]);
   const floors = 1 + (has('floor2') ? 1 : 0) + (has('floor3') ? 1 : 0);
   const shop = new T.Group(); shop.position.set(0, 0, -0.6); R.root.add(shop); R.main = shop;
@@ -98,9 +99,16 @@ function buildShop(has) {
       shop.add(box(1.36, 0.92, 0.02, glow(0xffcf7a), 0, 0.55, D / 2 + 0.02));
       shop.add(box(1.9, 0.5, 0.5, wood, 0, 0.25, D / 2 + 0.45)); // quầy
       shop.add(box(2.0, 0.06, 0.6, 0x9b5a2e, 0, 0.53, D / 2 + 0.45));
+      if (mk) { // chồng quần áo gấp trên quầy
+        [[-0.6, [0xe85a8a, 0xffffff, 0x5aa9ff]], [-0.15, [0x2ee6a6, 0xffd166]], [0.3, [0xb197fc, 0xff8a5a, 0x333a4a]]].forEach(([x, cs]) => cs.forEach((c, k) => shop.add(box(0.36, 0.06, 0.26, c, x, 0.6 + k * 0.065, D / 2 + 0.45))));
+        // giá treo trong cửa
+        shop.add(box(1.2, 0.03, 0.03, 0x888888, 0, 1.0, D / 2 + 0.1));
+        [0xe85a8a, 0x5aa9ff, 0xffd166, 0x2ee6a6, 0xb197fc].forEach((c, k) => { const s = box(0.18, 0.42, 0.06, c, -0.48 + k * 0.24, 0.78, D / 2 + 0.12); shop.add(s); });
+      } else {
       // ấm trà + chén
       shop.add(ball(0.11, mat(0x3f7f6a, { roughness: 0.4 }), -0.5, 0.65, D / 2 + 0.45));
       [0.1, 0.32].forEach((x) => shop.add(cyl(0.06, 0.045, 0.08, 8, 0xffffff, x, 0.6, D / 2 + 0.45)));
+      }
     } else {
       [-0.8, 0.8].forEach((x) => { shop.add(box(0.62, 0.62, 0.03, glow(0xffd58a), x, y0 + 0.75, D / 2 + 0.01)); shop.add(box(0.05, 0.62, 0.05, wood, x, y0 + 0.75, D / 2 + 0.03)); shop.add(box(0.62, 0.05, 0.05, wood, x, y0 + 0.75, D / 2 + 0.03)); });
       shop.add(box(W + 0.2, 0.08, 0.4, wood, 0, y0 + 0.06, D / 2 + 0.2)); // ban công
@@ -126,8 +134,8 @@ function buildShop(has) {
     shop.add(cyl(0.3, 0.3, 0.05, 10, 0xffffff, 0.6, yTop + 0.62, 0));
   }
   if (has('sign')) {
-    const p = plaque('上海茶馆', 1.7, 0.42, { w: 512, h: 128, size: 78 }); p.position.set(0, 1.27, D / 2 + 0.06); shop.add(p);
-    const v = plaque('茶', 0.36, 0.8, { w: 96, h: 192, size: 78, vertical: true }); v.position.set(1.8, 1.0, D / 2 + 0.25); v.rotation.y = Math.PI / 2; shop.add(v);
+    const p = plaque(mk ? '广州服装' : '上海茶馆', 1.7, 0.42, { w: 512, h: 128, size: 78 }); p.position.set(0, 1.27, D / 2 + 0.06); shop.add(p);
+    const v = plaque(mk ? '衣' : '茶', 0.36, 0.8, { w: 96, h: 192, size: 78, vertical: true }); v.position.set(1.8, 1.0, D / 2 + 0.25); v.rotation.y = Math.PI / 2; shop.add(v);
     shop.add(box(0.36, 0.03, 0.03, wood, 1.8, 1.42, D / 2 + 0.25));
   }
   if (has('awning')) {
@@ -147,7 +155,14 @@ function buildShop(has) {
     shop.add(cyl(0.24, 0.18, 0.32, 8, 0x3d5a8a, x, 0.16, D / 2 + 0.3));
     for (let k = 0; k < 4; k++) { const s = cyl(0.03, 0.035, 1.1 + k * 0.2, 5, 0x4caf50, x + (k - 1.5) * 0.08, 0.7 + k * 0.1, D / 2 + 0.3 + (k % 2) * 0.06); shop.add(s); shop.add(mesh(new T.ConeGeometry(0.16, 0.34, 5), 0x2e9e5b, x + (k - 1.5) * 0.08, 1.25 + k * 0.2, D / 2 + 0.3)); }
   });
-  if (has('tables')) [[-2.3, 1.9], [2.4, 2.0]].forEach(([x, z]) => {
+  if (has('tables') && mk) [[-2.3, 1.7], [2.4, 1.8]].forEach(([x, z]) => { // giá treo quần áo ngoài cửa
+    const g = new T.Group(); g.position.set(x, 0, z - 0.6);
+    [-0.45, 0.45].forEach((dx) => g.add(box(0.05, 1.0, 0.05, 0x777777, dx, 0.5, 0)));
+    g.add(box(1.0, 0.04, 0.04, 0x999999, 0, 1.0, 0));
+    [0xff6b9a, 0xffffff, 0x5aa9ff, 0xffd166].forEach((c, k) => { const s = box(0.2, 0.5, 0.05, c, -0.33 + k * 0.22, 0.72, 0); g.add(s); R.anim.push({ o: s, f: 'sway', p: k }); });
+    shop.add(g);
+  });
+  if (has('tables') && !mk) [[-2.3, 1.9], [2.4, 2.0]].forEach(([x, z]) => {
     const g = new T.Group(); g.position.set(x, 0, z - 0.6);
     g.add(cyl(0.42, 0.42, 0.05, 12, 0x8b4a24, 0, 0.5, 0)); g.add(cyl(0.05, 0.08, 0.5, 6, 0x4a2a14, 0, 0.25, 0));
     [[0.6, 0], [-0.6, 0]].forEach(([dx]) => { g.add(cyl(0.16, 0.16, 0.04, 8, 0xb3262f, dx, 0.3, 0)); g.add(cyl(0.03, 0.03, 0.3, 5, 0x4a2a14, dx, 0.15, 0)); });
@@ -164,7 +179,7 @@ function buildShop(has) {
     shop.add(c);
   }
   if (has('neon')) {
-    const n = plaque('上海', 0.5, 1.2, { w: 128, h: 300, size: 96, vertical: true, bg: '#1a0730', fg: '#ff5ad1', border: '#5af2ff' }); n.position.set(-W / 2 - 0.02, Math.min(yTop - 0.9, 2.3), 0.4); n.rotation.y = -Math.PI / 2; shop.add(n);
+    const n = plaque(mk ? '广州' : '上海', 0.5, 1.2, { w: 128, h: 300, size: 96, vertical: true, bg: '#1a0730', fg: '#ff5ad1', border: '#5af2ff' }); n.position.set(-W / 2 - 0.02, Math.min(yTop - 0.9, 2.3), 0.4); n.rotation.y = -Math.PI / 2; shop.add(n);
     R.anim.push({ o: n, f: 'neon' });
     const pl = new T.PointLight(0xff5ad1, 4, 5, 2); pl.position.set(-W / 2 - 0.6, 2, 0.4); shop.add(pl);
   }
@@ -245,6 +260,19 @@ function buildFactory(has) {
 
 function buildBuddy(kind) {
   const g = new T.Group();
+  if (kind === 'market') { // A Long Soái: áo sơ mi trắng, tóc đen
+    const skin = mat(0xf1c7a3, { roughness: 0.8 }), shirt = mat(0xf7f7f2, { roughness: 0.8 }), pant = mat(0x22252e), hair = mat(0x15151a, { roughness: 0.6 });
+    [-0.1, 0.1].forEach((x) => g.add(cyl(0.08, 0.08, 0.5, 8, pant, x, 0.25, 0)));
+    g.add(cyl(0.2, 0.17, 0.5, 10, shirt, 0, 0.72, 0));
+    [-0.25, 0.25].forEach((x) => { const a = cyl(0.06, 0.06, 0.44, 6, shirt, x, 0.72, 0.02); a.rotation.z = x > 0 ? 0.25 : -0.25; g.add(a); });
+    const head = new T.Group(); head.position.y = 1.15; g.add(head);
+    head.add(ball(0.19, skin, 0, 0, 0, 12));
+    const hr = mesh(new T.SphereGeometry(0.205, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2.1), hair, 0, 0.03, -0.01); hr.rotation.x = -0.25; head.add(hr);
+    [-0.07, 0.07].forEach((x) => head.add(ball(0.025, mat(0x1d1d24), x, 0.02, 0.17, 6)));
+    head.add(box(0.1, 0.02, 0.02, 0xc0504a, 0, -0.07, 0.17));
+    g.position.set(-1.45, 0, 1.25); g.rotation.y = 0.35;
+    R.root.add(g); R.buddy = g; R.buddyHead = head; return;
+  }
   const W = mat(0xffffff, { roughness: 0.9 }), B = mat(0x1d1d24, { roughness: 0.9 });
   g.add(ball(0.32, W, 0, 0.36, 0, 12)); g.children[0].scale.set(1, 1.05, 0.9);
   const head = new T.Group(); head.position.y = 0.86; g.add(head);
@@ -255,7 +283,7 @@ function buildBuddy(kind) {
   [-0.15, 0.15].forEach((x) => g.add(ball(0.11, B, x, 0.08, 0.06)));
   if (kind === 'factory') { const h = mesh(new T.SphereGeometry(0.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xffc21a, { roughness: 0.5 }), 0, 0.12, 0); head.add(h); head.add(box(0.5, 0.03, 0.12, 0xffc21a, 0, 0.12, 0.25)); }
   else { const bow = box(0.16, 0.08, 0.04, 0xe4202b, 0, -0.27, 0.2); head.add(bow); }
-  g.position.set(kind === 'shop' ? -1.45 : 1.0, 0, kind === 'shop' ? 1.25 : 0.05);
+  g.position.set(kind !== 'factory' ? -1.45 : 1.0, 0, kind !== 'factory' ? 1.25 : 0.05);
   g.rotation.y = 0.35;
   R.root.add(g); R.buddy = g; R.buddyHead = head;
 }
@@ -279,7 +307,7 @@ function makeWalker(kind, i, n) {
 // đường đi: từ trái vào quầy/chỗ làm, đứng một lúc, ra phải
 function walkerPos(w, t) {
   const L = 12, u = ((t + w.phase) % L) / L;
-  const shop = w.kind === 'shop';
+  const shop = w.kind !== 'factory';
   const stop = shop ? new T.Vector3(0.35 + (w.phase % 1) * 0.5, 0, 1.75) : new T.Vector3(-0.6 + (w.phase % 3) * 0.6, 0, 0.35 + ((w.phase | 0) % 3) * 1.05 - 0.05);
   const A = new T.Vector3(-6.0, 0, 2.75), B = new T.Vector3(6.0, 0, 2.75), A2 = new T.Vector3(stop.x - 0.6, 0, 2.75), B2 = new T.Vector3(stop.x + 0.6, 0, 2.75);
   let p, face, at = false;
