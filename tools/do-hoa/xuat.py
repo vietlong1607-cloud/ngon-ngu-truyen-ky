@@ -62,6 +62,10 @@ for g in 'fm':
         loose = (a[..., 3] > 60) & (sat < 0.38) & ((diff > 30) | (b[..., 3] < 60)) & (yy < top + hgt * 0.56)
         for _ in range(3): hair = hair | (ndimage.binary_dilation(hair, iterations=6) & loose)
         hair = ndimage.binary_closing(hair, iterations=4)
+        # A54: sợi tóc xám sát má/cằm còn sót (vệt xám khi nhuộm): điểm ít màu, khác thân gốc, nằm trong 30px quanh tóc
+        near = ndimage.binary_dilation(hair, iterations=30)
+        left = (a[..., 3] > 60) & (sat < 0.3) & (diff > 18) & near & (yy < top + hgt * 0.2) & ~hair  # chỉ vùng đầu, không ăn vào vai áo xám
+        hair = ndimage.binary_closing(hair | left, iterations=2)
         lab, n = ndimage.label(hair)
         if n > 1:
             sz = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1)); hair = np.isin(lab, 1 + np.nonzero(sz >= sz.max() * 0.03)[0])
