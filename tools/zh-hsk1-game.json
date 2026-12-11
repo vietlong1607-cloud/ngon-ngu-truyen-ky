@@ -1,123 +1,122 @@
 {
   "theme": {
-    "kind": "shop",
-    "name": "Tiệm trà Thượng Hải",
-    "place": "Ngõ nhỏ Thượng Hải",
-    "goal": "Mở tiệm trà nhỏ, nói tiếng Trung để bán cho khách",
+    "kind": "market",
+    "icon": "🧥",
+    "home": "Sạp",
+    "name": "Sạp quần áo Quảng Châu",
+    "place": "Chợ quần áo Quảng Châu",
+    "goal": "Đi buôn ở Quảng Châu: từ sạp nhỏ thành thương hiệu, nói tiếng Trung để mua bán",
     "currency": "元",
-    "buddy": { "name": "Đoàn Đoàn", "emoji": "🐼" },
+    "buddy": { "name": "A Long Soái", "zh": "阿龙帅", "emoji": "🧑🏻", "img": "img/along-mat.jpg", "full": "img/along.jpg" },
     "patrons": ["👩", "👨", "👵", "👴", "👧", "👦", "🧑‍🎓", "👩‍💼", "👨‍🦳", "🧕"],
     "patronWord": "Khách",
-    "newWord": "Món mới mở khoá",
-    "playLabel": "Mở tiệm",
-    "ranks": ["Quầy trà nhỏ", "Tiệm trà mới mở", "Tiệm đông khách", "Tiệm nổi tiếng trong ngõ", "Tiệm trà 2 tầng", "Danh trà Thượng Hải"],
+    "newWord": "Hàng mới về",
+    "playLabel": "Mở sạp",
+    "ranks": ["Sạp nhỏ đầu chợ", "Sạp có khách quen", "Sạp đông khách", "Cửa hàng 2 gian", "Shop có tiếng trong chợ", "Thương hiệu Quảng Châu"],
     "builds": [
-      { "id": "sign", "name": "Biển hiệu 茶", "emoji": "🏮", "cost": 60, "desc": "Biển gỗ chữ Trà trên cửa" },
-      { "id": "lantern", "name": "Dãy đèn lồng đỏ", "emoji": "🏮", "cost": 120, "desc": "Treo trước hiên, tối là sáng" },
-      { "id": "plants", "name": "Chậu trúc xanh", "emoji": "🎍", "cost": 180, "desc": "Hai chậu trúc hai bên cửa" },
-      { "id": "tables", "name": "Bàn ghế ngoài hiên", "emoji": "🪑", "cost": 260, "desc": "Khách ngồi uống ngoài phố" },
-      { "id": "awning", "name": "Mái hiên sọc đỏ", "emoji": "⛱️", "cost": 340, "desc": "Che nắng che mưa" },
-      { "id": "floor2", "name": "Tầng 2 phòng trà", "emoji": "🏠", "cost": 480, "desc": "Thêm một tầng cho khách ngồi lâu" },
+      { "id": "sign", "name": "Biển hiệu 服装", "emoji": "🏮", "cost": 60, "desc": "Biển gỗ chữ Quần áo trên cửa sạp" },
+      { "id": "lantern", "name": "Dãy đèn lồng đỏ", "emoji": "🏮", "cost": 120, "desc": "Treo trước sạp, tối là sáng" },
+      { "id": "plants", "name": "Chậu trúc phát tài", "emoji": "🎍", "cost": 180, "desc": "Hai chậu trúc hai bên cửa" },
+      { "id": "tables", "name": "Giá treo đồ ngoài cửa", "emoji": "👗", "cost": 260, "desc": "Bày thêm hàng cho khách xem" },
+      { "id": "awning", "name": "Mái che sọc đỏ", "emoji": "⛱️", "cost": 340, "desc": "Che nắng che mưa cho hàng" },
+      { "id": "floor2", "name": "Tầng 2 làm kho", "emoji": "📦", "cost": 480, "desc": "Nhập được nhiều hàng hơn" },
       { "id": "cat", "name": "Mèo thần tài", "emoji": "🐱", "cost": 560, "desc": "Vẫy tay gọi khách" },
-      { "id": "roof", "name": "Sân thượng đèn dây", "emoji": "🌃", "cost": 700, "desc": "Ngắm phố về đêm" },
-      { "id": "floor3", "name": "Tầng 3 cửa sổ tròn", "emoji": "🏯", "cost": 900, "desc": "Tiệm cao nhất ngõ" },
-      { "id": "neon", "name": "Đèn neon Thượng Hải", "emoji": "✨", "cost": 1100, "desc": "Sáng rực cả con phố" }
+      { "id": "roof", "name": "Sân thượng đèn dây", "emoji": "🌃", "cost": 700, "desc": "Chụp ảnh hàng mới buổi tối" },
+      { "id": "floor3", "name": "Tầng 3 phòng livestream", "emoji": "📱", "cost": 900, "desc": "Bán online cho khách ở xa" },
+      { "id": "neon", "name": "Đèn neon thương hiệu", "emoji": "✨", "cost": 1100, "desc": "Sáng rực cả dãy chợ" }
     ]
   },
   "chars": {
-    "li": { "name": "Lý Minh", "zh": "李明", "emoji": "👨🏻", "role": "anh hàng xóm" },
+    "al": { "name": "A Long Soái", "zh": "阿龙帅", "emoji": "🧑🏻", "img": "img/along-mat.jpg", "role": "chủ sạp sỉ, người dẫn nghề" },
     "me": { "name": "Bạn", "emoji": "🙋‍♀️" }
   },
   "story": [
-    { "title": "Chương 1 · Người hàng xóm", "lines": [
-      { "who": "li", "zh": "你好！我叫李明。", "vi": "Chào em! Anh tên là Lý Minh." },
-      { "who": "li", "zh": "你叫什么名字？", "vi": "Em tên là gì?" },
+    { "title": "Chương 1 · Cổng chợ Quảng Châu", "lines": [
+      { "who": "al", "zh": "你好！我是阿龙帅。", "vi": "Chào em! Anh là A Long Soái." },
+      { "who": "al", "zh": "你叫什么名字？", "vi": "Em tên là gì?" },
       { "who": "me", "choices": [
         { "zh": "我叫小美。", "vi": "Em tên là Tiểu Mỹ.", "ok": true },
         { "zh": "我八岁。", "vi": "Em tám tuổi." },
         { "zh": "现在三点。", "vi": "Bây giờ là ba giờ." } ] },
-      { "who": "li", "zh": "小美，你是哪国人？", "vi": "Tiểu Mỹ, em là người nước nào?" },
+      { "who": "al", "zh": "小美，你是哪国人？", "vi": "Tiểu Mỹ, em là người nước nào?" },
       { "who": "me", "choices": [
         { "zh": "我是越南人。", "vi": "Em là người Việt Nam.", "ok": true },
         { "zh": "我很好。", "vi": "Em khoẻ." },
-        { "zh": "这是茶。", "vi": "Đây là trà." } ] },
-      { "who": "li", "zh": "这是你的茶店吗？", "vi": "Đây là tiệm trà của em à?" },
+        { "zh": "这是衣服。", "vi": "Đây là quần áo." } ] },
+      { "who": "al", "zh": "你想买衣服吗？", "vi": "Em muốn mua quần áo à?" },
       { "who": "me", "choices": [
-        { "zh": "是，明天你来喝茶吗？", "vi": "Vâng, mai anh tới uống trà không?", "ok": true },
-        { "zh": "不，我不喜欢茶。", "vi": "Không, em không thích trà." },
+        { "zh": "想，我想买衣服回越南卖。", "vi": "Vâng, em muốn mua quần áo về Việt Nam bán.", "ok": true },
+        { "zh": "不，我不喜欢衣服。", "vi": "Không, em không thích quần áo." },
         { "zh": "再见！", "vi": "Tạm biệt!" } ] },
-      { "who": "li", "zh": "好！明天见！", "vi": "Được! Mai gặp nhé!" }
+      { "who": "al", "zh": "好！明天我们去看看。", "vi": "Được! Mai mình đi xem thử nhé." }
     ] },
-    { "title": "Chương 2 · Vị khách quen", "lines": [
-      { "who": "li", "zh": "小美，我来了！", "vi": "Tiểu Mỹ, anh tới rồi!" },
-      { "who": "li", "zh": "这个茶很好喝！多少钱？", "vi": "Trà này ngon quá! Bao nhiêu tiền?" },
+    { "title": "Chương 2 · Lô hàng đầu tiên", "lines": [
+      { "who": "al", "zh": "小美，你看，这些衣服很好看。", "vi": "Tiểu Mỹ, em xem, mấy bộ này đẹp lắm." },
       { "who": "me", "choices": [
-        { "zh": "八块钱。", "vi": "Tám tệ.", "ok": true },
-        { "zh": "八点。", "vi": "Tám giờ." },
-        { "zh": "八个人。", "vi": "Tám người." } ] },
-      { "who": "li", "zh": "不贵！我买两杯。", "vi": "Không đắt! Anh mua hai cốc." },
-      { "who": "li", "zh": "你的汉语很好！", "vi": "Tiếng Trung của em giỏi đấy!" },
+        { "zh": "一件多少钱？", "vi": "Một chiếc bao nhiêu tiền?", "ok": true },
+        { "zh": "现在几点？", "vi": "Bây giờ mấy giờ?" },
+        { "zh": "你几岁？", "vi": "Anh mấy tuổi?" } ] },
+      { "who": "al", "zh": "一件八十块。", "vi": "Một chiếc tám mươi tệ." },
       { "who": "me", "choices": [
-        { "zh": "谢谢！我在学习汉语。", "vi": "Cảm ơn! Em đang học tiếng Trung.", "ok": true },
-        { "zh": "对不起。", "vi": "Xin lỗi." },
-        { "zh": "我不会说。", "vi": "Em không biết nói." } ] },
-      { "who": "li", "zh": "我每天来喝茶，好吗？", "vi": "Ngày nào anh cũng tới uống trà nhé, được không?" },
+        { "zh": "太贵了！便宜一点吧。", "vi": "Đắt quá! Bớt chút đi mà.", "ok": true },
+        { "zh": "太好了！", "vi": "Tuyệt quá!" },
+        { "zh": "对不起。", "vi": "Xin lỗi." } ] },
+      { "who": "al", "zh": "好，七十块。你买多少件？", "vi": "Được, bảy mươi tệ. Em mua bao nhiêu chiếc?" },
       { "who": "me", "choices": [
-        { "zh": "好！", "vi": "Được ạ!", "ok": true },
-        { "zh": "不客气。", "vi": "Không có gì." } ] }
+        { "zh": "我买二十件。", "vi": "Em mua hai mươi chiếc.", "ok": true },
+        { "zh": "我二十岁。", "vi": "Em hai mươi tuổi." },
+        { "zh": "现在二十点。", "vi": "Bây giờ là hai mươi giờ." } ] },
+      { "who": "al", "zh": "你的汉语很好！今天你学得很好。", "vi": "Tiếng Trung của em giỏi đấy! Hôm nay em học giỏi lắm." }
     ] },
-    { "title": "Chương 3 · Ngày mưa", "lines": [
-      { "who": "li", "zh": "今天下雨了，很冷。", "vi": "Hôm nay mưa rồi, lạnh quá." },
-      { "who": "li", "zh": "我能坐这儿吗？", "vi": "Anh ngồi đây được không?" },
-      { "who": "me", "choices": [
-        { "zh": "能，请坐！", "vi": "Được, mời anh ngồi!", "ok": true },
-        { "zh": "不客气！", "vi": "Không có gì!" },
-        { "zh": "他是医生。", "vi": "Anh ấy là bác sĩ." } ] },
+    { "title": "Chương 3 · Ngày mưa ở chợ", "lines": [
+      { "who": "al", "zh": "今天下雨了，没有人来买东西。", "vi": "Hôm nay mưa rồi, không có ai tới mua đồ." },
       { "who": "me", "choices": [
         { "zh": "你想喝热茶吗？", "vi": "Anh muốn uống trà nóng không?", "ok": true },
         { "zh": "你想去学校吗？", "vi": "Anh muốn đi học không?" },
         { "zh": "你有狗吗？", "vi": "Anh có chó không?" } ] },
-      { "who": "li", "zh": "想！谢谢你，小美。", "vi": "Muốn! Cảm ơn em, Tiểu Mỹ." },
-      { "who": "li", "zh": "下雨的时候，我很喜欢在这儿看书。", "vi": "Những lúc trời mưa, anh rất thích ngồi đây đọc sách." }
-    ] },
-    { "title": "Chương 4 · Đi chợ", "lines": [
-      { "who": "li", "zh": "明天我去商店买东西。你想去吗？", "vi": "Mai anh đi cửa hàng mua đồ. Em muốn đi không?" },
+      { "who": "al", "zh": "想！谢谢你，小美。", "vi": "Muốn! Cảm ơn em, Tiểu Mỹ." },
+      { "who": "al", "zh": "下雨的时候，我们在这儿学汉语，好吗？", "vi": "Những lúc trời mưa, mình ngồi đây học tiếng Trung nhé, được không?" },
       { "who": "me", "choices": [
-        { "zh": "想！我想买杯子。", "vi": "Muốn ạ! Em muốn mua cốc.", "ok": true },
+        { "zh": "好！你说，我写。", "vi": "Được ạ! Anh nói, em viết.", "ok": true },
         { "zh": "我不认识你。", "vi": "Em không quen anh." },
-        { "zh": "我叫小美。", "vi": "Em tên là Tiểu Mỹ." } ] },
-      { "who": "li", "zh": "我们怎么去？坐出租车吗？", "vi": "Mình đi bằng gì? Đi taxi nhé?" },
-      { "who": "me", "choices": [
-        { "zh": "好，坐出租车去。", "vi": "Được, đi taxi.", "ok": true },
-        { "zh": "出租车很好吃。", "vi": "Taxi rất ngon." },
-        { "zh": "我坐飞机去学校。", "vi": "Em đi máy bay đến trường." } ] },
-      { "who": "li", "zh": "那明天上午九点见！", "vi": "Vậy 9 giờ sáng mai gặp nhé!" }
+        { "zh": "我叫小美。", "vi": "Em tên là Tiểu Mỹ." } ] }
     ] },
-    { "title": "Chương 5 · Anh ấy ốm", "lines": [
-      { "who": "li", "zh": "小美，我今天不能来了。我在医院。", "vi": "Tiểu Mỹ, hôm nay anh không tới được. Anh đang ở bệnh viện." },
+    { "title": "Chương 4 · Hàng mới về", "lines": [
+      { "who": "al", "zh": "小美，新衣服来了！明天我们去看看。", "vi": "Tiểu Mỹ, hàng mới về rồi! Mai mình đi xem nhé." },
+      { "who": "me", "choices": [
+        { "zh": "好！几点去？", "vi": "Được ạ! Mấy giờ đi?", "ok": true },
+        { "zh": "新衣服很好吃。", "vi": "Quần áo mới ngon lắm." },
+        { "zh": "我坐飞机去学校。", "vi": "Em đi máy bay đến trường." } ] },
+      { "who": "al", "zh": "上午八点。我开车去你家。", "vi": "Tám giờ sáng. Anh lái xe tới nhà em." },
+      { "who": "me", "choices": [
+        { "zh": "好，明天见！", "vi": "Vâng, mai gặp nhé!", "ok": true },
+        { "zh": "不客气。", "vi": "Không có gì." },
+        { "zh": "我是医生。", "vi": "Em là bác sĩ." } ] }
+    ] },
+    { "title": "Chương 5 · A Long bị ốm", "lines": [
+      { "who": "al", "zh": "小美，今天我不能来了。我在医院。", "vi": "Tiểu Mỹ, hôm nay anh không tới được. Anh đang ở bệnh viện." },
       { "who": "me", "choices": [
         { "zh": "你怎么了？", "vi": "Anh bị sao vậy?", "ok": true },
         { "zh": "太好了！", "vi": "Tuyệt quá!" },
         { "zh": "你几岁？", "vi": "Anh mấy tuổi?" } ] },
-      { "who": "li", "zh": "没什么，有一点儿热。医生说我要睡觉。", "vi": "Không sao, chỉ hơi nóng người thôi. Bác sĩ bảo anh phải ngủ." },
+      { "who": "al", "zh": "没什么，有一点儿热。医生说我要睡觉。", "vi": "Không sao, chỉ hơi nóng người thôi. Bác sĩ bảo anh phải ngủ." },
       { "who": "me", "choices": [
-        { "zh": "我明天去医院看你。", "vi": "Mai em vào viện thăm anh.", "ok": true },
+        { "zh": "今天我一个人卖衣服，你休息吧。", "vi": "Hôm nay em bán hàng một mình, anh nghỉ đi.", "ok": true },
         { "zh": "我明天去看电影。", "vi": "Mai em đi xem phim." },
-        { "zh": "你明天来喝茶。", "vi": "Mai anh tới uống trà đi." } ] },
-      { "who": "li", "zh": "谢谢你！你是我的好朋友。", "vi": "Cảm ơn em! Em là bạn tốt của anh." }
+        { "zh": "你明天来买衣服。", "vi": "Mai anh tới mua quần áo đi." } ] },
+      { "who": "al", "zh": "谢谢你！你是我的好朋友。", "vi": "Cảm ơn em! Em là bạn tốt của anh." }
     ] },
-    { "title": "Chương 6 · Lời mời", "lines": [
-      { "who": "li", "zh": "小美，我很喜欢你的茶店。", "vi": "Tiểu Mỹ, anh rất thích tiệm trà của em." },
-      { "who": "li", "zh": "也很喜欢你的茶馆。", "vi": "Và cũng rất thích tiệm trà của em." },
+    { "title": "Chương 6 · Hội chợ cuối tuần", "lines": [
+      { "who": "al", "zh": "小美，这个星期你卖了很多衣服！", "vi": "Tiểu Mỹ, tuần này em bán được nhiều quần áo quá!" },
       { "who": "me", "choices": [
-        { "zh": "我也是。", "vi": "Em cũng vậy.", "ok": true },
+        { "zh": "谢谢你！我很高兴。", "vi": "Cảm ơn anh! Em vui lắm.", "ok": true },
         { "zh": "这个多少钱？", "vi": "Cái này bao nhiêu tiền?" },
         { "zh": "现在几点？", "vi": "Bây giờ mấy giờ?" } ] },
-      { "who": "li", "zh": "我们一起开一个大茶店，好吗？", "vi": "Mình cùng nhau mở một tiệm trà thật to nhé, được không?" },
+      { "who": "al", "zh": "下个月我们开一个大商店，好吗？", "vi": "Tháng sau mình mở một cửa hàng thật to nhé, được không?" },
       { "who": "me", "choices": [
-        { "zh": "好！我们一起！", "vi": "Được! Mình cùng làm!", "ok": true },
-        { "zh": "我不想喝茶。", "vi": "Em không muốn uống trà." } ] },
-      { "who": "li", "zh": "太好了！下个月我们去北京看看。", "vi": "Tuyệt quá! Tháng sau mình đi Bắc Kinh xem thử." }
+        { "zh": "好！我们的商店叫什么名字？", "vi": "Được ạ! Cửa hàng của mình tên là gì?", "ok": true },
+        { "zh": "我不想买衣服。", "vi": "Em không muốn mua quần áo." } ] },
+      { "who": "al", "zh": "叫“小美的衣服”，好吗？", "vi": "Gọi là \"Quần áo của Tiểu Mỹ\", được không?" }
     ] }
   ]
 }
