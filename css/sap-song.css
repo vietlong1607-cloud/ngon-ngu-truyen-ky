@@ -176,3 +176,26 @@ body.still .me-svg .arm-w,.pf-av .arm-w{animation:none!important}
 #world2d .w2-decor .r-r{border-color:#2F6B5A}
 #world2d .w2-decor .r-e{border-color:#A8322A;box-shadow:0 0 0 1px #A8322A}
 #world2d .w2-decor .r-l{background:#2A1E17;border-color:#B1916D;color:#B1916D}
+
+/* spec 003: ảnh vẽ thay emoji + nhân vật ảnh ghép lớp */
+.ico{display:block;width:56px;height:56px;object-fit:contain;margin:0 auto;filter:drop-shadow(0 3px 3px rgba(40,20,10,.35))}
+.ico.sm{display:inline-block;width:20px;height:20px;vertical-align:-5px;filter:none}
+.ico.big{width:96px;height:96px}
+.item span .ico{width:58px;height:58px}
+.item.no .ico{filter:grayscale(1) brightness(.35) contrast(.8);opacity:.55}
+.gift span .ico{width:34px;height:34px}
+.mile-ic .ico{width:40px;height:40px}
+.spin-card .face .ico{width:110px;height:110px}
+#world2d .w2-decor .dc .ico{width:26px;height:26px;filter:none}
+.zh{display:block;font:500 .78em/1.2 "Noto Serif SC","Songti SC",serif;color:var(--mute,#8A6143);letter-spacing:.05em}
+.h1 .zh{display:inline;margin-left:6px;font-size:.6em}
+.cr-lab .zh{font-size:11px}
+.item .zh{font-size:10px;margin-top:1px}
+.me-img{display:block;height:100%;width:auto;-webkit-user-drag:none;user-select:none}
+.me-img:not([src]){visibility:hidden}
+#world2d .w2-me{height:min(42vh,360px)}
+#world2d .w2-me>.me-img,.creator .cr-me .me-img{filter:drop-shadow(-4px 8px 8px rgba(20,10,5,.45))}
+.creator .cr-stage{height:300px}.creator .cr-me{height:294px}
+.pf-av .me-img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.cr-opts{flex-wrap:wrap}
+#world2d .w2-decor{z-index:3}
