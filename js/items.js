@@ -1,8 +1,9 @@
 // Tủ đồ + vòng quay. Đồ quý cho thêm tệ mỗi khách (anh Long chốt 3A), không món nào làm bài dễ hơn. Không nạp tiền thật.
 // spec 003: danh sách món sinh từ tools/do-hoa/danh_sach.py (qua xuat.py → do-hoa.js), ảnh vẽ thay emoji.
 // t: 'o' mặc lên người (ô s), 'd' đồ bày sạp. r: c Thường, r Hiếm, e Sử thi, l Huyền thoại.
-import { DH } from './do-hoa.js';
-export const ICO = (id, cls = 'ico') => `<img class="${cls}" src="img/do/${id}.webp" alt="" loading="lazy" draggable="false" onerror="this.style.visibility='hidden'">`;
+import { DH } from './do-hoa.js?v=20';
+const V = new URL(import.meta.url).search; // A53
+export const ICO = (id, cls = 'ico') => `<img class="${cls}" src="img/do/${id}.webp${V}" alt="" loading="lazy" draggable="false" onerror="this.style.visibility='hidden'">`;
 const HOW = { sFirst: 'Ngày 2: mở tủ đồ', sFrame: 'Chuỗi 7 ngày', sNight: 'Chuỗi 30 ngày', sGold: 'Chuỗi 100 ngày', sLamp: 'Bán 5 ca Chợ đêm' };
 export const ALL_ITEMS = DH.items.map((x) => ({ ...x, t: x.s === 'd' ? 'd' : 'o', e: ICO(x.id), ...(HOW[x.id] ? { how: HOW[x.id] } : {}) }));
 export const ITEMS = ALL_ITEMS.filter((x) => !x.how);
