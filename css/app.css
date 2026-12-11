@@ -221,7 +221,7 @@ canvas.pitch{width:100%;height:150px;background:rgba(0,0,0,.25);border-radius:16
 @keyframes fall{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--rot))}}
 .xp-pop{position:absolute;font-weight:900;font-size:22px;color:var(--gold);text-shadow:0 2px 0 #7a4b00;animation:xpup 1s ease-out forwards}
 @keyframes xpup{to{transform:translateY(-70px);opacity:0}}
-.levelup{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,5,26,.7);animation:fadein .3s}
+.levelup{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(7,5,26,.94);backdrop-filter:blur(6px);animation:fadein .3s}
 .levelup>div{text-align:center;animation:zoomin .5s cubic-bezier(.2,1.6,.4,1)}
 .levelup .n{font-size:90px;font-weight:900;color:var(--gold);text-shadow:0 0 40px rgba(255,209,102,.8)}
 @keyframes fadein{from{opacity:0}}
