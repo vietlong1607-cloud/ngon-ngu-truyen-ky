@@ -163,6 +163,13 @@ for (const cfg of COURSES) {
       return { type: 'fill', text: d.text, options: d.opts, answer: d.a, mean: d.vi, roman: sp(d.text.replace('___', d.a)) };
     }),
   }));
+  if (cfg.official) { // A6: ngữ pháp chỉ dùng chữ trong cấp (trừ tên riêng)
+    const ok = new Set([...read(cfg.official), ...'小美王李明北京越南']);
+    const out = [...new Set(grammarSrc.flatMap((g) => [...g.ex.map((e) => e[0]), ...g.drills.map((d) => d.tokens ? d.tokens.join('') : d.text + d.opts.join(''))]).join(''))].filter((c) => isHan(c) && !ok.has(c));
+    if (out.length) throw new Error(cfg.id + ': ngữ pháp dùng chữ ngoài cấp: ' + out.join(' '));
+  }
+  // A8/A14: số từ/ngày ghi trong phó bản phải khớp
+  for (const m of cfg.modes) { const n = +(m.note.match(/~(\d+) từ/) || [])[1]; const real = cfg.count / (m.days - 1); if (n && Math.abs(n - real) > 1.5) throw new Error(cfg.id + ': phó bản ' + m.days + ' ngày ghi ~' + n + ' từ/ngày, thật ' + real.toFixed(1)); }
   const units = cfg.units.map((u) => ({ ...u, words: words.filter((w) => w.unit === u.id).map((w) => w.id), grammar: grammar.filter((g) => g.unit === u.id).map((g) => g.id) }));
   units.forEach((u) => { if (!u.words.length) throw new Error(cfg.id + ': chặng rỗng ' + u.id); });
   // A13: emoji Unicode 13+ hiện ô vuông trên máy cũ
