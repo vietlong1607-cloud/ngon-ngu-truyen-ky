@@ -45,6 +45,7 @@ def lam_muot(A):
 
 out = {'size': [W, Hh], 'hair': {}, 'wear': {}, 'icon': {}}
 # Thân + tóc + mặt nạ
+LONG_TOC = {'f0'}  # tóc dài buông qua ngực: sửa tới ngực; kiểu khác chỉ sửa vùng đầu (áp toàn thân làm đen viền vai áo, đã thử 12/12)
 for g in 'fm':
     b = np.asarray(Image.open(BASE[g]).convert('RGBA')).astype(int)
     for k in range(4):
@@ -66,6 +67,28 @@ for g in 'fm':
         near = ndimage.binary_dilation(hair, iterations=30)
         left = (a[..., 3] > 60) & (sat < 0.3) & (diff > 18) & near & (yy < top + hgt * 0.2) & ~hair  # chỉ vùng đầu, không ăn vào vai áo xám
         hair = ndimage.binary_closing(hair | left, iterations=2)
+        if True:
+            # A55: tóc dài xám buông đè áo xám: độ lệch nhỏ + nhiễu → làm mượt độ lệch, chỉ nhận điểm ít màu sát tóc, nối sợi theo DỌC.
+            # Chỉ cho kiểu tóc dài (LONG_TOC), không áp toàn bộ: lần thử chung làm loang đen áo nam (soát bằng soat_toc.py).
+            ds = ndimage.gaussian_filter(diff.astype(float), 2.5)
+            vung = yy < top + hgt * (0.56 if g + str(k) in LONG_TOC else 0.16)
+            gray = (a[..., 3] > 60) & (sat < 0.22) & (ds > 16) & vung
+            for _ in range(5): hair = hair | (ndimage.binary_dilation(hair, iterations=4) & gray)
+            # sợi tóc mỏng pha màu da (cạnh má, cổ): ấm hơn nhưng lệch nhiều so với thân gốc
+            warm = (a[..., 3] > 60) & (sat < 0.34) & (ds > 40) & vung
+            for _ in range(4): hair = hair | (ndimage.binary_dilation(hair, iterations=3) & warm)
+            # sợi tóc bạc mỏng nằm trên má (f3): ánh da xuyên qua nên sat ~0.4-0.5, nhưng lệch thân gốc rất nhiều (da thật lệch <20)
+            cheek = (a[..., 3] > 60) & (sat < 0.55) & (ds > 60) & vung
+            for _ in range(4): hair = hair | (ndimage.binary_dilation(hair, iterations=3) & cheek)
+            vert = ndimage.binary_closing(hair, structure=np.ones((21, 3), bool))
+            hair = (hair | (vert & (sat < 0.25) & vung)) & (a[..., 3] > 60)
+            # lấp khuyết mép trong lọn tóc: closing tròn nhưng chỉ nhận điểm tóc đã đổi so với thân gốc (da/áo nguyên vẹn không bị tô)
+            yy2, xx2 = np.ogrid[-9:10, -9:10]; disk = (xx2 ** 2 + yy2 ** 2) <= 81
+            # lỗ kín nhỏ giữa vùng tóc (bóng tối sát tai, f3) → lấp; mặt hở phía cằm nên không bị lấp
+            holes = ndimage.binary_fill_holes(hair) & ~hair; hl, hn = ndimage.label(holes)
+            if hn:
+                hs = ndimage.sum(np.ones_like(hl), hl, range(1, hn + 1)); hair = hair | np.isin(hl, 1 + np.nonzero(hs < hair.sum() * 0.03)[0])
+            hair = hair | (ndimage.binary_closing(hair, structure=disk, iterations=2) & (ds > 20) & ((sat < 0.28) | (g + str(k) in LONG_TOC)) & vung & (a[..., 3] > 60))  # sat<0.28: không lấp vào da trán (thân gốc có chân tóc khác nên da trán cũng lệch)
         lab, n = ndimage.label(hair)
         if n > 1:
             sz = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1)); hair = np.isin(lab, 1 + np.nonzero(sz >= sz.max() * 0.03)[0])
