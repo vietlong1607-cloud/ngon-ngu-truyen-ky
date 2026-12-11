@@ -208,20 +208,26 @@ function renderModes(first) {
       if (cs.upgraded) { delete cs.upgraded; save(); }
       PLAN = buildSchedule(C, sel);
       await ensureWorld();
-      if (market() && !cay().tut) startTutorial(); else go('map');
+      go('map');
     };
   };
   draw();
 }
 
 // ---------- Trang chủ: tiệm trà / xưởng ----------
+let worldKind = null;
 async function ensureWorld() {
-  if (world3d !== null) return;
+  const want = market() ? '2d' : '3d';
+  if (world3d !== null && worldKind === want) return;
+  if (world3d) world3d.show(false);
+  worldKind = want;
+  const canvas = $('#world');
   try {
-    const m = await import('./town3d.js');
-    const ok = m.initTown($('#world'), () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('shop'); } });
+    const m = await import(want === '2d' ? './market2d.js' : './town3d.js');
+    if (want === '3d') { canvas.style.display = ''; const b = document.getElementById('world2d'); if (b) b.style.visibility = 'hidden'; }
+    const ok = m.initTown(canvas, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('shop'); } }, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('along'); } });
     world3d = ok ? m : false;
-  } catch (e) { console.warn('3D lỗi, dùng trang phẳng', e); world3d = false; }
+  } catch (e) { console.warn('Cảnh lỗi, dùng trang phẳng', e); world3d = false; }
 }
 function dayState(p) {
   const cs = courseState(C.id);
@@ -240,6 +246,7 @@ function buddyLine() {
   const due = srsDue(C.id).length;
   dailyRoll();
   if (market() && !S.daily.lessons && new Date().getHours() >= 20) return 'Tối rồi mà em chưa học bài hôm nay. Mở sạp học bài đi, anh ngồi trông sạp cùng em!';
+  if (market() && !cay().tut) return 'Chào em! Đây là sạp của em đấy. Cứ đi xem một vòng, sẵn sàng thì bấm «Mở sạp», anh dạy em mặc cả câu đầu tiên.';
   if (unread > 0) return `Có tin nhắn mới từ ${esc(Object.values(C.chars).find((c) => c.zh)?.name || 'bạn')}! Vào 💬 đọc nhé.`;
   if (cheapest && cs.coins >= cheapest.cost) return `Đủ tiền mua ${cheapest.emoji} ${esc(cheapest.name)} rồi! Chạm vào ${home()} để nâng cấp.`;
   if (due >= 10) return `Có ${due} từ sắp quên. Ôn 5 phút để khỏi quên nhé!`;
@@ -280,8 +287,8 @@ async function renderMap() {
     </div>` + nav();
   app.insertAdjacentHTML('beforeend', dockHTML());
   bindGo(); bindDock();
-  $('#play').onclick = () => { sfx('tap'); openDay(p.day); };
-  seedStudied(); if (market() && !cay().tut) return startTutorial();
+  $('#play').onclick = () => { sfx('tap'); if (market() && !cay().tut) startTutorial(); else openDay(p.day); };
+  seedStudied();
   setTimeout(() => { if (view !== 'map' || lessonOn || document.querySelector('.modal')) return; checkUnlocks() || checkBond() || eveningPing(); }, 600);
 }
 
