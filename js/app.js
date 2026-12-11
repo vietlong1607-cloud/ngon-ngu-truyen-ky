@@ -1,11 +1,11 @@
 // Ngôn Ngữ Truyền Kỳ — khung app dùng chung cho mọi ngôn ngữ. Nội dung nằm hết trong data/*.json
 import { S, save, resetAll, today, dayDiff, levelOf, rankOf, QUESTS, dailyRoll, questsDone, addXp, streakNow,
-  courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markStudied } from './store.js?v=20';
-import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, RZH, GIFTS, BOND, TIERS, SHARD, RWHY, ICO } from './items.js?v=20';
-import { meHTML, composeMe, DEFAULT_ME, SKIN, HAIRC, HAIR, STARTER } from './avatar.js?v=20';
-import { autoIcons } from './icons.js?v=20';
+  courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markStudied } from './store.js?v=21';
+import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, RZH, GIFTS, BOND, TIERS, SHARD, RWHY, ICO } from './items.js?v=21';
+import { meHTML, composeMe, DEFAULT_ME, SKIN, HAIRC, HAIR, STARTER } from './avatar.js?v=21';
+import { autoIcons } from './icons.js?v=21';
 const VER = new URL(import.meta.url).search; // A53: dữ liệu theo số phiên bản
-import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js?v=20';
+import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js?v=21';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -267,7 +267,7 @@ async function ensureWorld() {
   worldKind = want;
   const canvas = $('#world');
   try {
-    const m = await import(want === '2d' ? './market2d.js?v=20' : './town3d.js?v=20');
+    const m = await import(want === '2d' ? './market2d.js?v=21' : './town3d.js?v=21');
     if (want === '3d') { canvas.style.display = ''; const b = document.getElementById('world2d'); if (b) b.style.visibility = 'hidden'; }
     const ok = m.initTown(canvas, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('shop'); } }, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('along'); } }, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go(opened('ward') ? 'ward' : 'profile'); } });
     world3d = ok ? m : false;
