@@ -134,7 +134,7 @@ function buildShop(has, kind) {
     shop.add(cyl(0.3, 0.3, 0.05, 10, 0xffffff, 0.6, yTop + 0.62, 0));
   }
   if (has('sign')) {
-    const p = plaque(mk ? '广州服装' : '上海茶馆', 1.7, 0.42, { w: 512, h: 128, size: 78 }); p.position.set(0, 1.27, D / 2 + 0.06); shop.add(p);
+    const p = plaque(mk ? '广州衣服店' : '上海茶馆', 1.7, 0.42, { w: 512, h: 128, size: 78 }); p.position.set(0, 1.27, D / 2 + 0.06); shop.add(p);
     const v = plaque(mk ? '衣' : '茶', 0.36, 0.8, { w: 96, h: 192, size: 78, vertical: true }); v.position.set(1.8, 1.0, D / 2 + 0.25); v.rotation.y = Math.PI / 2; shop.add(v);
     shop.add(box(0.36, 0.03, 0.03, wood, 1.8, 1.42, D / 2 + 0.25));
   }
