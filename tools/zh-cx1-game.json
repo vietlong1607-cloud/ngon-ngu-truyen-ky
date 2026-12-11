@@ -1,0 +1,107 @@
+{
+  "theme": {
+    "kind": "factory",
+    "name": "Xưởng Quảng Đông",
+    "place": "Khu công nghiệp Quảng Đông",
+    "goal": "Vào xưởng làm công nhân, nói tiếng Trung để lên tổ trưởng",
+    "currency": "元",
+    "buddy": { "name": "Đoàn Đoàn", "emoji": "🐼" },
+    "patrons": ["📦", "🧾", "⚙️", "🚚", "🧰", "🏷️"],
+    "patronWord": "Lô hàng",
+    "newWord": "Việc mới học",
+    "playLabel": "Vào ca",
+    "ranks": ["Thực tập sinh", "Công nhân", "Công nhân giỏi", "Phiên dịch xưởng", "Tổ phó", "Tổ trưởng"],
+    "builds": [
+      { "id": "sign", "name": "Biển tên xưởng", "emoji": "🪧", "cost": 60, "desc": "Biển lớn trên cổng xưởng" },
+      { "id": "line1", "name": "Dây chuyền 1", "emoji": "⚙️", "cost": 120, "desc": "Băng chuyền chạy hàng đầu tiên" },
+      { "id": "boxes", "name": "Kho thùng hàng", "emoji": "📦", "cost": 180, "desc": "Chồng thùng chờ xuất" },
+      { "id": "forklift", "name": "Xe nâng", "emoji": "🚜", "cost": 260, "desc": "Chở hàng ra kho" },
+      { "id": "line2", "name": "Dây chuyền 2", "emoji": "🏭", "cost": 340, "desc": "Thêm một băng chuyền" },
+      { "id": "office", "name": "Văn phòng tầng 2", "emoji": "🏢", "cost": 480, "desc": "Phòng của tổ trưởng" },
+      { "id": "truck", "name": "Xe tải giao hàng", "emoji": "🚚", "cost": 560, "desc": "Xe chở hàng đi khắp nơi" },
+      { "id": "robot", "name": "Cánh tay robot", "emoji": "🦾", "cost": 700, "desc": "Máy tự gắp hàng" },
+      { "id": "line3", "name": "Dây chuyền 3", "emoji": "🔩", "cost": 900, "desc": "Xưởng chạy hết công suất" },
+      { "id": "flag", "name": "Cờ thi đua", "emoji": "🚩", "cost": 1100, "desc": "Tổ xuất sắc nhất xưởng" }
+    ]
+  },
+  "chars": {
+    "zhang": { "name": "Tổ trưởng Trương", "zh": "张组长", "emoji": "👨🏻‍🔧", "role": "tổ trưởng" },
+    "chen": { "name": "Quản lý Trần", "zh": "陈主管", "emoji": "👩🏻‍💼", "role": "quản lý xưởng" },
+    "me": { "name": "Bạn", "emoji": "🙋‍♀️" }
+  },
+  "story": [
+    { "title": "Chương 1 · Ngày đầu vào xưởng", "lines": [
+      { "who": "zhang", "zh": "你好！你是新工人吗？", "vi": "Chào em! Em là công nhân mới à?" },
+      { "who": "me", "choices": [
+        { "zh": "是，我是新工人。", "vi": "Vâng, em là công nhân mới.", "ok": true },
+        { "zh": "不，我是老板。", "vi": "Không, em là ông chủ." },
+        { "zh": "我要吃饭。", "vi": "Em muốn ăn cơm." } ] },
+      { "who": "zhang", "zh": "你叫什么名字？", "vi": "Em tên gì?" },
+      { "who": "me", "choices": [
+        { "zh": "我叫小美。", "vi": "Em tên là Tiểu Mỹ.", "ok": true },
+        { "zh": "我八点上班。", "vi": "Em vào ca lúc 8 giờ." },
+        { "zh": "机器坏了。", "vi": "Máy hỏng rồi." } ] },
+      { "who": "zhang", "zh": "小美，我们八点上班，五点下班。上班要打卡。", "vi": "Tiểu Mỹ, mình vào ca 8 giờ, tan ca 5 giờ. Vào ca phải chấm công." },
+      { "who": "me", "choices": [
+        { "zh": "明白了，谢谢组长！", "vi": "Em hiểu rồi, cảm ơn tổ trưởng!", "ok": true },
+        { "zh": "我不上班。", "vi": "Em không đi làm." } ] }
+    ] },
+    { "title": "Chương 2 · Ca đêm", "lines": [
+      { "who": "zhang", "zh": "小美，明天你上夜班，可以吗？", "vi": "Tiểu Mỹ, mai em làm ca đêm được không?" },
+      { "who": "me", "choices": [
+        { "zh": "可以。几点上班？", "vi": "Được ạ. Mấy giờ vào ca?", "ok": true },
+        { "zh": "我是翻译。", "vi": "Em là phiên dịch." },
+        { "zh": "没有电了。", "vi": "Mất điện rồi." } ] },
+      { "who": "zhang", "zh": "八点上班。不要迟到！", "vi": "8 giờ vào ca. Đừng đến muộn!" },
+      { "who": "me", "choices": [
+        { "zh": "好，我不会迟到。", "vi": "Vâng, em sẽ không đến muộn.", "ok": true },
+        { "zh": "对，我迟到了。", "vi": "Đúng, em đến muộn rồi." } ] },
+      { "who": "zhang", "zh": "很好。夜班有加班工资。", "vi": "Tốt lắm. Ca đêm có tiền tăng ca đấy." }
+    ] },
+    { "title": "Chương 3 · Máy hỏng", "lines": [
+      { "who": "zhang", "zh": "二号机器坏了！快停！", "vi": "Máy số 2 hỏng rồi! Dừng mau!" },
+      { "who": "me", "choices": [
+        { "zh": "好，我马上停机器！", "vi": "Vâng, em dừng máy ngay!", "ok": true },
+        { "zh": "我去吃饭。", "vi": "Em đi ăn cơm." },
+        { "zh": "请开机器。", "vi": "Bật máy lên." } ] },
+      { "who": "zhang", "zh": "你会修吗？", "vi": "Em biết sửa không?" },
+      { "who": "me", "choices": [
+        { "zh": "不会，我叫主管来。", "vi": "Em không biết, em gọi quản lý tới.", "ok": true },
+        { "zh": "会，我是老板。", "vi": "Biết, em là ông chủ." } ] },
+      { "who": "zhang", "zh": "好！大家小心，安全第一！", "vi": "Được! Mọi người cẩn thận, an toàn là trên hết!" }
+    ] },
+    { "title": "Chương 4 · Lô hàng lỗi", "lines": [
+      { "who": "chen", "zh": "小美，请检查一下这些。有问题吗？", "vi": "Tiểu Mỹ, kiểm tra giúp chỗ này. Có vấn đề gì không?" },
+      { "who": "me", "choices": [
+        { "zh": "有，五个有划痕。", "vi": "Có ạ, năm cái bị xước.", "ok": true },
+        { "zh": "我下班了。", "vi": "Em tan ca rồi." },
+        { "zh": "颜色很好吃。", "vi": "Màu này rất ngon." } ] },
+      { "who": "chen", "zh": "要返工吗？", "vi": "Có phải làm lại không?" },
+      { "who": "me", "choices": [
+        { "zh": "要，这五个不合格。", "vi": "Phải ạ, năm cái này không đạt.", "ok": true },
+        { "zh": "不要，我不知道。", "vi": "Không, em không biết." } ] },
+      { "who": "chen", "zh": "你看得很好！谢谢你。", "vi": "Em soát kỹ lắm! Cảm ơn em." }
+    ] },
+    { "title": "Chương 5 · Đơn gấp", "lines": [
+      { "who": "chen", "zh": "这个订单两千个，明天发货。", "vi": "Đơn này 2000 cái, mai xuất hàng." },
+      { "who": "me", "choices": [
+        { "zh": "数量很多。今天要加班吗？", "vi": "Số lượng nhiều quá. Hôm nay có tăng ca không?", "ok": true },
+        { "zh": "我想请假。", "vi": "Em muốn xin nghỉ." },
+        { "zh": "司机在那里。", "vi": "Tài xế ở đằng kia." } ] },
+      { "who": "chen", "zh": "要。大家一起加班。", "vi": "Có. Mọi người cùng tăng ca." },
+      { "who": "me", "choices": [
+        { "zh": "好，我们一起完成！", "vi": "Vâng, cả tổ cùng làm cho xong!", "ok": true },
+        { "zh": "不要，太多了。", "vi": "Không đâu, nhiều quá." } ] },
+      { "who": "zhang", "zh": "完成了！一共两千个，数量够了。", "vi": "Xong rồi! Tổng 2000 cái, đủ số lượng." }
+    ] },
+    { "title": "Chương 6 · Lên tổ trưởng", "lines": [
+      { "who": "chen", "zh": "小美，你的中文很好，工作也很好。", "vi": "Tiểu Mỹ, tiếng Trung của em giỏi, làm việc cũng giỏi." },
+      { "who": "chen", "zh": "你想做组长吗？", "vi": "Em có muốn làm tổ trưởng không?" },
+      { "who": "me", "choices": [
+        { "zh": "想！谢谢主管！", "vi": "Em muốn ạ! Cảm ơn quản lý!", "ok": true },
+        { "zh": "我是工人吗？", "vi": "Em là công nhân à?" },
+        { "zh": "工具在这里。", "vi": "Dụng cụ ở đây." } ] },
+      { "who": "zhang", "zh": "小美组长，你好！我们一起加油！", "vi": "Chào tổ trưởng Tiểu Mỹ! Cả tổ cùng cố lên nhé!" }
+    ] }
+  ]
+}
