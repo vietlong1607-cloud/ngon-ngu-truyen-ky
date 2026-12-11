@@ -64,4 +64,11 @@ export function setTown({ owned = [] }) {
 }
 export function cheer() { if (R) R.bounce = 1; }
 export function show(v) { if (!R) return; R.visible = v; R.box.style.visibility = v ? 'visible' : 'hidden'; document.body.classList.toggle('w2', v); if (v) { start(); requestAnimationFrame(fit); } }
-function fit() { const q = document.querySelector('.map-ui .quest-card'); if (q) document.documentElement.style.setProperty('--card-h', (innerHeight - q.getBoundingClientRect().top) + 'px'); }
+function fit() {
+  const q = document.querySelector('.map-ui .quest-card'); if (!q || !R) return;
+  const top = q.getBoundingClientRect().top, tn = document.querySelector('.town-name');
+  document.documentElement.style.setProperty('--card-h', (innerHeight - top) + 'px');
+  // A23: đầu A Long phải nằm dưới tiêu đề sạp, không bị chữ đè mặt
+  const roof = tn ? tn.getBoundingClientRect().bottom + 8 : 120;
+  R.al.style.height = Math.max(150, Math.min(innerHeight * 0.36, 330, top - 2 - roof)) + 'px';
+}
