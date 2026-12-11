@@ -10,8 +10,8 @@
           "id": "giaotiep", "name": "Tiếng Trung giao tiếp", "icon": "🍵", "game": "Tiệm trà Thượng Hải",
           "desc": "Mở tiệm trà ở Thượng Hải, bán cho khách bằng tiếng Trung. Theo đúng cấp thi HSK.",
           "courses": [
-            { "id": "zh-hsk1", "file": "zh-hsk1.json", "title": "HSK 1", "world": "Ngõ nhỏ", "words": 150 },
-            { "id": "zh-hsk2", "file": null, "title": "HSK 2", "world": "Phố cổ", "words": 150, "soon": true },
+            { "id": "zh-hsk1", "file": "zh-hsk1.json", "title": "HSK 1", "world": "Ngõ nhỏ", "words": 300 },
+            { "id": "zh-hsk2", "file": null, "title": "HSK 2", "world": "Phố cổ", "words": 200, "soon": true },
             { "id": "zh-hsk3", "file": null, "title": "HSK 3", "world": "Bến Thượng Hải", "words": 300, "soon": true },
             { "id": "zh-hsk4", "file": null, "title": "HSK 4", "world": "Phố đèn neon", "words": 600, "soon": true }
           ]
