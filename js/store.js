@@ -59,7 +59,7 @@ export const TK_CAP = 3, FRZ_WEEK = 2;
 export function weekKey(d = today()) { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); }
 export function cay() {
   const c = (S.cay = S.cay || {});
-  c.tk ??= 0; c.shard ??= 0; c.inv ??= {}; c.eq ??= { o: null, d: [] };
+  c.tk ??= 0; c.shard ??= 0; c.inv ??= {}; c.eq ??= { o: null, d: [] }; c.eq.w ??= {}; // spec 003: mặc theo ô; c.eq.o cũ được app.js chuyển sang ô
   c.pity ??= { r: 0, e: 0 }; c.pulls ??= 0; c.gift ??= { i: 0, last: '' };
   c.frz ??= 0; c.frzUsed ??= []; c.studied ??= []; c.readOk ??= 0; c.badges ??= []; c.miles ??= []; c.unl ??= [];
   c.tut ??= false; c.night ??= 0; c.week ??= { k: '', n: 0 }; c.tk7 ??= 0;
