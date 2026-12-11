@@ -44,13 +44,36 @@ export function addXp(n) {
   // chuỗi ngày: tính khi hôm nay có ≥ 30 XP
   if (S.daily.xp >= 30 && S.streak.last !== S.daily.date) {
     const gap = S.streak.last ? dayDiff(S.streak.last, S.daily.date) : 99;
-    S.streak.n = gap === 1 ? S.streak.n + 1 : 1;
+    let keep = gap === 1;
+    if (!keep && gap > 1 && gap < 99 && S.streak.n > 0 && canFreeze(gap - 1)) { useFreeze(gap - 1); keep = true; }
+    S.streak.n = keep ? S.streak.n + 1 : 1;
     S.streak.last = S.daily.date;
   }
   save();
   return levelOf(S.xp).level > before;
 }
-export function streakNow() { if (!S.streak.last) return 0; const g = dayDiff(S.streak.last, today()); return g <= 1 ? S.streak.n : 0; }
+export function streakNow() { if (!S.streak.last) return 0; const g = dayDiff(S.streak.last, today()); return g <= 1 || canFreeze(g - 1) ? S.streak.n : 0; }
+
+// ---------- Cày: vé quay, quà ngày, tủ đồ, độ thân (chung cho mọi cấp, chỉ kiếm bằng học) ----------
+export const TK_CAP = 3, FRZ_WEEK = 2;
+export function weekKey(d = today()) { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); }
+export function cay() {
+  const c = (S.cay = S.cay || {});
+  c.tk ??= 0; c.shard ??= 0; c.inv ??= {}; c.eq ??= { o: null, d: [] };
+  c.pity ??= { r: 0, e: 0 }; c.pulls ??= 0; c.gift ??= { i: 0, last: '' };
+  c.frz ??= 0; c.frzUsed ??= []; c.studied ??= []; c.readOk ??= 0; c.badges ??= []; c.miles ??= []; c.unl ??= [];
+  c.tut ??= false; c.night ??= 0; c.week ??= { k: '', n: 0 }; c.tk7 ??= 0;
+  const t = today();
+  if (!c.d || c.d.date !== t) c.d = { date: t, tk: 0, src: {}, read: 0, exch: false, nr: 0, np: 0, sec: 0, rest: false };
+  if (c.week.k !== weekKey()) c.week = { k: weekKey(), n: 0 };
+  return c;
+}
+// Vé: trần 3 vé/ngày tính gộp MỌI nguồn (học, đọc, chuỗi, quà ngày, đổi tệ)
+export function grantTk(n, src) { const c = cay(); const g = Math.max(0, Math.min(n, TK_CAP - c.d.tk)); c.d.tk += g; c.tk += g; if (src) c.d.src[src] = (c.d.src[src] || 0) + g; save(); return g; }
+function frzThisWeek() { const c = cay(), wk = weekKey(); return c.frzUsed.filter((d) => weekKey(d) === wk).length; }
+export function canFreeze(miss) { const c = cay(); return miss >= 1 && c.frz >= miss && frzThisWeek() + miss <= FRZ_WEEK; }
+function useFreeze(miss) { const c = cay(); c.frz -= miss; for (let i = 0; i < miss; i++) c.frzUsed.push(today()); }
+export function markStudied() { const c = cay(), t = today(); if (c.studied.includes(t)) return false; c.studied.push(t); save(); return true; }
 
 // ---------- Khoá học / phó bản ----------
 export function courseState(id) {
