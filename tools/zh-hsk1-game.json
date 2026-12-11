@@ -12,7 +12,7 @@
     "playLabel": "Mở tiệm",
     "ranks": ["Quầy trà nhỏ", "Tiệm trà mới mở", "Tiệm đông khách", "Tiệm nổi tiếng trong ngõ", "Tiệm trà 2 tầng", "Danh trà Thượng Hải"],
     "builds": [
-      { "id": "sign", "name": "Biển hiệu 茶", "emoji": "🪧", "cost": 60, "desc": "Biển gỗ chữ Trà trên cửa" },
+      { "id": "sign", "name": "Biển hiệu 茶", "emoji": "🏮", "cost": 60, "desc": "Biển gỗ chữ Trà trên cửa" },
       { "id": "lantern", "name": "Dãy đèn lồng đỏ", "emoji": "🏮", "cost": 120, "desc": "Treo trước hiên, tối là sáng" },
       { "id": "plants", "name": "Chậu trúc xanh", "emoji": "🎍", "cost": 180, "desc": "Hai chậu trúc hai bên cửa" },
       { "id": "tables", "name": "Bàn ghế ngoài hiên", "emoji": "🪑", "cost": 260, "desc": "Khách ngồi uống ngoài phố" },
@@ -99,7 +99,7 @@
         { "zh": "你怎么了？", "vi": "Anh bị sao vậy?", "ok": true },
         { "zh": "太好了！", "vi": "Tuyệt quá!" },
         { "zh": "你几岁？", "vi": "Anh mấy tuổi?" } ] },
-      { "who": "li", "zh": "没什么，有一点儿热。医生说我要睡觉。", "vi": "Không sao, hơi sốt chút thôi. Bác sĩ bảo anh phải ngủ." },
+      { "who": "li", "zh": "没什么，有一点儿热。医生说我要睡觉。", "vi": "Không sao, chỉ hơi nóng người thôi. Bác sĩ bảo anh phải ngủ." },
       { "who": "me", "choices": [
         { "zh": "我明天去医院看你。", "vi": "Mai em vào viện thăm anh.", "ok": true },
         { "zh": "我明天去看电影。", "vi": "Mai em đi xem phim." },
@@ -108,7 +108,7 @@
     ] },
     { "title": "Chương 6 · Lời mời", "lines": [
       { "who": "li", "zh": "小美，我很喜欢你的茶店。", "vi": "Tiểu Mỹ, anh rất thích tiệm trà của em." },
-      { "who": "li", "zh": "也很喜欢你。", "vi": "Và cũng rất thích em." },
+      { "who": "li", "zh": "也很喜欢你的茶馆。", "vi": "Và cũng rất thích tiệm trà của em." },
       { "who": "me", "choices": [
         { "zh": "我也是。", "vi": "Em cũng vậy.", "ok": true },
         { "zh": "这个多少钱？", "vi": "Cái này bao nhiêu tiền?" },
