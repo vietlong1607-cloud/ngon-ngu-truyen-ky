@@ -12,7 +12,7 @@
     "playLabel": "Vào ca",
     "ranks": ["Thực tập sinh", "Công nhân", "Công nhân giỏi", "Phiên dịch xưởng", "Tổ phó", "Tổ trưởng"],
     "builds": [
-      { "id": "sign", "name": "Biển tên xưởng", "emoji": "🪧", "cost": 60, "desc": "Biển lớn trên cổng xưởng" },
+      { "id": "sign", "name": "Biển tên xưởng", "emoji": "🏮", "cost": 60, "desc": "Biển lớn trên cổng xưởng" },
       { "id": "line1", "name": "Dây chuyền 1", "emoji": "⚙️", "cost": 120, "desc": "Băng chuyền chạy hàng đầu tiên" },
       { "id": "boxes", "name": "Kho thùng hàng", "emoji": "📦", "cost": 180, "desc": "Chồng thùng chờ xuất" },
       { "id": "forklift", "name": "Xe nâng", "emoji": "🚜", "cost": 260, "desc": "Chở hàng ra kho" },
