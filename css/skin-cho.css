@@ -232,3 +232,14 @@ input.name:focus{border-color:var(--lac)}
 .world-item .num .ic{font-size:22px}
 .dq .ic{color:var(--oak)}
 .dk,.chip,.nav,.modal,.m-box{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* A25: emoji ngoài bảng biểu tượng → nhuộm tông mực sạp, không để màu hệ thống */
+.emo{filter:grayscale(1) sepia(.6) saturate(1.1) brightness(.95);display:inline-block}
+.card .emo,.quest-card .emo,.m-box .emo,.build .emo,.gift .emo,.item .emo,.ex .emo,.stat .emo,.al-bub .emo,.opt .emo,.msg .bub .emo{filter:grayscale(1) sepia(.7) brightness(.62) contrast(1.15)}
+.build .b-emo,.gift .ic,.item .ic,.stat .ic{color:var(--oak)}
+.build .b-emo{filter:none}
+.msg .av .ic{color:var(--brass)}
+/* A26: thanh boss theo bảng, không gradient neon */
+.boss-bar .bar{border-color:rgba(168,50,42,.55);background:rgba(20,12,8,.35)}
+.boss-bar .bar i{background:var(--lac)}
+/* tương phản nhãn chưa chọn/khoá trên gỗ ≥4,5:1 */
+.nav button,.dk.lk{color:var(--brass)}
