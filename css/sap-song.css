@@ -1,0 +1,178 @@
+/* Màu: chỉ bảng hiến pháp + các sắc đậm/nhạt của chính bảng đó (be, nâu gỗ, đồng) để đổ bóng và chữ phụ; không thêm hệ màu mới (A33). */
+/* Sạp sống (spec 001): khách đi ngang, đèn lồng đung đưa, giá treo áo có thẻ giá chữ Hán, người chơi đứng giữa.
+   Chỉ dùng transform/opacity (máy yếu vẫn mượt). Màu trong bảng skin-cho.css. */
+#world2d{--base:calc(var(--card-h,350px) - 4px)}
+/* khách đi ngang phía sau nhân vật: hơi mờ để đọc như đám đông chợ */
+#world2d .w2-crowd{position:absolute;left:0;right:0;bottom:calc(var(--base) + min(17vh,150px));height:16vh;pointer-events:none;filter:blur(.7px);opacity:.72;mix-blend-mode:multiply}
+#world2d .w2-walk{position:absolute;bottom:0;left:0;height:calc(14vh * var(--s));aspect-ratio:40/104;
+  animation:w2walk var(--d) linear var(--dl) infinite;will-change:transform}
+#world2d .w2-walk svg{width:100%;height:100%;display:block;transform:scaleX(var(--dir));animation:w2bob .62s ease-in-out infinite alternate}
+#world2d .w2-walk .lg{transform-box:fill-box;transform-origin:50% 0;animation:w2leg .62s ease-in-out infinite alternate}
+#world2d .w2-walk .lg.b{animation-direction:alternate-reverse}
+#world2d .w2-walk .ar{transform-box:fill-box;transform-origin:50% 0;animation:w2leg .62s ease-in-out infinite alternate-reverse}
+#world2d .w2-walk[style*="--dir:-1"]{animation-name:w2walkr}
+@keyframes w2walk{from{transform:translateX(-18vw)}to{transform:translateX(112vw)}}
+@keyframes w2walkr{from{transform:translateX(112vw)}to{transform:translateX(-18vw)}}
+@keyframes w2leg{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@keyframes w2bob{from{transform:scaleX(var(--dir)) translateY(0)}to{transform:scaleX(var(--dir)) translateY(-2.5%)}}
+
+/* đèn lồng tiền cảnh */
+#world2d .w2-lan{position:absolute;top:var(--roof,110px);width:clamp(34px,10vw,48px);aspect-ratio:60/120;transform-origin:50% 0;
+  animation:w2sway 3.6s ease-in-out infinite alternate;filter:drop-shadow(0 6px 8px rgba(20,10,5,.45));pointer-events:none}
+#world2d .w2-lan.l1{left:3%;margin-top:-10px}
+#world2d .w2-lan.l2{left:38%;margin-top:-4px;width:clamp(28px,8vw,40px);animation-duration:4.4s;animation-delay:-1.3s}
+#world2d .w2-lan svg{width:100%;height:100%;display:block}
+@keyframes w2sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
+/* giá treo áo bán hàng */
+#world2d .w2-rack{position:absolute;left:2%;bottom:var(--base);width:min(58vw,250px);height:min(18vh,150px);pointer-events:none;
+  display:flex;align-items:flex-start;justify-content:space-around;padding:10px 6px 0}
+#world2d .rk-bar{position:absolute;left:0;right:0;top:6px;height:7px;border-radius:4px;background:#B1916D;box-shadow:0 2px 0 #6F5132}
+#world2d .rk-leg{position:absolute;top:6px;bottom:0;width:6px;background:#3C2C21;border-radius:2px}
+#world2d .rk-leg.l{left:2px}#world2d .rk-leg.r{right:2px}
+#world2d .rk-leg::after{content:"";position:absolute;bottom:0;left:-10px;width:26px;height:5px;border-radius:3px;background:#2A1E17}
+#world2d .rk-it{position:relative;width:25%;transform-origin:50% 4px;animation:w2cloth calc(2.6s + var(--i) * .5s) ease-in-out calc(var(--i) * -.7s) infinite alternate;filter:drop-shadow(0 4px 4px rgba(20,10,5,.4))}
+#world2d .rk-it svg{width:100%;display:block}
+#world2d .rk-tag{position:absolute;left:50%;top:62%;transform:translateX(-30%) rotate(-6deg);background:#F3E6CA;color:#2A1D16;border:1px solid #8A6143;border-radius:2px;
+  font:700 10px/1.1 var(--f-body);padding:2px 4px 2px 7px;white-space:nowrap;box-shadow:0 1px 0 rgba(20,12,8,.4)}
+#world2d .rk-tag::before{content:"";position:absolute;left:2px;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:#2A1E17}
+#world2d .rk-tag b{display:block;font-size:12px;color:#A8322A;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+@keyframes w2cloth{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+
+/* người chơi đứng giữa, A Long đứng cạnh phải */
+#world2d .w2-me{position:absolute;left:45%;bottom:calc(var(--base) - 2px);transform:translateX(-50%);pointer-events:auto;cursor:pointer;transform-origin:50% 100%}
+#world2d .w2-me:empty{display:none}
+#world2d .w2-me>*{display:block;height:100%;width:auto;animation:w2breath 3.2s ease-in-out infinite alternate;transform-origin:50% 100%;filter:drop-shadow(0 10px 12px rgba(40,20,10,.45))}
+@keyframes w2breath{from{transform:scale(1,1)}to{transform:scale(1.012,.988)}}
+body.w2.has-me #world2d .w2-al{right:2%;height:min(30vh,270px)!important}
+
+/* lời A Long tự ẩn sau vài giây để thấy rõ nhân vật; chạm A Long hiện lại */
+body.w2 .map-ui .buddy{transition:opacity .5s,transform .5s}
+body.w2 .map-ui .buddy.hush{opacity:0;transform:translateY(8px);pointer-events:none}
+
+/* Giảm chuyển động: KHÔNG tắt hẳn (anh Long chê "không có animation gì"), chỉ chậm và nhẹ lại; tắt hẳn ở Hồ sơ → "Chuyển động cảnh" */
+@media (prefers-reduced-motion:reduce){
+  /* app.css tắt mọi animation khi máy bật giảm chuyển động; cảnh sạp giữ chuyển động chậm, nhẹ */
+  #world2d .w2-walk{animation:w2walk calc(var(--d) * 1.5) linear var(--dl) infinite!important}
+  #world2d .w2-walk[style*="--dir:-1"]{animation-name:w2walkr!important}
+  #world2d .w2-walk .lg{animation:w2leg .9s ease-in-out infinite alternate!important}
+  #world2d .w2-walk .lg.b{animation-direction:alternate-reverse!important}
+  #world2d .w2-lan{animation:w2sway 6s ease-in-out infinite alternate!important}
+  #world2d .rk-it{animation:w2cloth 4s ease-in-out calc(var(--i) * -.7s) infinite alternate!important}
+  #world2d .w2-me>*{animation:w2breath 3.6s ease-in-out infinite alternate!important}
+}body.still #world2d .w2-walk,body.still #world2d .w2-walk *,body.still #world2d .w2-lan,body.still #world2d .rk-it,body.still #world2d .w2-me>*{animation:none!important}
+/* Ôn tập: kệ hàng 6 ngăn thay bảng "Hộp 1–6" */
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--tex-wood),#3C2C21;border-radius:4px;padding:6px 6px 0;box-shadow:inset 0 0 0 2px #2A1E17}
+.sh-cell{position:relative;height:96px;border-bottom:7px solid #8A6143;margin:0 3px 6px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:4px;color:#F3E6CA}
+.sh-cell::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-11px;height:4px;background:#2A1E17}
+.sh-stack{display:flex;flex-direction:column-reverse;align-items:center;gap:1px;margin-bottom:2px}
+.sh-stack i{display:block;width:44px;height:7px;border-radius:2px;background:var(--c);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.sh-stack i:nth-child(even){width:40px;transform:translateX(2px)}
+.sh-cell b{font:400 22px/1 var(--f-sign);color:#F3E6CA}
+.sh-cell span{font-size:10.5px;color:#D9C29C;font-weight:600;white-space:nowrap}
+.sh-cell.empty b{color:#B1916D}
+.sh-cell.empty .sh-stack::before{content:"";width:40px;height:14px;border:1.5px dashed rgba(235,216,180,.35);border-radius:3px}
+
+/* nút đang khoá: thẻ giấy viền nét đứt, không còn khối xanh xám lạc bảng màu */
+.btn:disabled,.btn[disabled]{background:transparent!important;color:var(--oak,#8A6143)!important;border:1.5px dashed currentColor!important;box-shadow:none!important;opacity:1!important;filter:none!important;font-family:var(--f-body);font-weight:700;font-size:16px}
+.screen>.btn:disabled,.lesson .btn:disabled{color:#B1916D!important}
+
+/* ===== Đồ 4 bậc quý hiếm (spec 001 US3): mỗi bậc khác viền, màu biểu tượng, độ lấp lánh + nhãn bậc ===== */
+:root{--rc:#8A6143;--rr:#2F6B5A;--re:#A8322A;--rl:#B1916D}
+.item{overflow:hidden;padding-top:20px!important}
+.item .tier{position:absolute;left:0;top:0;font:700 9.5px/1 var(--f-body);font-style:normal;letter-spacing:.04em;text-transform:uppercase;padding:4px 6px 3px;border-bottom-right-radius:5px;color:#F3E6CA;background:var(--rc)}
+.item.r-c{border:1.5px solid rgba(138,97,67,.55)}
+.item.r-r{border:2px solid var(--rr)}.item.r-r .tier{background:var(--rr)}
+.item.r-r::after{content:"";position:absolute;right:6px;top:6px;width:8px;height:8px;background:var(--rr);transform:rotate(45deg);box-shadow:inset 1px 1px 0 rgba(255,255,255,.45)}
+.item.r-e{border:2px solid var(--re);box-shadow:inset 0 0 0 2px #F3E6CA,inset 0 0 0 3px rgba(168,50,42,.6);background:linear-gradient(#F3E1CF,#EBD3BC)!important}.item.r-e .tier{background:var(--re)}
+.item.r-l{border:2px solid var(--rl);background:linear-gradient(160deg,#3C2C21,#2A1E17)!important;color:#F3E6CA}
+.item.r-l b{color:#F3E6CA}.item.r-l small{color:#D9C29C}
+.item.r-l .tier{background:linear-gradient(90deg,#8A6143,#D8BC8E,#8A6143);color:#221915}
+.item.r-l::before,.it-detail.r-l .it-big::before,.spin-card .front.r-l::before{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(243,230,202,.38),transparent);transform:skewX(-18deg);animation:rsheen 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes rsheen{0%,55%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(420%) skewX(-18deg)}}
+/* sao lấp lánh: Sử thi 2 sao chậm, Huyền thoại 3 sao */
+.item.r-e span,.item.r-l span{position:relative}
+.item.r-e span::after,.item.r-l span::after,.item.r-l span::before{content:"";position:absolute;width:9px;height:9px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:rtwink 2.6s ease-in-out infinite}
+.item.r-e span::after{right:18%;top:0;background:var(--re)}
+.item.r-l span::after{right:16%;top:-2px;background:#E9D3A6}
+.item.r-l span::before{left:16%;bottom:2px;width:7px;height:7px;background:#E9D3A6;animation-delay:-1.3s}
+@keyframes rtwink{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1);opacity:1}}
+/* màu biểu tượng theo bậc (vẫn trong bảng màu, không neon) */
+.item.r-r .emo,.it-detail.r-r .emo,.spin-card .front.r-r .emo{filter:grayscale(1) sepia(1) hue-rotate(110deg) saturate(1.5) brightness(.62)}
+.item.r-e .emo,.it-detail.r-e .emo,.spin-card .front.r-e .emo{filter:grayscale(1) sepia(1) hue-rotate(-28deg) saturate(3.2) brightness(.66)}
+.item.r-l .emo,.it-detail.r-l .emo,.spin-card .front.r-l .emo{filter:grayscale(1) sepia(1) saturate(2.2) brightness(1.02)}
+.item.r-r .ic{color:var(--rr)}.item.r-e .ic{color:var(--re)}.item.r-l .ic{color:#D8BC8E}
+.item.no{opacity:.62}.item.no span{filter:grayscale(1) opacity(.6)}
+.rt.r-l{color:#8A5A1E}.rt.r-e{color:var(--re)!important}.bar i.r-l{background:linear-gradient(90deg,#8A6143,#D8BC8E)}.bar i.r-e{background:var(--re)!important}
+/* thẻ lật vòng quay */
+.spin-card .front{overflow:hidden}
+.spin-card .front.r-e{border-color:var(--re)!important;box-shadow:inset 0 0 0 3px #F3E6CA,inset 0 0 0 4px var(--re)!important}
+.spin-card .front.r-l{border-color:var(--rl)!important;background:linear-gradient(160deg,#3C2C21,#221915)!important;color:#F3E6CA}
+.spin-card .front.r-l small{color:#D9C29C}
+/* thẻ chi tiết */
+.it-detail{text-align:center;color:#2A1D16}
+.it-big{position:relative;width:118px;height:118px;margin:2px auto 10px;border-radius:8px;display:grid;place-items:center;overflow:hidden;background:#F3E6CA;border:2px solid var(--rc)}
+.it-big span{font-size:62px;line-height:1}.it-big .ic{width:64px;height:64px}
+.it-detail.r-r .it-big{border-color:var(--rr);box-shadow:inset 0 0 0 3px #F3E6CA,inset 0 0 0 4px var(--rr)}
+.it-detail.r-e .it-big{border:3px solid var(--re);background:#F1DCC8;box-shadow:inset 0 0 0 3px #F3E6CA,inset 0 0 0 4px var(--re)}
+.it-detail.r-l .it-big{border:3px solid var(--rl);background:linear-gradient(160deg,#3C2C21,#221915)}
+.it-detail.r-l .it-big .ic{color:#D8BC8E}
+.it-big .spk{position:absolute;width:10px;height:10px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);background:#E9D3A6;opacity:0}
+.it-detail.r-e .spk,.it-detail.r-l .spk{animation:rtwink 2.4s ease-in-out infinite}
+.it-detail.r-e .spk{background:var(--re)}
+.spk.s1{left:14px;top:16px}.spk.s2{right:14px;top:28px;animation-delay:-.8s!important}.spk.s3{right:30px;bottom:14px;animation-delay:-1.6s!important}
+.it-detail.r-e .spk.s3{display:none}
+.it-tier{display:inline-block;font:700 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:3px;color:#F3E6CA;background:var(--rc)}
+.it-detail.r-r .it-tier{background:var(--rr)}.it-detail.r-e .it-tier{background:var(--re)}.it-detail.r-l .it-tier{background:linear-gradient(90deg,#8A6143,#D8BC8E,#8A6143);color:#221915}
+.it-ladder{display:flex;gap:3px;align-items:center;justify-content:center;margin:10px 0 4px;font-size:11px}.it-ladder b{color:#B1916D;font-weight:400}
+.it-ladder i{font-style:normal;font-weight:600;color:#8A7A66;padding:2px 5px;border-radius:3px;border-bottom:3px solid transparent}
+.it-ladder i.on{color:#2A1D16;font-weight:800;background:rgba(138,97,67,.12)}
+.it-ladder .r-c{border-color:var(--rc)}.it-ladder .r-r{border-color:var(--rr)}.it-ladder .r-e{border-color:var(--re)}.it-ladder .r-l{border-color:#C9A974}
+.it-detail h3{font:400 22px/1.15 var(--f-sign);margin:6px 0 10px}
+.it-detail dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;text-align:left;margin:0;font-size:14px;line-height:1.35}
+.it-detail dt{font-weight:700;color:#6E5841;white-space:nowrap}.it-detail dd{margin:0}
+body.still .item *,body.still .item::before,body.still .it-big::before,body.still .spk{animation:none!important}
+
+/* người chơi giữa sạp: cao theo khoảng trống, A Long nhỏ hơn đứng cạnh phải */
+#world2d .w2-me{height:min(34vh,300px);z-index:2}
+#world2d .w2-me svg{height:100%;width:auto}
+#world2d .vipw{display:none}#world2d.vip .vipw{display:block}
+body.w2.has-me #world2d .w2-al{right:58px;z-index:1}
+body.w2.has-me .w2-rack{width:min(48vw,210px)}
+
+/* màn tạo nhân vật */
+.creator .cr-stage{position:sticky;top:0;z-index:3;display:flex;align-items:flex-end;justify-content:center;gap:10px;height:262px;margin:6px 0 12px;padding:0 6px;border-radius:6px;background:linear-gradient(transparent 70%,rgba(0,0,0,.25)),url(../img/sap-1.jpg) center 30%/cover;box-shadow:inset 0 0 0 2px #2A1E17}
+.creator .cr-me{height:256px;flex:0 0 auto;animation:w2breath 3.2s ease-in-out infinite alternate;transform-origin:50% 100%}
+.creator .cr-me svg{height:100%;width:auto;filter:drop-shadow(0 8px 10px rgba(20,10,5,.5))}
+.creator .cr-pers{flex-basis:100%;font-size:13px;line-height:1.35;color:#2A1D16;padding-top:2px}
+.creator .cr-pers b{display:block;font:400 19px/1.1 var(--f-sign);color:#A8322A}
+.creator .cr-pers em{display:block;margin-top:5px;font-style:normal;font-weight:700;color:#2F6B5A}
+.cr-card{padding:12px 12px 6px}
+.cr-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(138,97,67,.35)}
+.cr-row:last-child{border-bottom:0}
+.cr-lab{flex:0 0 78px;font-weight:700;font-size:13.5px;color:#6E5841}
+.cr-opts{display:flex;flex-wrap:wrap;gap:6px}
+.cr-chip{min-height:36px;padding:6px 11px;border-radius:4px;border:1.5px solid rgba(138,97,67,.55);background:transparent;color:#2A1D16;font:600 13.5px var(--f-body)}
+.cr-chip.on{background:#2F6B5A;border-color:#2F6B5A;color:#F3E6CA}
+.cr-dot{width:36px;height:36px;border-radius:50%;background:var(--c);border:2px solid rgba(42,30,23,.35)}
+.cr-dot.on{box-shadow:0 0 0 2px #F3E6CA,0 0 0 4px #2F6B5A}
+.cr-row input.name{flex:1;margin:0}
+.creator .row2{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:12px}
+.pf-av{position:relative;display:block;width:96px;height:118px;margin:0 auto 4px;padding:0;border:2px solid #8A6143;border-radius:50% 50% 8px 8px;overflow:hidden;background:url(../img/sap-1.jpg) center/cover}
+.pf-av svg{position:absolute;left:0;right:0;bottom:-4px;width:100%;height:auto}
+.pf-av span{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:700 11px/1 var(--f-body);color:#F3E6CA;background:#2A1E17;padding:3px 8px;border-radius:3px}
+
+/* nhân vật: ấm tông theo tranh nền + vẫy tay định kỳ (A28, FR-006) */
+#world2d .w2-me svg,.creator .cr-me svg,.pf-av svg{filter:saturate(.86) sepia(.1) drop-shadow(-6px 8px 8px rgba(20,10,5,.45))}
+.me-svg .arm-w{transform-box:view-box;animation:mewave 7s ease-in-out infinite}
+@keyframes mewave{0%,76%,100%{transform:rotate(0)}81%{transform:rotate(150deg)}85%{transform:rotate(128deg)}89%{transform:rotate(150deg)}93%{transform:rotate(128deg)}97%{transform:rotate(40deg)}}
+@media (prefers-reduced-motion:reduce){.me-svg .arm-w{animation:mewave 9s ease-in-out infinite!important}}
+body.still .me-svg .arm-w,.pf-av .arm-w{animation:none!important}
+
+/* đồ bày sạp hiện thật trên sạp (A32): kệ gỗ nhỏ trên giá áo, mỗi món viền theo bậc */
+#world2d .w2-decor{position:absolute;left:2%;max-width:31%;bottom:calc(var(--base) + min(18vh,150px) + 6px);display:flex;gap:4px;padding:4px 5px 6px;background:#3C2C21;border-radius:3px;box-shadow:0 3px 0 #221915,0 6px 10px rgba(0,0,0,.4);z-index:1;pointer-events:none}
+#world2d .w2-decor .dc{display:grid;place-items:center;width:30px;height:30px;border-radius:3px;background:#E2CBA1;border:2px solid #8A6143;font-size:18px;color:#3C2C21}
+#world2d .w2-decor .dc .ic{width:20px;height:20px}
+#world2d .w2-decor .r-r{border-color:#2F6B5A}
+#world2d .w2-decor .r-e{border-color:#A8322A;box-shadow:0 0 0 1px #A8322A}
+#world2d .w2-decor .r-l{background:#2A1E17;border-color:#B1916D;color:#B1916D}
