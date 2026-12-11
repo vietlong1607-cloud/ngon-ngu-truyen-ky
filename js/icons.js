@@ -30,11 +30,48 @@ const P = {
   spark: '<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/><path d="M18.5 16v4M16.5 18h4"/>',
   bolt: '<path d="M13.5 3 5.5 13.5h6L10.5 21l8-10.5h-6z"/>',
   check: '<path d="M4.5 12.5l4.5 4.5L19.5 6.5"/>',
+  lantern: '<path d="M12 2.5v2M9 4.5h6"/><path d="M8 7c-2.6 1.4-3 8.6 0 10h8c3-1.4 2.6-8.6 0-10z"/><path d="M8 7h8M8 17h8M12 7v10M9.5 7.3c-1 2.8-1 6.6 0 9.4M14.5 7.3c1 2.8 1 6.6 0 9.4"/><path d="M12 17v3.5M10.5 21.5h3"/>',
+  plant: '<path d="M6 14.5h12l-1.5 6h-9z"/><path d="M9 14.5V5.5M12 14.5V3.5M15 14.5V6.5"/><path d="M9 8.5 6.5 7M12 7l2.5-1.5M15 10l2.5-1.5"/>',
+  umbrella: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 3v-.5M12 12v6.5a2 2 0 0 1-4 0"/>',
+  cat: '<path d="M5 20V9.5L4 4l4.5 3.2h7L20 4l-1 5.5V20z"/><path d="M9.5 12.5h.01M14.5 12.5h.01" stroke-width="2.6"/><path d="M11 15.5h2l-1 1z"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M11 18.5h2"/>',
+  bed: '<path d="M3 18.5V6M3 14h18v4.5M21 14v-2.5a3 3 0 0 0-3-3h-7V14"/><circle cx="7" cy="10.8" r="1.8"/>',
+  shirt: '<path d="M8.5 3.5 3.5 6.5l2 4 2-1V20.5h9V9.5l2 1 2-4-5-3c-.5 1.6-1.9 2.5-3.5 2.5S9 5.1 8.5 3.5z"/>',
+  frame: '<rect x="3.5" y="4.5" width="17" height="15" rx="1"/><path d="m6.5 16.5 4-4.5 3 3 2-2 2 3.5"/><circle cx="15.5" cy="8.5" r="1.3"/>',
+  trophy: '<path d="M7.5 3.5h9V9a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H4.5c0 3 1.2 4.5 3.3 4.7M16.5 5.5h3c0 3-1.2 4.5-3.3 4.7M12 13.5v4M8.5 20.5h7l-.8-3H9.3z"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10a4.2 4.2 0 0 1 7.5-2.6A4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  skull: '<path d="M5 11a7 7 0 0 1 14 0c0 2.4-1.1 3.6-2.5 4.4V19h-9v-3.6C6.1 14.6 5 13.4 5 11z"/><circle cx="9.3" cy="11" r="1.6"/><circle cx="14.7" cy="11" r="1.6"/><path d="M10.5 19v-2.2M13.5 19v-2.2"/>',
+  swords: '<path d="M4 4l10 10M14.5 11l-3.5 3.5M12 16l-2 2M4 4h3.5L17 13.5M20 4 10 14M9.5 11l3.5 3.5M12 16l2 2M20 4h-3.5L7 13.5M5 19l2-2M19 19l-2-2"/>',
+  clip: '<rect x="5" y="4.5" width="14" height="16.5" rx="1.5"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 13.5h7M8.5 17h4"/>',
+  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18 6.5l1.5-1.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  ask: '<path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.3-1.2 1-1.2 1.8v.9"/><path d="M12 18h.01" stroke-width="2.8"/>',
+  tag: '<path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.5"/>',
+  star: '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
+  truck: '<path d="M2.5 6.5h11v10h-11zM13.5 9.5h4l3 3.5v3.5h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  bag: '<path d="M5 8h14l-1 12.5H6z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
+  hand: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5M14 10.5V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7-2.8 0-4.4-1.6-5.7-4l-1.6-3a1.4 1.4 0 0 1 2.4-1.4L8 14.5"/>',
+  shake: '<path d="M2.5 11 6 7.5l3 1 3-2 4.5 4.5M21.5 11 18 7.5l-3 .5"/><path d="M8 12.5l2.5 2.5M10 11l3.5 3.5M12.5 10l3 3M6 12.5l5.5 5.5c.8.8 2 .8 2.8 0l3.2-3.2"/>',
+  pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  book: '<path d="M4 5.5c3-1.3 5.7-1 8 .8 2.3-1.8 5-2.1 8-.8V19c-3-1.3-5.7-1-8 .8-2.3-1.8-5-2.1-8-.8zM12 6.3v13.5"/>',
+  home: '<path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5.5h4V20"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5h4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  warn: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2h.01" stroke-width="2.4"/>',
+  medal: '<path d="M8 3h8l-2.5 6h-3z"/><circle cx="12" cy="15" r="5.5"/><path d="M12 12.5v5"/>',
   bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
 };
 // emoji → biểu tượng. Biến thể có/không có FE0F đều bắt.
 const MAP = {
-  '🧥': 'hanger', '🏭': 'factory', '🍵': 'cup', '☕': 'cup', '🔥': 'flame', '💰': 'coin', '🔁': 'review', '💬': 'chat',
+  '🏮': 'lantern', '🎍': 'plant', '⛱': 'umbrella', '🐱': 'cat', '🌃': 'moon', '📱': 'phone', '📲': 'phone', '🎫': 'ticket', '🛏': 'bed', '🛌': 'bed',
+  '👕': 'shirt', '👚': 'shirt', '🎽': 'shirt', '🖼': 'frame', '🏆': 'trophy', '🥇': 'medal', '🏅': 'medal', '🎖': 'medal', '💛': 'heart', '❤': 'heart', '💀': 'skull', '☠': 'skull', '⚔': 'swords', '📋': 'clip', '📝': 'clip',
+  '⏱': 'timer', '⏲': 'timer', '⌛': 'timer', '⏳': 'timer', '➕': 'plus', '❓': 'ask', '❔': 'ask', '🤔': 'ask', '🏷': 'tag', '⭐': 'star', '🌟': 'star', '🚚': 'truck', '🚛': 'truck', '⚙': 'gear', '🛍': 'bag', '🛒': 'bag', '🎒': 'bag',
+  '👋': 'hand', '✋': 'hand', '🤝': 'shake', '📍': 'pin', '📌': 'pin', '📚': 'book', '📖': 'book', '📕': 'book', '📘': 'book', '📒': 'book', '🏠': 'home', '🏡': 'home', '🔔': 'bell', '☀': 'sun', '🌞': 'sun', '🌅': 'sun',
+  '🕗': 'clock', '⏰': 'clock', '🕐': 'clock', '🕛': 'clock', '✕': 'x', '✖': 'x', '❌': 'x', '🚫': 'x', '⚠': 'warn', '✓': 'check', '✔': 'check', '🗣': 'chat', '💭': 'chat', '🛠': 'tools', '🔧': 'tools', '🔓': 'lock', '🧭': 'target', '💴': 'coin', '🎙': 'mic',
+  '🙋‍♀️': 'user', '🙋‍♂️': 'user', '🙋': 'user', '👩': 'user', '👨': 'user', '🧑': 'user', '👧': 'user', '👦': 'user', '👩‍💼': 'user', '🧑‍💼': 'user', '🧑‍🎓': 'user', '👥': 'people', '👫': 'people', '👭': 'people', '👬': 'people',  '🧥': 'hanger', '🏭': 'factory', '🍵': 'cup', '☕': 'cup', '🔥': 'flame', '💰': 'coin', '🔁': 'review', '💬': 'chat',
   '🎙': 'mic', '🎤': 'mic', '👤': 'user', '🎁': 'gift', '👗': 'dress', '🎡': 'wheel', '🌙': 'moon', '🔒': 'lock',
   '🧑‍🤝‍🧑': 'people', '📦': 'box', '📜': 'scroll', '🧩': 'brush', '👹': 'stamp', '🎯': 'target', '🎟': 'ticket',
   '🛠': 'tools', '📅': 'cal', '🔊': 'speaker', '🐢': 'slow', '▶': 'play', '💡': 'bulb', '✅': 'check', '✨': 'spark', '⚡': 'bolt',
@@ -44,21 +81,34 @@ const keys = Object.keys(MAP).sort((a, b) => b.length - a.length).map((k) => k.r
 const RE = new RegExp(`(${keys.join('|')})️?`, 'gu');
 const RT = new RegExp(keys.join('|'), 'u');
 // Chỉ đổi emoji trên khung điều khiển, không đụng chữ bài học/lời thoại
-const SEL = '.nav .i,.dk>span,.chip .ico,.pill,.row2 .btn,.q-kicker,.sound,.mic,.build .btn,.m-kick,.seg button,.pace,.p-coin,.track-ico,.h1,.world-item .num,.dq .ic';
+// Toàn trang: emoji có trong bảng → biểu tượng nét; emoji khác → bọc .emo nhuộm tông mực (A24/A25)
+const EMO = /(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}]|[\u{1F1E6}-\u{1F1FF}])*)/gu;
+const EMT = /\p{Extended_Pictographic}/u;
+const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'svg', 'SVG']);
 
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 function swapNode(el) {
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+    acceptNode: (t) => {
+      const p = t.parentNode;
+      if (!p || SKIP.has(p.nodeName) || p.closest('svg,.emo,[data-noico]')) return NodeFilter.FILTER_REJECT;
+      return EMT.test(t.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+    },
+  });
   const hits = [];
-  for (let t = walker.nextNode(); t; t = walker.nextNode()) if (RT.test(t.nodeValue)) hits.push(t);
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) hits.push(t);
   hits.forEach((t) => {
     const span = document.createElement('span');
-    span.className = 'icw';
-    span.innerHTML = t.nodeValue.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(RE, (m, k) => ico(MAP[k]));
+    span.innerHTML = esc(t.nodeValue).replace(EMO, (m) => {
+      const k = m.replace(/\uFE0F/g, '');
+      const hit = MAP[m] || MAP[k] || MAP[k + '\uFE0F'];
+      return hit ? ico(hit) : `<span class="emo">${m}</span>`;
+    });
     t.replaceWith(...span.childNodes);
   });
 }
-export function iconize(root = document) {
-  root.querySelectorAll(SEL).forEach(swapNode);
+export function iconize(root = document.body) {
+  swapNode(root);
 }
 export function autoIcons(root) {
   iconize(root);
