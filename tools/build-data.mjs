@@ -143,6 +143,11 @@ for (const cfg of COURSES) {
   }));
   const units = cfg.units.map((u) => ({ ...u, words: words.filter((w) => w.unit === u.id).map((w) => w.id), grammar: grammar.filter((g) => g.unit === u.id).map((g) => g.id) }));
   units.forEach((u) => { if (!u.words.length) throw new Error(cfg.id + ': chặng rỗng ' + u.id); });
+  // A13: emoji Unicode 13+ hiện ô vuông trên máy cũ
+  const NEW_EMOJI = /[\u{1FAA8}-\u{1FAFF}\u{1F6D6}-\u{1F6DF}\u{1FAC3}-\u{1FACF}\u{1F90C}\u{1F972}\u{1F977}\u{1F978}\u{1F9A3}\u{1F9A4}\u{1F9AB}-\u{1F9AD}\u{1F9CB}\u{1FA74}\u{1FA83}-\u{1FA86}\u{1FA96}-\u{1FAA8}]/u;
+  const allE = [...(game.theme.builds || []).map((b) => b.emoji), ...(game.theme.patrons || []), ...words.map((w) => w.emoji)];
+  const bad = allE.filter((e) => e && NEW_EMOJI.test(e));
+  if (bad.length) throw new Error(cfg.id + ': emoji quá mới, máy cũ hiện ô vuông: ' + bad.join(' '));
 
   const story = game.story.map((ch) => ({
     title: ch.title,
