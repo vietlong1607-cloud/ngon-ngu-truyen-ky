@@ -3,7 +3,7 @@
 App web chạy trên điện thoại (PWA, cài được lên màn hình chính), không cần đăng nhập, tiến độ lưu trong máy (localStorage).
 
 - Bản đồ 3D (Three.js): mỗi ngày là một hòn đảo (ải), chặng nào xong có trùm nhỏ, ngày cuối là **Trùm cuối = thi thử**.
-- Mỗi **thế giới** = một cấp (HSK 1, HSK 2…). Mỗi thế giới chọn **độ khó phó bản**: 7 ngày (Ác Mộng), 14 ngày (Anh Hùng), 21 ngày (Lữ Khách). Lịch học tự chia từ dữ liệu theo số ngày đã chọn.
+- Mỗi **thế giới** = một cấp (HSK 1, HSK 2…). Mỗi thế giới chọn **độ khó phó bản**: số ngày ghi trong dữ liệu từng cấp (HSK 1 mới: 14 / 21 / 30 ngày; Công xưởng 1: 7 / 14 / 21 ngày). Lịch học tự chia từ dữ liệu theo số ngày đã chọn.
 - Học: thẻ từ (chữ, phiên âm, nghĩa Việt, giọng mẫu), thanh điệu, nghe chọn, xếp câu, điền chỗ trống, luyện nói có chấm điểm, ôn cách quãng (6 hộp nhớ), nhiệm vụ ngày, XP, combo, cấp, chuỗi ngày.
 - Chấm phát âm: nhận dạng giọng của Chrome (zh-CN) → đổi ra pinyin → so từng âm và thanh. Không có nhận dạng thì đo cao độ giọng để đoán thanh (chạy không cần mạng).
 
@@ -81,6 +81,10 @@ Script kiểm đủ số từ, số âm tiết khớp pinyin, rồi ghi `data/zh
 
 ## Nguồn
 
-- Danh sách 150 từ HSK 1 (chuẩn HSK 2.0): github.com/clem109/hsk-vocabulary. Chuẩn HSK 3.0 mới (2021) có nhiều từ hơn cho cấp 1 — kiểm lại trước khi đăng ký thi thật.
+- HSK 1 theo đại cương mới nhất: 《中文水平考试 HSK考试大纲》, 中外语言交流合作中心 / CTI, phát hành 11/2025, áp dụng 7/2026; HSK 1–6 thi theo đề mới từ 13/12/2026. Cấp 1 = 300 từ, 246 chữ đọc. PDF: https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf
+- Danh sách đã đối 2 nguồn (PDF chính thức + studycli.org, khớp 300/300): 	ools/hsk1-chinh-thuc.tsv. Ngữ pháp theo mục 语法 cấp 1 của đại cương (38 điểm trong app).
+- Đề thi thử theo đề mẫu chính thức HSK 3.0 cấp 1 (40 câu: nghe 20, đọc 20, ~40 phút). Điểm chuẩn đề mới chưa công bố; app tính đạt từ 60%.
+- Giáo trình đi kèm: 《新HSK教程1》 (New HSK Course 1), FLTRP, 2026, ISBN 9787521367744.
+- Soạn HSK 1: sửa 	ools/zh-hsk1-draft.txt rồi chạy 	ools/ghep-hsk1-moi.mjs (lấy pinyin chính thức, báo chữ ngoài cấp 1 trong câu mẫu), sau đó 	ools/build-data.mjs (chặn nếu lệch danh sách chính thức).
 - Cách thi HSK 1: 40 câu (20 nghe, 20 đọc), 200 điểm, đạt 120, khoảng 40 phút.
 - Cơ chế giữ chân học áp dụng: chuỗi ngày (Duolingo), ôn cách quãng hộp Leitner (Anki), nhiệm vụ ngày + rương, XP/cấp/combo kiểu game cày, bản đồ ải + trùm (SuperChinese/HelloChinese chia bài theo chủ đề), chấm phát âm ngay sau khi nói.
