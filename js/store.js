@@ -1,0 +1,134 @@
+// Trạng thái người học, lưu trên máy (localStorage). Không gửi đi đâu.
+const KEY = 'truyenky-v1';
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
+
+const fresh = () => ({
+  v: 1, name: '', xp: 0, gems: 0, bestCombo: 0,
+  streak: { n: 0, last: '' },
+  active: null, courses: {}, srs: {},
+  daily: { date: '', xp: 0, review: 0, speak: 0, combo: 0, lessons: 0, claimed: false },
+  settings: { pinyin: true, rate: 0.8, sfx: true },
+});
+
+export const S = (() => {
+  try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return fresh(); }
+})();
+export function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+export function resetAll() { localStorage.removeItem(KEY); location.reload(); }
+export { today, dayDiff };
+
+// ---------- Cấp người chơi ----------
+export const RANKS = ['Tân Binh', 'Học Đồ', 'Kiếm Sĩ Chữ', 'Hiệp Khách', 'Đại Hiệp', 'Tông Sư', 'Truyền Kỳ'];
+export function levelOf(xp) { let l = 1, need = 250; while (xp >= need) { xp -= need; l++; need = Math.round(need * 1.15); } return { level: l, into: xp, need }; }
+export const rankOf = (l) => RANKS[Math.min(RANKS.length - 1, Math.floor((l - 1) / 4))];
+
+// ---------- Nhiệm vụ ngày ----------
+export const QUESTS = [
+  { id: 'xp', ico: '⚡', text: 'Kiếm 200 XP', goal: 200, key: 'xp' },
+  { id: 'rv', ico: '🔁', text: 'Ôn 20 thẻ nhớ', goal: 20, key: 'review' },
+  { id: 'sp', ico: '🎙️', text: 'Nói đạt 8 lần (≥ 70 điểm)', goal: 8, key: 'speak' },
+  { id: 'cb', ico: '🔥', text: 'Đạt combo 10', goal: 10, key: 'combo' },
+];
+export function dailyRoll() {
+  const t = today();
+  if (S.daily.date !== t) S.daily = { date: t, xp: 0, review: 0, speak: 0, combo: 0, lessons: 0, claimed: false };
+}
+export function questsDone() { dailyRoll(); return QUESTS.every((q) => S.daily[q.key] >= q.goal); }
+
+// ---------- XP + chuỗi ngày ----------
+export function addXp(n) {
+  dailyRoll();
+  const before = levelOf(S.xp).level;
+  S.xp += n; S.daily.xp += n;
+  // chuỗi ngày: tính khi hôm nay có ≥ 30 XP
+  if (S.daily.xp >= 30 && S.streak.last !== S.daily.date) {
+    const gap = S.streak.last ? dayDiff(S.streak.last, S.daily.date) : 99;
+    S.streak.n = gap === 1 ? S.streak.n + 1 : 1;
+    S.streak.last = S.daily.date;
+  }
+  save();
+  return levelOf(S.xp).level > before;
+}
+export function streakNow() { if (!S.streak.last) return 0; const g = dayDiff(S.streak.last, today()); return g <= 1 ? S.streak.n : 0; }
+
+// ---------- Khoá học / phó bản ----------
+export function courseState(id) {
+  if (!S.courses[id]) S.courses[id] = { mode: null, start: null, days: {}, prog: {}, exam: { best: 0, tries: 0 } };
+  return S.courses[id];
+}
+export function setMode(id, days) {
+  const c = courseState(id);
+  c.mode = days; c.start = today(); c.days = {}; c.prog = {};
+  save();
+}
+
+// Chia bài theo số ngày phó bản. Ngày cuối = trùm (thi thử).
+export function buildSchedule(course, days) {
+  const L = Math.max(1, days - 1);
+  const order = course.units.flatMap((u) => u.words);
+  const N = order.length;
+  const plan = [];
+  const chunks = [];
+  if (L >= course.units.length) {
+    // mỗi chặng nhận số ngày theo tỉ lệ số từ, không ngày nào trộn 2 chặng
+    const raw = course.units.map((u) => (u.words.length / N) * L);
+    const nd = raw.map((x) => Math.max(1, Math.floor(x)));
+    let left = L - nd.reduce((a, b) => a + b, 0);
+    const byRem = raw.map((x, k) => [x - Math.floor(x), k]).sort((a, b) => b[0] - a[0]);
+    for (let k = 0; left > 0; k = (k + 1) % byRem.length, left--) nd[byRem[k][1]]++;
+    for (let k = 0; left < 0; k = (k + 1) % nd.length) if (nd[k] > 1) { nd[k]--; left++; }
+    course.units.forEach((u, k) => { const n = u.words.length, D = nd[k]; let i = 0; for (let d = 0; d < D; d++) { const c = Math.floor(n / D) + (d < n % D ? 1 : 0); chunks.push(u.words.slice(i, i + c)); i += c; } });
+  } else {
+    let i = 0;
+    for (let d = 0; d < L; d++) { const cnt = Math.floor(N / L) + (d < N % L ? 1 : 0); chunks.push(order.slice(i, i + cnt)); i += cnt; }
+  }
+  chunks.forEach((w, d) => plan.push({ day: d + 1, words: w, grammar: [], bosses: [], intro: d === 0 && !!course.toneIntro }));
+  const dayOfWord = {};
+  plan.forEach((p) => p.words.forEach((w) => (dayOfWord[w] = p.day)));
+  for (const u of course.units) {
+    u.grammar.forEach((g, gi) => {
+      const k = Math.min(u.words.length - 1, Math.floor(((gi + 0.5) / u.grammar.length) * u.words.length));
+      plan[dayOfWord[u.words[k]] - 1].grammar.push(g);
+    });
+    plan[dayOfWord[u.words[u.words.length - 1]] - 1].bosses.push(u.id);
+  }
+  // ngày dài (14/21) có thêm ôn tập mạnh
+  plan.forEach((p) => (p.title = titleFor(course, p)));
+  plan.push({ day: days, words: [], grammar: [], bosses: [], exam: true, title: course.exam.title });
+  return plan;
+}
+function titleFor(course, p) {
+  const us = [...new Set(p.words.map((w) => course._w[w].unit))].map((id) => course._u[id].title);
+  return us.join(' · ');
+}
+
+export function currentDay(cid, plan) {
+  const c = courseState(cid);
+  for (const p of plan) if (!c.days[p.day]?.done) return p.day;
+  return plan.length;
+}
+
+// ---------- Ôn cách quãng (SRS kiểu Leitner) ----------
+const STEP_H = [0, 0.2, 10, 24, 60, 144, 336]; // giờ chờ theo hộp
+export function srsKey(cid, wid) { return cid + ':' + wid; }
+export function srsSeen(cid, wid) { return !!S.srs[srsKey(cid, wid)]; }
+export function srsGrade(cid, wid, ok) {
+  const k = srsKey(cid, wid);
+  const s = S.srs[k] || { b: 0, due: 0, ok: 0, ng: 0 };
+  if (ok) { s.b = Math.min(6, s.b + 1); s.ok++; } else { s.b = 1; s.ng++; }
+  s.due = Date.now() + STEP_H[s.b] * 36e5;
+  S.srs[k] = s;
+}
+export function srsDue(cid) {
+  const now = Date.now();
+  return Object.entries(S.srs).filter(([k, s]) => k.startsWith(cid + ':') && s.due <= now).sort((a, b) => a[1].b - b[1].b || a[1].due - b[1].due).map(([k]) => k.split(':')[1]);
+}
+export function srsWeak(cid, n) {
+  return Object.entries(S.srs).filter(([k]) => k.startsWith(cid + ':')).sort((a, b) => (b[1].ng - b[1].ok) - (a[1].ng - a[1].ok) || a[1].b - b[1].b).slice(0, n).map(([k]) => k.split(':')[1]);
+}
+export function mastery(cid, ids) {
+  if (!ids.length) return 0;
+  let m = 0; for (const id of ids) { const s = S.srs[srsKey(cid, id)]; if (s) m += Math.min(1, s.b / 4); }
+  return m / ids.length;
+}
