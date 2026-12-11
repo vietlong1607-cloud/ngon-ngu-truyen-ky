@@ -2,6 +2,7 @@
 import { S, save, resetAll, today, dayDiff, levelOf, rankOf, QUESTS, dailyRoll, questsDone, addXp, streakNow,
   courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markStudied } from './store.js';
 import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, GIFTS, BOND } from './items.js';
+import { autoIcons } from './icons.js';
 import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -1340,4 +1341,5 @@ let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+autoIcons(document.body);
 boot().catch((e) => { app.innerHTML = `<div class="screen solid"><div class="h1">Lỗi tải dữ liệu</div><p class="sub">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Tải lại</button></div>`; });
