@@ -148,6 +148,6 @@
 6|和|hé|và, với|➰|我和妈妈去商店。|Tôi và mẹ đi cửa hàng.
 6|狗|gǒu|chó|🐶|我家有狗。|Nhà tôi có chó.
 6|猫|māo|mèo|🐱|小猫在睡觉。|Mèo con đang ngủ.
-6|桌子|zhuō zi|cái bàn|🪵|桌子上有一本书。|Trên bàn có một quyển sách.
+6|桌子|zhuō zi|cái bàn|🛋️|桌子上有一本书。|Trên bàn có một quyển sách.
 6|椅子|yǐ zi|cái ghế|💺|这个椅子很小。|Cái ghế này rất nhỏ.
 6|喂|wéi|alô (nghe điện thoại)|☎️|喂，你好！|Alô, xin chào!
