@@ -1,6 +1,6 @@
 // Lưu sẵn app để mở được cả khi mạng yếu. Đổi VERSION mỗi lần cập nhật.
-const VERSION = 'tk-v7';
-const CORE = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/store.js', 'js/speech.js', 'js/town3d.js', 'vendor/three.min.js', 'vendor/pinyin-pro.js',
+const VERSION = 'tk-v8';
+const CORE = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/store.js', 'js/items.js', 'img/along.jpg', 'img/along-mat.jpg', 'js/speech.js', 'js/town3d.js', 'vendor/three.min.js', 'vendor/pinyin-pro.js',
   'data/index.json', 'data/zh-hsk1.json', 'data/zh-cx1.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
