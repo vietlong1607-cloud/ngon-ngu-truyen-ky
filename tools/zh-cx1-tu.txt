@@ -1,0 +1,97 @@
+# Tiếng Trung công xưởng 1: chặng|chữ|pinyin|nghĩa|emoji|câu ví dụ|nghĩa câu
+1|你好|nǐ hǎo|xin chào|👋|组长，你好！|Chào tổ trưởng!
+1|我|wǒ|tôi|🙋‍♀️|我是新工人。|Tôi là công nhân mới.
+1|你|nǐ|bạn, anh, chị|🧑|你是翻译吗？|Chị là phiên dịch à?
+1|是|shì|là|🟰|他是老板。|Ông ấy là ông chủ.
+1|工厂|gōng chǎng|nhà máy, xưởng|🏭|这个工厂很大。|Nhà máy này rất to.
+1|工人|gōng rén|công nhân|👷|我们都是工人。|Chúng tôi đều là công nhân.
+1|老板|lǎo bǎn|ông chủ, sếp|🤵|老板今天不在。|Hôm nay sếp không có ở đây.
+1|组长|zǔ zhǎng|tổ trưởng|🧑‍💼|张组长，你好！|Chào tổ trưởng Trương!
+1|主管|zhǔ guǎn|quản lý, giám sát|📋|主管叫你。|Quản lý gọi chị.
+1|翻译|fān yì|phiên dịch|🗣️|我是越南翻译。|Tôi là phiên dịch tiếng Việt.
+1|同事|tóng shì|đồng nghiệp|🤝|她是我的同事。|Cô ấy là đồng nghiệp của tôi.
+1|新|xīn|mới|🆕|这是新机器。|Đây là máy mới.
+1|谢谢|xiè xie|cảm ơn|🙏|谢谢组长！|Cảm ơn tổ trưởng!
+1|对不起|duì bu qǐ|xin lỗi|🙇|对不起，我迟到了。|Xin lỗi, tôi đến muộn.
+1|没关系|méi guān xi|không sao|😌|没关系，你休息吧。|Không sao, chị nghỉ đi.
+1|叫|jiào|tên là; gọi|📛|我叫小美。|Tôi tên là Tiểu Mỹ.
+2|上班|shàng bān|đi làm, vào ca|🕗|我八点上班。|Tôi vào ca lúc 8 giờ.
+2|下班|xià bān|tan ca|🏠|我们五点下班。|Chúng tôi tan ca lúc 5 giờ.
+2|白班|bái bān|ca ngày|☀️|这个星期我上白班。|Tuần này tôi làm ca ngày.
+2|夜班|yè bān|ca đêm|🌙|明天我上夜班。|Mai tôi làm ca đêm.
+2|加班|jiā bān|tăng ca|⏰|今天要加班吗？|Hôm nay có phải tăng ca không?
+2|打卡|dǎ kǎ|chấm công (quẹt thẻ)|💳|上班要打卡。|Vào ca phải chấm công.
+2|请假|qǐng jià|xin nghỉ phép|📝|我明天想请假。|Mai tôi muốn xin nghỉ.
+2|休息|xiū xi|nghỉ ngơi|☕|十二点休息。|12 giờ nghỉ.
+2|迟到|chí dào|đến muộn|🏃|不要迟到！|Đừng đến muộn!
+2|点|diǎn|giờ (mấy giờ)|🕐|现在几点？|Bây giờ mấy giờ?
+2|今天|jīn tiān|hôm nay|📅|今天很忙。|Hôm nay rất bận.
+2|明天|míng tiān|ngày mai|🌅|明天见！|Mai gặp nhé!
+2|工资|gōng zī|tiền lương|💰|工资多少钱？|Lương bao nhiêu tiền?
+2|吃饭|chī fàn|ăn cơm|🍚|我们去吃饭吧。|Chúng ta đi ăn cơm đi.
+2|现在|xiàn zài|bây giờ|⏱️|现在上班。|Bây giờ vào ca.
+2|几|jǐ|mấy|❓|你几点下班？|Mấy giờ chị tan ca?
+3|机器|jī qì|máy móc|⚙️|这个机器很好。|Cái máy này rất tốt.
+3|开|kāi|mở, bật|🔛|请开机器。|Bật máy lên giúp nhé.
+3|关|guān|tắt, đóng|📴|下班要关机器。|Tan ca phải tắt máy.
+3|坏了|huài le|hỏng rồi|💥|机器坏了！|Máy hỏng rồi!
+3|修|xiū|sửa|🔧|谁会修机器？|Ai biết sửa máy?
+3|安全|ān quán|an toàn|🦺|安全第一！|An toàn là trên hết!
+3|小心|xiǎo xīn|cẩn thận|⚠️|小心手！|Cẩn thận tay!
+3|危险|wēi xiǎn|nguy hiểm|☠️|这里很危险。|Chỗ này rất nguy hiểm.
+3|手套|shǒu tào|găng tay|🧤|请戴手套。|Đeo găng tay vào nhé.
+3|不要|bú yào|đừng, không được|🚫|不要开这个机器。|Đừng bật cái máy này.
+3|停|tíng|dừng|🛑|快停机器！|Dừng máy mau!
+3|电|diàn|điện|⚡|没有电了。|Mất điện rồi.
+3|工具|gōng jù|dụng cụ|🧰|工具在这里。|Dụng cụ ở đây.
+3|按|àn|bấm, ấn|🔘|按这个。|Bấm cái này.
+3|慢|màn|chậm|🐢|慢一点！|Chậm thôi!
+3|快|kuài|nhanh|🐇|快一点！|Nhanh lên!
+4|检查|jiǎn chá|kiểm tra|🔍|请检查一下。|Kiểm tra giúp một chút.
+4|质量|zhì liàng|chất lượng|🏅|质量很好。|Chất lượng rất tốt.
+4|好|hǎo|tốt|👍|这个很好。|Cái này tốt.
+4|坏|huài|hỏng, hư|👎|这个是坏的。|Cái này bị hỏng.
+4|问题|wèn tí|vấn đề, lỗi|❗|有问题吗？|Có vấn đề gì không?
+4|返工|fǎn gōng|làm lại (hàng lỗi)|🔁|这些要返工。|Chỗ này phải làm lại.
+4|合格|hé gé|đạt chuẩn|✅|这个合格。|Cái này đạt.
+4|不合格|bù hé gé|không đạt|❌|五个不合格。|Năm cái không đạt.
+4|颜色|yán sè|màu sắc|🎨|颜色不对。|Màu không đúng.
+4|尺寸|chǐ cùn|kích thước|📏|尺寸太大了。|Kích thước to quá.
+4|划痕|huá hén|vết xước|〰️|这里有划痕。|Chỗ này có vết xước.
+4|标签|biāo qiān|nhãn, tem|🏷️|标签贴错了。|Dán nhầm tem rồi.
+4|对|duì|đúng|✔️|对，没问题。|Đúng, không vấn đề gì.
+4|错|cuò|sai|✖️|这个错了。|Cái này sai rồi.
+4|看|kàn|xem, nhìn|👀|你看这里。|Chị nhìn chỗ này.
+4|样品|yàng pǐn|hàng mẫu|🔖|跟样品一样。|Giống hàng mẫu.
+5|订单|dìng dān|đơn hàng|🧾|新订单来了。|Có đơn hàng mới.
+5|一|yī|một|1️⃣|我要一个。|Tôi cần một cái.
+5|二|èr|hai|2️⃣|二号机器坏了。|Máy số 2 hỏng rồi.
+5|三|sān|ba|3️⃣|三个人加班。|Ba người tăng ca.
+5|五|wǔ|năm|5️⃣|五点下班。|5 giờ tan ca.
+5|十|shí|mười|🔟|十个不合格。|Mười cái không đạt.
+5|百|bǎi|trăm|💯|今天做三百个。|Hôm nay làm 300 cái.
+5|千|qiān|nghìn|🔢|这个订单两千个。|Đơn này 2000 cái.
+5|个|gè|cái (lượng từ)|🔹|我们组有八个人。|Tổ tôi có 8 người.
+5|箱|xiāng|thùng|📦|一箱五十个。|Một thùng 50 cái.
+5|多少|duō shao|bao nhiêu|🤔|一共多少？|Tổng cộng bao nhiêu?
+5|数量|shù liàng|số lượng|🧮|数量不对。|Số lượng không đúng.
+5|够|gòu|đủ|🆗|数量够吗？|Số lượng đủ chưa?
+5|多|duō|nhiều|➕|太多了。|Nhiều quá.
+5|少|shǎo|ít, thiếu|➖|少了十个。|Thiếu mười cái.
+5|包装|bāo zhuāng|đóng gói|🎁|包装要小心。|Đóng gói phải cẩn thận.
+6|发货|fā huò|xuất hàng, giao hàng|🚚|明天发货。|Mai xuất hàng.
+6|仓库|cāng kù|kho|🏬|货在仓库。|Hàng ở trong kho.
+6|车|chē|xe|🚛|车来了。|Xe đến rồi.
+6|司机|sī jī|tài xế|🧑‍✈️|司机几点来？|Mấy giờ tài xế đến?
+6|搬|bān|bê, khuân|🏋️|我们一起搬。|Chúng ta cùng bê.
+6|放|fàng|đặt, để|📥|放这里。|Để ở đây.
+6|这里|zhè lǐ|ở đây|📍|请放这里。|Đặt ở đây nhé.
+6|那里|nà lǐ|ở đó, đằng kia|👉|仓库在那里。|Kho ở đằng kia.
+6|明白|míng bai|hiểu|💡|明白了！|Hiểu rồi!
+6|知道|zhī dào|biết|🧠|我知道了。|Tôi biết rồi.
+6|可以|kě yǐ|có thể, được|👌|我可以走吗？|Tôi đi được chưa?
+6|马上|mǎ shàng|ngay lập tức|⏩|我马上来！|Tôi đến ngay!
+6|完成|wán chéng|hoàn thành|🏁|订单完成了。|Đơn hàng xong rồi.
+6|报告|bào gào|báo cáo|📊|我写报告。|Tôi viết báo cáo.
+6|时间|shí jiān|thời gian|⌛|没有时间了。|Hết thời gian rồi.
+6|一起|yì qǐ|cùng nhau|👫|我们一起去。|Chúng ta cùng đi.
