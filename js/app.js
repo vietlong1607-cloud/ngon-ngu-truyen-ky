@@ -239,7 +239,7 @@ function buddyLine() {
   const unread = storyOpen() - cs.story.read;
   const due = srsDue(C.id).length;
   dailyRoll();
-  if (market() && !S.daily.lessons && new Date().getHours() >= 20) return 'Tối rồi mà em chưa học bài hôm nay. 15 phút thôi, anh ngồi trông sạp cùng em!';
+  if (market() && !S.daily.lessons && new Date().getHours() >= 20) return 'Tối rồi mà em chưa học bài hôm nay. Mở sạp học bài đi, anh ngồi trông sạp cùng em!';
   if (unread > 0) return `Có tin nhắn mới từ ${esc(Object.values(C.chars).find((c) => c.zh)?.name || 'bạn')}! Vào 💬 đọc nhé.`;
   if (cheapest && cs.coins >= cheapest.cost) return `Đủ tiền mua ${cheapest.emoji} ${esc(cheapest.name)} rồi! Chạm vào ${home()} để nâng cấp.`;
   if (due >= 10) return `Có ${due} từ sắp quên. Ôn 5 phút để khỏi quên nhé!`;
@@ -634,7 +634,7 @@ function stSpeak(s) {
     if (ok) { dailyRoll(); S.daily.speak++; readHook(); }
     const lf = $('#lf'); lf.className = 'l-foot ' + (ok ? 'ok' : 'bad');
     $('#fb').innerHTML = ok ? (score >= 90 ? 'Phát âm chuẩn!' : 'Đạt rồi!') : 'Chưa đạt, nghe mẫu rồi thử lại nhé';
-    if (ok) { L.ok++; L.total++; L.combo++; const g = Math.round(15 * mult() * modeXp()); L.xp += g; gainXp(g, $('#mic')); earn(8, $('#mic')); if (L.ok % 4 === 0) serveCustomer(); sfx('ok'); if (s.w) srsGrade(C.id, s.w, true); }
+    if (ok) { L.ok++; L.total++; L.combo++; const g = Math.round(15 * mult() * modeXp()); L.xp += g; gainXp(g, $('#mic')); earn(8, $('#mic')); if (L.ok % 4 === 0) serveCustomer(); sfx('ok'); if (s.w && L.opt.srs !== false) srsGrade(C.id, s.w, true); }
     else sfx('bad');
     save();
     lf.querySelectorAll('.btn').forEach((b) => b.remove());
@@ -833,6 +833,7 @@ function examEnd() {
   const sc = Math.round(L.exam.score), pass = sc >= C.exam.pass;
   const cs = courseState(C.id);
   cs.exam.tries++; cs.exam.best = Math.max(cs.exam.best, sc);
+  if (pass) { cs.exam.passed = true; save(); }
   if (pass && L.opt.examDay) { cs.days[L.opt.examDay] = { done: true, stars: sc >= 180 ? 3 : sc >= 150 ? 2 : 1, date: today() }; gainXp(300); }
   L.done = true; if (L.pendingUp) setTimeout(showLevelUp, 1200);
   save(); sfx(pass ? 'up' : 'bad'); if (pass) confetti(160);
@@ -1066,7 +1067,7 @@ function eveningPing() {
   const c = cay(); if (!market() || !opened('bond') || new Date().getHours() < 18 || c.eve === today()) return false;
   c.eve = today(); save();
   const m = EVE[(c.studied.length + new Date().getDate()) % EVE.length];
-  modal(`<div class="m-kick">💬 Tin nhắn tối</div>${alBubble(m[0], m[1], esc(m[2]) + (S.daily.lessons ? '' : '<br><b>Em chưa học bài hôm nay đấy, 15 phút thôi!</b>'))}`, S.daily.lessons ? [{ t: 'Trả lời: 好的！', cls: 'jade' }] : [{ t: 'Để sau', cls: 'ghost' }, { t: 'Học ngay', cls: 'jade', fn: () => openDay(currentDay(C.id, PLAN)) }]);
+  modal(`<div class="m-kick">💬 Tin nhắn tối</div>${alBubble(m[0], m[1], esc(m[2]) + (S.daily.lessons ? '' : '<br><b>Em chưa học bài hôm nay đấy, vào học đi em!</b>'))}`, S.daily.lessons ? [{ t: 'Trả lời: 好的！', cls: 'jade' }] : [{ t: 'Để sau', cls: 'ghost' }, { t: 'Học ngay', cls: 'jade', fn: () => openDay(currentDay(C.id, PLAN)) }]);
   bindAl(); return true;
 }
 // --- đồ + vé
@@ -1200,7 +1201,7 @@ function renderNight() {
   app.innerHTML = hud() + `<div class="screen solid night">
     <div class="h1">🌙 Chợ đêm</div>
     <p class="sub">Cho ai muốn cày thêm: bán thêm khách để ôn từ cũ và luyện nói, kiếm thêm ${TH().currency}. Vẫn tính độ thân và từ ôn đúng vì là học. Vé quay vẫn tối đa ${TK_CAP}/ngày.</p>
-    ${open ? '' : `<div class="card" style="text-align:center">🔒 <b>Xong bài chính hôm nay (khoảng 15 phút) là chợ đêm mở.</b></div>`}
+    ${open ? '' : `<div class="card" style="text-align:center">🔒 <b>Xong bài chính hôm nay là chợ đêm mở.</b></div>`}
     <div class="stat-grid g4"><div class="stat"><b>${c.d.np}</b><span>Ca ôn đạt hôm nay</span></div><div class="stat"><b>${c.d.nr}/2</b><span>Lô hàng mới hôm nay</span></div><div class="stat"><b>${c.night}</b><span>Tổng ca đêm</span></div><div class="stat"><b>${c.week.n}</b><span>Từ ôn đúng tuần này</span></div></div>
     <button class="btn" id="nrv" ${open && seen.length >= 4 ? '' : 'disabled'}>🏮 Bán ca đêm · ôn 8 từ cũ ▶</button>
     <button class="btn ghost" id="nnew" style="margin-top:10px" ${open && canNew && left ? '' : 'disabled'}>📦 Lô hàng mới · 6 từ ${!left ? '(đã học hết từ)' : c.d.nr >= 2 ? '(hôm nay đủ 2 lô, mai nhập tiếp)' : !canNew ? '(ôn đạt 1 ca cũ trước)' : ''}</button>
@@ -1295,7 +1296,7 @@ function dockHTML() {
   return `<div class="dock">
     ${b('gift', '🎁', 'Quà', giftReady() ? '!' : '', false)}
     ${b('ward', '👗', 'Tủ đồ', '', lock('ward'), 2)}
-    ${b('spin', '🎡', 'Quay', c.tk || '', lock('spin'), 3)}
+    ${b('spin', '🎡', 'Quay', lock('spin') ? '' : c.tk || '', lock('spin'), 3)}
     ${b('night', '🌙', 'Chợ đêm', '', false)}
     ${market() ? b('along', '', 'A Long', '', false).replace('<span></span>', `<span>${buddyFace('dk-face')}</span>`) : ''}
   </div>`;
