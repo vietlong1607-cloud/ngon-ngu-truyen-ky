@@ -14,7 +14,7 @@
     "playLabel": "Mở sạp",
     "ranks": ["Sạp nhỏ đầu chợ", "Sạp có khách quen", "Sạp đông khách", "Cửa hàng 2 gian", "Shop có tiếng trong chợ", "Thương hiệu Quảng Châu"],
     "builds": [
-      { "id": "sign", "name": "Biển hiệu 服装", "emoji": "🏮", "cost": 60, "desc": "Biển gỗ chữ Quần áo trên cửa sạp" },
+      { "id": "sign", "name": "Biển hiệu 衣服店", "emoji": "🏮", "cost": 60, "desc": "Biển gỗ chữ Quần áo trên cửa sạp" },
       { "id": "lantern", "name": "Dãy đèn lồng đỏ", "emoji": "🏮", "cost": 120, "desc": "Treo trước sạp, tối là sáng" },
       { "id": "plants", "name": "Chậu trúc phát tài", "emoji": "🎍", "cost": 180, "desc": "Hai chậu trúc hai bên cửa" },
       { "id": "tables", "name": "Giá treo đồ ngoài cửa", "emoji": "👗", "cost": 260, "desc": "Bày thêm hàng cho khách xem" },
