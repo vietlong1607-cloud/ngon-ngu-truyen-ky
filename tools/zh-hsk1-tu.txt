@@ -1,153 +1,303 @@
-# Nguồn dữ liệu 150 từ HSK1 (chuẩn HSK 2.0 cấp 1, đối với danh sách clem109/hsk-vocabulary hsk-level-1.json)
-# Cột: ngày | chữ Hán | pinyin (cách nhau dấu cách theo âm tiết) | nghĩa Việt | emoji | câu ví dụ | nghĩa câu ví dụ
-# Pinyin câu ví dụ do build-data.mjs tự sinh bằng pinyin-pro.
+# HSK 1 theo đại cương HSK 3.0 mới nhất: 《中文水平考试 HSK考试大纲》, CTI / 中外语言交流合作中心, phát hành 11/2025, áp dụng 7/2026 (thi chính thức từ 13/12/2026). 300 từ.
+# Pinyin lấy nguyên từ danh sách chính thức (tools/hsk1-chinh-thuc.tsv, đã đối 2 nguồn: PDF chính thức + studycli 300/300 khớp). Do tools/ghep-hsk1-moi.mjs sinh ra từ zh-hsk1-draft.txt, đừng sửa tay file này.
+# Cột: chặng | chữ Hán | pinyin | nghĩa Việt | emoji | câu ví dụ | nghĩa câu ví dụ
 1|你|nǐ|bạn, anh, chị (ngôi thứ 2)|🙂|你好！|Chào bạn!
-1|好|hǎo|tốt, khỏe, hay|👍|我很好。|Tôi rất khỏe.
 1|我|wǒ|tôi, mình|🙋|我是学生。|Tôi là học sinh.
+1|好|hǎo|tốt, khỏe, hay|👍|我很好。|Tôi rất khỏe.
+1|你好|nǐ hǎo|xin chào|👋|你好！我叫小美。|Xin chào! Tôi tên là Tiểu Mỹ.
+1|您|nín|ông, bà, ngài (lịch sự)|🙇|您好！|Chào ông/bà ạ!
+1|你们|nǐ men|các bạn|👥|你们好！|Chào các bạn!
+1|我们|wǒ men|chúng tôi, chúng ta|👫|我们是同学。|Chúng tôi là bạn học.
+1|他|tā|anh ấy, ông ấy|👱‍♂️|他是我朋友。|Anh ấy là bạn tôi.
+1|她|tā|cô ấy, chị ấy|👱‍♀️|她很漂亮。|Cô ấy rất xinh.
+1|他们|tā men|họ, bọn họ|👬|他们是我的同学。|Họ là bạn học của tôi.
+1|她们|tā men|họ (nữ), các cô ấy|👭|她们都是老师。|Các cô ấy đều là giáo viên.
+1|它|tā|nó (con vật, đồ vật)|🐾|它是我的猫。|Nó là con mèo của tôi.
+1|它们|tā men|chúng nó (con vật, đồ vật)|🐕|它们都很小。|Chúng nó đều rất nhỏ.
+1|们|men|(chỉ số nhiều) các, những|👨‍👩‍👦|同学们好！|Chào các bạn học!
+1|大家|dà jiā|mọi người|🙌|大家好！|Chào mọi người!
 1|是|shì|là|🟰|她是老师。|Cô ấy là giáo viên.
-1|不|bù|không|🚫|我不是医生。|Tôi không phải bác sĩ.
-1|吗|ma|(trợ từ cuối câu hỏi) không?|❓|你是老师吗？|Bạn là giáo viên à?
+1|吗|ma|thanh nhẹ · trợ từ hỏi (…không?)|❓|你是老师吗？|Bạn là giáo viên à?
+1|呢|ne|còn … thì sao? (trợ từ cuối câu)|🤔|我很好，你呢？|Tôi khỏe, còn bạn?
+1|吧|ba|nhé, đi (trợ từ gợi ý)|🤝|我们去吃饭吧。|Chúng ta đi ăn cơm nhé.
+1|叫|jiào|gọi, tên là|📛|我叫李月。|Tôi tên là Lý Nguyệt.
+1|名字|míng zi|tên|🏷️|你叫什么名字？|Bạn tên là gì?
+1|认识|rèn shi|quen, biết (người)|🤗|认识你很高兴。|Rất vui được quen bạn.
+1|高兴|gāo xìng|vui, vui vẻ|😄|我今天很高兴。|Hôm nay tôi rất vui.
 1|谢谢|xiè xie|cảm ơn|🙏|谢谢你！|Cảm ơn bạn!
 1|不客气|bú kè qi|đừng khách sáo, không có gì|😊|不客气！|Không có gì!
 1|对不起|duì bu qǐ|xin lỗi|🙇|对不起，我不会。|Xin lỗi, tôi không biết.
 1|没关系|méi guān xi|không sao đâu|👌|没关系！|Không sao đâu!
+1|没事|méi shì|không sao, không có gì|😌|没事，我很好。|Không sao, tôi ổn.
 1|再见|zài jiàn|tạm biệt|👋|老师，再见！|Thầy ơi, tạm biệt!
 1|请|qǐng|mời, xin mời|🤲|请喝茶。|Mời uống trà.
-1|一|yī|một (1)|1️⃣|我有一个女儿。|Tôi có một con gái.
-1|二|èr|hai (2)|2️⃣|今天是二月二日。|Hôm nay là ngày 2 tháng 2.
-1|三|sān|ba (3)|3️⃣|我家有三个人。|Nhà tôi có ba người.
-1|四|sì|bốn (4)|4️⃣|我女儿四岁。|Con gái tôi bốn tuổi.
-1|五|wǔ|năm (5)|5️⃣|五块钱。|Năm đồng.
-1|六|liù|sáu (6)|6️⃣|现在六点。|Bây giờ là sáu giờ.
-1|七|qī|bảy (7)|7️⃣|一个星期有七天。|Một tuần có bảy ngày.
-1|八|bā|tám (8)|8️⃣|我八点去学校。|Tôi tám giờ đi học.
-1|九|jiǔ|chín (9)|9️⃣|九月很热。|Tháng chín rất nóng.
-1|十|shí|mười (10)|🔟|我儿子十岁。|Con trai tôi mười tuổi.
-1|零|líng|số không (0)|0️⃣|零下，很冷。|Âm độ, rất lạnh.
-1|人|rén|người|🧍|你是哪国人？|Bạn là người nước nào?
-1|中国|Zhōng guó|Trung Quốc|🇨🇳|我想去中国。|Tôi muốn đi Trung Quốc.
-1|汉语|Hàn yǔ|tiếng Hán, tiếng Trung|🀄|我学习汉语。|Tôi học tiếng Trung.
-2|爸爸|bà ba|bố|👨|我爸爸是医生。|Bố tôi là bác sĩ.
-2|妈妈|mā ma|mẹ|👩|妈妈爱我。|Mẹ yêu tôi.
-2|儿子|ér zi|con trai|👦|我儿子很高兴。|Con trai tôi rất vui.
-2|女儿|nǚ ér|con gái|👧|她是我女儿。|Bé là con gái tôi.
-2|他|tā|anh ấy, ông ấy|👱‍♂️|他是我朋友。|Anh ấy là bạn tôi.
-2|她|tā|cô ấy, chị ấy|👱‍♀️|她很漂亮。|Cô ấy rất xinh.
-2|我们|wǒ men|chúng tôi, chúng ta|👫|我们是同学。|Chúng tôi là bạn học.
-2|朋友|péng you|bạn bè|🤝|他是我的好朋友。|Anh ấy là bạn tốt của tôi.
-2|同学|tóng xué|bạn học|🧑‍🎓|你们是同学吗？|Các bạn là bạn học à?
-2|老师|lǎo shī|thầy cô, giáo viên|👩‍🏫|王老师好！|Chào cô Vương!
-2|学生|xué sheng|học sinh, sinh viên|🎒|他是好学生。|Cậu ấy là học sinh giỏi.
-2|医生|yī shēng|bác sĩ|🧑‍⚕️|她是医生。|Cô ấy là bác sĩ.
-2|先生|xiān sheng|ông, ngài; chồng|🤵|李先生，你好！|Chào ông Lý!
-2|小姐|xiǎo jie|cô (gọi phụ nữ trẻ)|💁‍♀️|王小姐是老师。|Cô Vương là giáo viên.
-2|叫|jiào|gọi, tên là|📛|我叫李月。|Tôi tên là Lý Nguyệt.
-2|名字|míng zi|tên|🏷️|你叫什么名字？|Bạn tên là gì?
-2|认识|rèn shi|quen, biết (người)|🤗|认识你很高兴。|Rất vui được quen bạn.
-2|高兴|gāo xìng|vui, vui vẻ|😄|我今天很高兴。|Hôm nay tôi rất vui.
-2|岁|suì|tuổi|🎂|你几岁？|Con mấy tuổi?
-2|几|jǐ|mấy (hỏi số nhỏ)|🔢|你家有几个人？|Nhà bạn có mấy người?
-2|家|jiā|nhà, gia đình|🏠|我家在北京。|Nhà tôi ở Bắc Kinh.
-2|有|yǒu|có|✋|我有一个儿子。|Tôi có một con trai.
-2|没|méi|không (có), chưa|🙅|我没有猫。|Tôi không có mèo.
-2|的|de|của (trợ từ sở hữu)|🔗|这是我的书。|Đây là sách của tôi.
+1|请问|qǐng wèn|xin hỏi|🙋‍♀️|请问，你叫什么名字？|Xin hỏi, bạn tên là gì?
+1|喂|wèi|alô (nghe điện thoại)|☎️|喂，你好！|Alô, xin chào!
+2|一|yī|một (1)|1️⃣|我有一个女儿。|Tôi có một con gái.
+2|二|èr|hai (2)|2️⃣|今天是二月二日。|Hôm nay là ngày 2 tháng 2.
+2|三|sān|ba (3)|3️⃣|我家有三个人。|Nhà tôi có ba người.
+2|四|sì|bốn (4)|4️⃣|我女儿四岁。|Con gái tôi bốn tuổi.
+2|五|wǔ|năm (5)|5️⃣|五块钱。|Năm đồng.
+2|六|liù|sáu (6)|6️⃣|现在六点。|Bây giờ là sáu giờ.
+2|七|qī|bảy (7)|7️⃣|一个星期有七天。|Một tuần có bảy ngày.
+2|八|bā|tám (8)|8️⃣|我八点去学校。|Tôi tám giờ đi học.
+2|九|jiǔ|chín (9)|9️⃣|九月很热。|Tháng chín rất nóng.
+2|十|shí|mười (10)|🔟|我儿子十岁。|Con trai tôi mười tuổi.
+2|零|líng|số không (0)|0️⃣|零下，很冷。|Âm độ, rất lạnh.
+2|两|liǎng|hai (đứng trước lượng từ)|✌️|我有两个孩子。|Tôi có hai đứa con.
+2|百|bǎi|trăm|💯|一百块钱。|Một trăm đồng.
+2|千|qiān|nghìn|🔢|三千元。|Ba nghìn tệ.
+2|半|bàn|nửa, rưỡi|🌗|现在八点半。|Bây giờ là tám giờ rưỡi.
+2|一半|yí bàn|một nửa|🍰|我吃一半，你吃一半。|Tôi ăn một nửa, bạn ăn một nửa.
+2|第|dì|thứ (đếm thứ tự)|🥇|今天是第一天。|Hôm nay là ngày thứ nhất.
 2|个|gè|cái, con, người (lượng từ chung)|📦|一个苹果。|Một quả táo.
-2|谁|shéi|ai|🕵️|他是谁？|Anh ấy là ai?
-2|呢|ne|còn… thì sao? (trợ từ)|💬|我很好，你呢？|Tôi khỏe, còn bạn?
-2|爱|ài|yêu|❤️|我爱我的家。|Tôi yêu gia đình tôi.
-2|什么|shén me|cái gì|🤔|这是什么？|Đây là cái gì?
-3|年|nián|năm|📅|现在是二零二六年。|Bây giờ là năm 2026.
-3|月|yuè|tháng; mặt trăng|🌙|我十月去北京。|Tháng mười tôi đi Bắc Kinh.
-3|日|rì|ngày|☀️|五月一日。|Ngày 1 tháng 5.
-3|星期|xīng qī|tuần, thứ|🗓️|今天星期几？|Hôm nay thứ mấy?
-3|今天|jīn tiān|hôm nay|📍|今天很冷。|Hôm nay rất lạnh.
-3|明天|míng tiān|ngày mai|⏭️|明天见！|Mai gặp nhé!
-3|昨天|zuó tiān|hôm qua|⏮️|昨天下雨了。|Hôm qua trời mưa.
-3|现在|xiàn zài|bây giờ|⏱️|现在几点？|Bây giờ mấy giờ?
-3|点|diǎn|giờ (đồng hồ); điểm|🕗|我七点吃饭。|Tôi ăn cơm lúc bảy giờ.
-3|分钟|fēn zhōng|phút|⏲️|十分钟。|Mười phút.
-3|上午|shàng wǔ|buổi sáng|🌅|上午我工作。|Buổi sáng tôi làm việc.
-3|中午|zhōng wǔ|buổi trưa|🌞|中午我们去饭馆。|Buổi trưa chúng tôi đi nhà hàng.
-3|下午|xià wǔ|buổi chiều|🌇|下午三点见。|Ba giờ chiều gặp nhé.
-3|时候|shí hou|lúc, khi|⌛|你什么时候回家？|Khi nào bạn về nhà?
-3|天气|tiān qì|thời tiết|🌤️|今天天气怎么样？|Hôm nay thời tiết thế nào?
-3|冷|lěng|lạnh|🥶|北京很冷。|Bắc Kinh rất lạnh.
-3|热|rè|nóng|🥵|今天太热了！|Hôm nay nóng quá!
-3|下雨|xià yǔ|mưa|🌧️|明天会下雨。|Mai sẽ mưa.
-3|很|hěn|rất|💯|我很好。|Tôi rất khỏe.
-3|太|tài|quá|🔥|太好了！|Tốt quá!
-4|吃|chī|ăn|🍽️|你想吃什么？|Bạn muốn ăn gì?
-4|喝|hē|uống|🥤|我喝水。|Tôi uống nước.
-4|茶|chá|trà|🍵|中国茶很好喝。|Trà Trung Quốc rất ngon.
-4|水|shuǐ|nước|💧|请喝水。|Mời uống nước.
-4|米饭|mǐ fàn|cơm|🍚|我想吃米饭。|Tôi muốn ăn cơm.
-4|菜|cài|món ăn; rau|🥬|这个菜很好吃。|Món này rất ngon.
-4|苹果|píng guǒ|táo|🍎|我买三个苹果。|Tôi mua ba quả táo.
-4|水果|shuǐ guǒ|hoa quả|🍇|你喜欢吃水果吗？|Bạn thích ăn hoa quả không?
-4|杯子|bēi zi|cái cốc, ly|🥛|这个杯子很漂亮。|Cái cốc này rất đẹp.
-4|买|mǎi|mua|🛒|我想买衣服。|Tôi muốn mua quần áo.
-4|钱|qián|tiền|💰|多少钱？|Bao nhiêu tiền?
-4|块|kuài|đồng (tiền Trung), tệ|💴|十块钱。|Mười đồng.
-4|多少|duō shao|bao nhiêu|🧮|这个多少钱？|Cái này bao nhiêu tiền?
-4|想|xiǎng|muốn; nhớ; nghĩ|💭|我想喝茶。|Tôi muốn uống trà.
-4|喜欢|xǐ huan|thích|😍|我喜欢猫。|Tôi thích mèo.
-4|商店|shāng diàn|cửa hàng|🏪|商店在前面。|Cửa hàng ở phía trước.
-4|饭馆|fàn guǎn|nhà hàng, quán cơm|🍜|这个饭馆很好。|Nhà hàng này rất tốt.
-4|东西|dōng xi|đồ, đồ vật|🛍️|我去商店买东西。|Tôi đi cửa hàng mua đồ.
-4|衣服|yī fu|quần áo|👗|这些衣服很漂亮。|Mấy bộ quần áo này rất đẹp.
-4|些|xiē|một vài, một ít|🔹|我想买一些水果。|Tôi muốn mua ít hoa quả.
-4|本|běn|quyển (lượng từ cho sách)|📘|我有三本书。|Tôi có ba quyển sách.
-4|漂亮|piào liang|đẹp, xinh|✨|你女儿很漂亮。|Con gái chị rất xinh.
-4|大|dà|to, lớn|🐘|这个苹果很大。|Quả táo này rất to.
-4|小|xiǎo|nhỏ, bé|🐭|小猫很漂亮。|Mèo con rất xinh.
-4|多|duō|nhiều|➕|饭馆里有很多人。|Trong nhà hàng có rất nhiều người.
-4|少|shǎo|ít|➖|钱太少了。|Tiền ít quá.
-4|了|le|rồi, đã (trợ từ)|✅|我买了一本书。|Tôi đã mua một quyển sách.
-5|去|qù|đi|🚶|我去学校。|Tôi đi học.
-5|来|lái|đến, tới|🏃|明天你来我家吗？|Mai bạn đến nhà tôi không?
-5|回|huí|về, trở về|↩️|我下午回家。|Chiều tôi về nhà.
-5|在|zài|ở, tại; đang|📌|我在家。|Tôi ở nhà.
-5|住|zhù|sống, ở|🏡|你住在哪儿？|Bạn sống ở đâu?
-5|哪|nǎ|nào|❔|你是哪国人？|Bạn là người nước nào?
-5|那|nà|kia, đó|👉|那是我的杯子。|Kia là cái cốc của tôi.
-5|这|zhè|này, đây|👇|这是我妈妈。|Đây là mẹ tôi.
-5|里|lǐ|trong|📥|杯子里有水。|Trong cốc có nước.
-5|上|shàng|trên|⬆️|书在桌子上。|Sách ở trên bàn.
-5|下|xià|dưới|⬇️|猫在椅子下面。|Mèo ở dưới ghế.
-5|前面|qián miàn|phía trước|⏫|学校在前面。|Trường ở phía trước.
-5|后面|hòu mian|phía sau|⏬|医院在商店后面。|Bệnh viện ở sau cửa hàng.
-5|北京|Běi jīng|Bắc Kinh|🏯|我住在北京。|Tôi sống ở Bắc Kinh.
-5|学校|xué xiào|trường học|🏫|我们的学校很大。|Trường chúng tôi rất to.
-5|医院|yī yuàn|bệnh viện|🏥|他在医院工作。|Anh ấy làm việc ở bệnh viện.
-5|火车站|huǒ chē zhàn|ga tàu hỏa|🚉|火车站在哪儿？|Ga tàu ở đâu?
-5|出租车|chū zū chē|taxi|🚕|我们坐出租车去。|Chúng ta đi taxi.
-5|飞机|fēi jī|máy bay|✈️|我坐飞机去北京。|Tôi đi máy bay tới Bắc Kinh.
-5|坐|zuò|ngồi; đi (xe, tàu)|🪑|请坐！|Mời ngồi!
-5|开|kāi|mở; lái (xe)|🔓|他会开出租车。|Anh ấy biết lái taxi.
-6|看|kàn|xem, nhìn, đọc|👀|我看书。|Tôi đọc sách.
-6|看见|kàn jiàn|nhìn thấy|🔭|我看见他了。|Tôi nhìn thấy anh ấy rồi.
-6|听|tīng|nghe|👂|我喜欢听妈妈说话。|Tôi thích nghe mẹ nói chuyện.
-6|说话|shuō huà|nói chuyện|🗣️|他们在说话。|Họ đang nói chuyện.
-6|读|dú|đọc (thành tiếng)|📖|请读这个字。|Hãy đọc chữ này.
-6|写|xiě|viết|✍️|我会写这个字。|Tôi biết viết chữ này.
-6|字|zì|chữ|🈶|这个字怎么读？|Chữ này đọc thế nào?
-6|书|shū|sách|📚|这本书很好。|Quyển sách này rất hay.
-6|学习|xué xí|học, học tập|📝|我在学习汉语。|Tôi đang học tiếng Trung.
-6|工作|gōng zuò|làm việc; công việc|💼|你在哪儿工作？|Bạn làm việc ở đâu?
-6|睡觉|shuì jiào|đi ngủ|😴|我十点睡觉。|Tôi mười giờ đi ngủ.
-6|打电话|dǎ diàn huà|gọi điện thoại|📞|妈妈在打电话。|Mẹ đang gọi điện thoại.
-6|做|zuò|làm|🛠️|你在做什么？|Bạn đang làm gì?
-6|电视|diàn shì|ti vi|📺|爸爸在看电视。|Bố đang xem ti vi.
-6|电影|diàn yǐng|phim|🎬|我们去看电影。|Chúng tôi đi xem phim.
-6|电脑|diàn nǎo|máy tính|💻|这是我的电脑。|Đây là máy tính của tôi.
-6|会|huì|biết (làm gì, do học); sẽ|🎓|我会说汉语。|Tôi biết nói tiếng Trung.
-6|能|néng|có thể|💪|你能来吗？|Bạn đến được không?
-6|怎么|zěn me|thế nào, làm sao|🧭|这个字怎么写？|Chữ này viết thế nào?
-6|怎么样|zěn me yàng|thế nào (hỏi ý kiến)|🤷|这个菜怎么样？|Món này thế nào?
-6|都|dōu|đều|🔁|我们都是学生。|Chúng tôi đều là học sinh.
-6|和|hé|và, với|➰|我和妈妈去商店。|Tôi và mẹ đi cửa hàng.
-6|狗|gǒu|chó|🐶|我家有狗。|Nhà tôi có chó.
-6|猫|māo|mèo|🐱|小猫在睡觉。|Mèo con đang ngủ.
+2|几|jǐ|mấy (hỏi số nhỏ)|🔢|你家有几个人？|Nhà bạn có mấy người?
+2|多少|duō shao|bao nhiêu|🧮|这个多少钱？|Cái này bao nhiêu tiền?
+2|钱|qián|tiền|💰|多少钱？|Bao nhiêu tiền?
+2|块|kuài|đồng (tiền Trung), tệ|💴|十块钱。|Mười đồng.
+2|元|yuán|tệ, đồng (đơn vị tiền)|💴|这个三十元。|Cái này ba mươi tệ.
+2|贵|guì|đắt|💎|这个太贵了！|Cái này đắt quá!
+2|便宜|pián yi|rẻ|🏷️|这件衣服很便宜。|Bộ quần áo này rất rẻ.
+2|买|mǎi|mua|🛒|我想买衣服。|Tôi muốn mua quần áo.
+2|卖|mài|bán|🤑|他在店里卖水果。|Anh ấy bán hoa quả trong cửa hàng.
+2|多|duō|nhiều|🐝|超市里有很多人。|Trong siêu thị có rất nhiều người.
+2|少|shǎo|ít|➖|钱太少了。|Tiền ít quá.
+2|些|xiē|một vài, những|🔹|这些是我的书。|Những cái này là sách của tôi.
+2|一些|yì xiē|một ít, một vài|🍬|我想买一些水果。|Tôi muốn mua một ít hoa quả.
+2|一点儿|yì diǎnr|một chút|🤏|我会说一点儿汉语。|Tôi biết nói một chút tiếng Trung.
+2|只|zhī|con (lượng từ cho con vật)|🐤|我家有一只狗。|Nhà tôi có một con chó.
+3|爸爸|bà ba|bố|👨|我爸爸是医生。|Bố tôi là bác sĩ.
+3|妈妈|mā ma|mẹ|👩|妈妈爱我。|Mẹ yêu tôi.
+3|儿子|ér zi|con trai|👦|我儿子很高兴。|Con trai tôi rất vui.
+3|女儿|nǚ ér|con gái|👧|她是我女儿。|Bé là con gái tôi.
+3|哥哥|gē ge|anh trai|👦|我哥哥是医生。|Anh trai tôi là bác sĩ.
+3|姐姐|jiě jie|chị gái|👧|我姐姐很漂亮。|Chị gái tôi rất xinh.
+3|弟弟|dì di|em trai|🧒|弟弟今年八岁。|Em trai năm nay tám tuổi.
+3|妹妹|mèi mei|em gái|👶|妹妹上小学。|Em gái học tiểu học.
+3|孩子|hái zi|con, đứa trẻ|🧸|你有几个孩子？|Bạn có mấy đứa con?
+3|小朋友|xiǎo péng yǒu|bạn nhỏ, em bé|🎈|小朋友，你几岁了？|Bé ơi, con mấy tuổi rồi?
+3|家|jiā|nhà, gia đình|🏠|我家在北京。|Nhà tôi ở Bắc Kinh.
+3|家人|jiā rén|người nhà|🏡|我的家人都很好。|Người nhà tôi đều khỏe.
+3|口|kǒu|miệng; (lượng từ) người trong nhà|👄|我家有四口人。|Nhà tôi có bốn người.
+3|人|rén|người|🧍|你是哪国人？|Bạn là người nước nào?
+3|男|nán|nam, con trai|♂️|他是男老师。|Anh ấy là thầy giáo.
+3|女|nǚ|nữ, con gái|♀️|她是女医生。|Cô ấy là bác sĩ nữ.
+3|朋友|péng you|bạn bè|🤝|他是我的好朋友。|Anh ấy là bạn tốt của tôi.
+3|男朋友|nán péng you|bạn trai, người yêu (nam)|💑|她有男朋友吗？|Cô ấy có bạn trai chưa?
+3|女朋友|nǚ péng you|bạn gái, người yêu (nữ)|💐|这是我女朋友。|Đây là bạn gái tôi.
+3|先生|xiān sheng|ông, ngài; chồng|🤵|李先生，你好！|Chào ông Lý!
+3|女士|nǚ shì|bà, cô, quý bà|👩‍💼|王女士，您好！|Chào chị Vương!
+3|同学|tóng xué|bạn học|🧑‍🎓|你们是同学吗？|Các bạn là bạn học à?
+3|岁|suì|tuổi|🎂|你几岁？|Con mấy tuổi?
+3|爱|ài|yêu|❤️|我爱我的家。|Tôi yêu gia đình tôi.
+3|喜欢|xǐ huan|thích|😍|我喜欢猫。|Tôi thích mèo.
+3|漂亮|piào liang|xinh, đẹp|🌸|你女儿真漂亮！|Con gái bạn xinh thật!
+3|谁|shéi|ai|🕵️|他是谁？|Anh ấy là ai?
+3|的|de|của (trợ từ sở hữu)|🔗|这是我的书。|Đây là sách của tôi.
+3|和|hé|và, với|➰|我和妈妈去商店。|Tôi và mẹ đi cửa hàng.
+3|有|yǒu|có|✋|我有一个儿子。|Tôi có một con trai.
+3|没有|méi yǒu|không có; chưa|🚫|我没有哥哥。|Tôi không có anh trai.
+4|今天|jīn tiān|hôm nay|📍|今天很冷。|Hôm nay rất lạnh.
+4|明天|míng tiān|ngày mai|⏭️|明天见！|Mai gặp nhé!
+4|昨天|zuó tiān|hôm qua|⏮️|昨天下雨了。|Hôm qua trời mưa.
+4|年|nián|năm|📅|现在是二零二六年。|Bây giờ là năm 2026.
+4|今年|jīn nián|năm nay|🎉|今年我二十岁。|Năm nay tôi hai mươi tuổi.
+4|明年|míng nián|năm sau|➡️|明年我去中国。|Năm sau tôi đi Trung Quốc.
+4|去年|qù nián|năm ngoái|⬅️|去年我在北京。|Năm ngoái tôi ở Bắc Kinh.
+4|月|yuè|tháng; mặt trăng|🌙|我十月去北京。|Tháng mười tôi đi Bắc Kinh.
+4|日|rì|ngày|☀️|五月一日。|Ngày 1 tháng 5.
+4|号|hào|ngày (trong tháng); số|📆|今天几月几号？|Hôm nay là ngày mấy tháng mấy?
+4|星期|xīng qī|tuần, thứ|🗓️|今天星期几？|Hôm nay thứ mấy?
+4|星期天|xīng qī tiān|chủ nhật|☀️|星期天我不上班。|Chủ nhật tôi không đi làm.
+4|星期日|xīng qī rì|chủ nhật (cách viết khác)|🌞|星期日你做什么？|Chủ nhật bạn làm gì?
+4|天|tiān|ngày; trời|🌤️|我在这儿住三天。|Tôi ở đây ba ngày.
+4|点|diǎn|giờ (đồng hồ); điểm|🕗|我七点吃饭。|Tôi ăn cơm lúc bảy giờ.
+4|分|fēn|phút|⏱️|现在十点十分。|Bây giờ là mười giờ mười phút.
+4|分钟|fēn zhōng|phút|⏲️|十分钟。|Mười phút.
+4|小时|xiǎo shí|tiếng (giờ đồng hồ)|⏳|我睡了八个小时。|Tôi đã ngủ tám tiếng.
+4|时候|shí hou|lúc, khi|⌛|你什么时候回家？|Khi nào bạn về nhà?
+4|时间|shí jiān|thời gian|⌛|你明天有时间吗？|Mai bạn có thời gian không?
+4|现在|xiàn zài|bây giờ|⏱️|现在几点？|Bây giờ mấy giờ?
+4|早上|zǎo shang|buổi sáng sớm|🌅|早上好！|Chào buổi sáng!
+4|上午|shàng wǔ|buổi sáng|🌅|上午我工作。|Buổi sáng tôi làm việc.
+4|中午|zhōng wǔ|buổi trưa|🕛|中午我们去饭店吃饭。|Buổi trưa chúng tôi đi nhà hàng ăn cơm.
+4|下午|xià wǔ|buổi chiều|🌇|下午三点见。|Ba giờ chiều gặp nhé.
+4|晚上|wǎn shang|buổi tối|🌙|晚上我看电视。|Buổi tối tôi xem ti vi.
+4|白天|bái tiān|ban ngày|🔆|白天我工作，晚上学习。|Ban ngày tôi làm việc, buổi tối học bài.
+4|早|zǎo|sớm|🐓|你来得真早！|Bạn đến sớm thật!
+4|晚|wǎn|muộn|🦉|太晚了，睡觉吧。|Muộn quá rồi, đi ngủ thôi.
+4|再|zài|lại, nữa|🔁|请再说一下。|Xin nói lại một lần nữa.
+4|正在|zhèng zài|đang (làm gì)|▶️|妈妈正在做饭。|Mẹ đang nấu cơm.
+4|在|zài|ở, tại; đang|📌|我在家。|Tôi ở nhà.
+5|吃|chī|ăn|🍽️|你想吃什么？|Bạn muốn ăn gì?
+5|喝|hē|uống|🥤|我喝水。|Tôi uống nước.
+5|饭|fàn|cơm, bữa ăn|🍲|你吃饭了吗？|Bạn ăn cơm chưa?
+5|米饭|mǐ fàn|cơm|🍚|我想吃米饭。|Tôi muốn ăn cơm.
+5|菜|cài|món ăn; rau|🥬|这个菜很好吃。|Món này rất ngon.
+5|茶|chá|trà|🍵|中国茶很好喝。|Trà Trung Quốc rất ngon.
+5|水|shuǐ|nước|💧|请喝水。|Mời uống nước.
+5|牛奶|niú nǎi|sữa bò|🥛|我早上喝牛奶。|Buổi sáng tôi uống sữa.
+5|鸡蛋|jī dàn|trứng gà|🥚|我想吃两个鸡蛋。|Tôi muốn ăn hai quả trứng.
+5|面包|miàn bāo|bánh mì|🍞|这个面包很好吃。|Cái bánh mì này rất ngon.
+5|面条儿|miàn tiáor|mì sợi|🍜|中午我们吃面条儿吧。|Trưa nay chúng ta ăn mì nhé.
+5|包子|bāo zi|bánh bao|🥟|我要三个包子。|Tôi lấy ba cái bánh bao.
+5|饺子|jiǎo zi|sủi cảo, há cảo|🥠|中国人很喜欢吃饺子。|Người Trung Quốc rất thích ăn sủi cảo.
+5|苹果|píng guǒ|táo|🍎|我买三个苹果。|Tôi mua ba quả táo.
+5|水果|shuǐ guǒ|hoa quả|🍇|你喜欢吃什么水果？|Bạn thích ăn hoa quả gì?
+5|杯子|bēi zi|cái cốc, ly|🥛|这个杯子很漂亮。|Cái cốc này rất đẹp.
+5|早饭|zǎo fàn|bữa sáng|🍳|你吃早饭了吗？|Bạn ăn sáng chưa?
+5|午饭|wǔ fàn|bữa trưa|🍱|我们一起吃午饭吧。|Chúng ta cùng ăn trưa nhé.
+5|晚饭|wǎn fàn|bữa tối|🍽️|晚饭吃什么？|Bữa tối ăn gì?
+5|做饭|zuò fàn|nấu cơm|👩‍🍳|我妈妈做饭很好吃。|Mẹ tôi nấu cơm rất ngon.
+5|好吃|hǎo chī|ngon|😋|饺子真好吃！|Sủi cảo ngon thật!
+5|饭店|fàn diàn|nhà hàng; khách sạn|🏨|我们去饭店吃饭吧。|Chúng ta đi nhà hàng ăn cơm nhé.
+5|想|xiǎng|muốn; nhớ; nghĩ|💭|我想喝茶。|Tôi muốn uống trà.
+5|要|yào|muốn; cần; sẽ|🙏|我要一杯茶。|Tôi muốn một cốc trà.
+5|了|le|rồi, đã (trợ từ)|✅|我买了一本书。|Tôi đã mua một quyển sách.
+5|太|tài|quá|🔥|太好了！|Tốt quá!
+5|不|bù|không|🚫|我不是医生。|Tôi không phải bác sĩ.
+6|这|zhè|này, đây|👇|这是我妈妈。|Đây là mẹ tôi.
+6|那|nà|kia, đó|👉|那是我的杯子。|Kia là cái cốc của tôi.
+6|哪|nǎ|nào|❔|你是哪国人？|Bạn là người nước nào?
+6|这儿|zhèr|ở đây|📍|我住在这儿。|Tôi sống ở đây.
+6|那儿|nàr|ở đó|🗺️|你的书在那儿。|Sách của bạn ở đằng kia.
+6|哪儿|nǎr|ở đâu|🧭|你去哪儿？|Bạn đi đâu?
+6|这里|zhè lǐ|ở đây|👇|这里是我的学校。|Đây là trường của tôi.
+6|那里|nà lǐ|ở đó, đằng kia|👉|那里有一家商店。|Đằng kia có một cửa hàng.
+6|哪里|nǎ lǐ|ở đâu|🔎|请问，医院在哪里？|Xin hỏi, bệnh viện ở đâu?
+6|这边|zhè biān|phía này, bên này|⬇️|请坐这边。|Mời ngồi bên này.
+6|那边|nà biān|phía kia, bên kia|↗️|车在那边。|Xe ở bên kia.
+6|这个|zhè ge|cái này|☝️|这个多少钱？|Cái này bao nhiêu tiền?
+6|那个|nà ge|cái kia|👈|我要那个。|Tôi lấy cái kia.
+6|哪个|nǎ ge|cái nào|🤷|你要哪个？|Bạn lấy cái nào?
+6|这些|zhè xiē|những cái này|📚|这些都是你的吗？|Những cái này đều là của bạn à?
+6|那些|nà xiē|những cái kia|👐|那些是什么？|Những cái kia là gì?
+6|哪些|nǎ xiē|những cái nào|❓|你喜欢哪些水果？|Bạn thích những loại hoa quả nào?
+6|上|shàng|trên|⬆️|书在桌子上。|Sách ở trên bàn.
+6|下|xià|dưới|⬇️|猫在椅子下面。|Mèo ở dưới ghế.
+6|里|lǐ|trong|📥|杯子里有水。|Trong cốc có nước.
+6|外|wài|ngoài; nước ngoài|🌍|他在外国工作。|Anh ấy làm việc ở nước ngoài.
+6|外边|wài bian|bên ngoài|🚪|外边很冷。|Bên ngoài rất lạnh.
+6|前|qián|trước, phía trước|⏩|学校前有一个超市。|Trước trường có một siêu thị.
+6|后|hòu|sau, phía sau|⏪|下课后我回家。|Tan học xong tôi về nhà.
+6|边|biān|bên, phía|↔️|我坐你这边。|Tôi ngồi bên bạn.
+6|中国|Zhōng guó|Trung Quốc|🇨🇳|我想去中国。|Tôi muốn đi Trung Quốc.
+6|国|guó|nước, quốc gia|🏳️|你是哪国人？|Bạn là người nước nào?
+6|住|zhù|ở, sống|🛏️|你住在哪儿？|Bạn sống ở đâu?
+6|房间|fáng jiān|phòng|🚪|我的房间很小。|Phòng của tôi rất nhỏ.
 6|桌子|zhuō zi|cái bàn|🛋️|桌子上有一本书。|Trên bàn có một quyển sách.
 6|椅子|yǐ zi|cái ghế|💺|这个椅子很小。|Cái ghế này rất nhỏ.
-6|喂|wéi|alô (nghe điện thoại)|☎️|喂，你好！|Alô, xin chào!
+7|去|qù|đi|🚶|我去学校。|Tôi đi học.
+7|来|lái|đến, tới|🏃|明天你来我家吗？|Mai bạn đến nhà tôi không?
+7|回|huí|về, trở về|↩️|我下午回家。|Chiều tôi về nhà.
+7|见|jiàn|gặp, thấy|🤗|明天见！|Mai gặp nhé!
+7|到|dào|đến, tới|🏁|我到家了。|Tôi về đến nhà rồi.
+7|坐|zuò|ngồi; đi (xe, tàu)|🪑|请坐！|Mời ngồi!
+7|开|kāi|mở; lái|🔓|商店几点开？|Cửa hàng mấy giờ mở cửa?
+7|开车|kāi chē|lái xe|🚗|爸爸开车去上班。|Bố lái xe đi làm.
+7|车|chē|xe|🚙|这是谁的车？|Đây là xe của ai?
+7|出租车|chū zū chē|taxi|🚕|我们坐出租车去。|Chúng ta đi taxi.
+7|火车|huǒ chē|tàu hỏa|🚆|我坐火车去北京。|Tôi đi tàu hỏa đến Bắc Kinh.
+7|飞机|fēi jī|máy bay|✈️|我坐飞机去北京。|Tôi đi máy bay tới Bắc Kinh.
+7|商店|shāng diàn|cửa hàng|🏪|商店在前面。|Cửa hàng ở phía trước.
+7|超市|chāo shì|siêu thị|🧺|我去超市买东西。|Tôi đi siêu thị mua đồ.
+7|店|diàn|cửa hàng, tiệm|🏬|这家店的茶很好喝。|Trà của tiệm này rất ngon.
+7|书店|shū diàn|hiệu sách|📖|我在书店买了一本书。|Tôi đã mua một quyển sách ở hiệu sách.
+7|东西|dōng xi|đồ, đồ vật|🛍️|我去商店买东西。|Tôi đi cửa hàng mua đồ.
+7|衣服|yī fu|quần áo|👗|这些衣服很漂亮。|Mấy bộ quần áo này rất đẹp.
+7|件|jiàn|cái, chiếc (lượng từ áo, việc)|👕|我想买一件衣服。|Tôi muốn mua một cái áo.
+7|穿|chuān|mặc|🧥|今天很冷，多穿衣服。|Hôm nay lạnh, mặc nhiều áo vào.
+7|找|zhǎo|tìm|🔍|你找谁？|Bạn tìm ai?
+7|给|gěi|cho, đưa; cho (ai)|🎁|我给你一个苹果。|Tôi cho bạn một quả táo.
+7|怎么|zěn me|thế nào, làm sao|🧭|这个字怎么写？|Chữ này viết thế nào?
+7|怎么样|zěn me yàng|thế nào (hỏi ý kiến)|🤷|这个菜怎么样？|Món này thế nào?
+7|看见|kàn jiàn|nhìn thấy|👀|你看见我的手机了吗？|Bạn có thấy điện thoại của tôi không?
+8|学|xué|học|✏️|我学汉语。|Tôi học tiếng Trung.
+8|学习|xué xí|học, học tập|📝|我在学习汉语。|Tôi đang học tiếng Trung.
+8|学生|xué shēng|học sinh, sinh viên|🎒|他是好学生。|Cậu ấy là học sinh giỏi.
+8|老师|lǎo shī|thầy cô, giáo viên|👩‍🏫|王老师好！|Chào cô Vương!
+8|学校|xué xiào|trường học|🏫|我们的学校很大。|Trường chúng tôi rất to.
+8|小学|xiǎo xué|trường tiểu học|🎒|我女儿上小学。|Con gái tôi học tiểu học.
+8|小学生|xiǎo xué shēng|học sinh tiểu học|🧑‍🎓|他是小学生。|Cậu bé là học sinh tiểu học.
+8|中学|zhōng xué|trường trung học|🏫|我哥哥在中学工作。|Anh trai tôi làm việc ở trường trung học.
+8|中学生|zhōng xué shēng|học sinh trung học|📝|中学生都很忙。|Học sinh trung học đều rất bận.
+8|大学|dà xué|trường đại học|🎓|姐姐上大学了。|Chị gái vào đại học rồi.
+8|大学生|dà xué shēng|sinh viên|👨‍🎓|我是大学生。|Tôi là sinh viên.
+8|课|kè|bài học, tiết học|📒|今天有汉语课。|Hôm nay có tiết tiếng Trung.
+8|上课|shàng kè|vào học, lên lớp|🔔|八点上课。|Tám giờ vào học.
+8|下课|xià kè|tan học|🏃|下课了，我们回家吧。|Tan học rồi, chúng ta về nhà thôi.
+8|上学|shàng xué|đi học|🚸|孩子七点上学。|Con đi học lúc bảy giờ.
+8|上班|shàng bān|đi làm|💼|我九点上班。|Chín giờ tôi đi làm.
+8|下班|xià bān|tan làm|🏠|你几点下班？|Mấy giờ bạn tan làm?
+8|工作|gōng zuò|làm việc; công việc|💼|你在哪儿工作？|Bạn làm việc ở đâu?
+8|公司|gōng sī|công ty|🏢|我在一家公司工作。|Tôi làm việc ở một công ty.
+8|忙|máng|bận|😵|我今天很忙。|Hôm nay tôi rất bận.
+8|汉语|Hàn yǔ|tiếng Hán, tiếng Trung|🀄|我学习汉语。|Tôi học tiếng Trung.
+8|中文|Zhōng wén|tiếng Trung, chữ Trung|🀄|你会说中文吗？|Bạn biết nói tiếng Trung không?
+8|汉字|Hàn zì|chữ Hán|🈶|这个汉字怎么读？|Chữ Hán này đọc thế nào?
+8|字|zì|chữ|🈶|这个字怎么读？|Chữ này đọc thế nào?
+8|书|shū|sách|📚|这本书很好。|Quyển sách này rất hay.
+8|本|běn|quyển (lượng từ cho sách)|📘|我有三本书。|Tôi có ba quyển sách.
+8|读|dú|đọc|🗣️|请读一下。|Mời đọc thử.
+8|读书|dú shū|đọc sách; đi học|📕|我喜欢读书。|Tôi thích đọc sách.
+8|写|xiě|viết|✍️|我会写这个字。|Tôi biết viết chữ này.
+8|说|shuō|nói|💬|他说什么？|Anh ấy nói gì?
+8|说话|shuō huà|nói chuyện|🗣️|他们在说话。|Họ đang nói chuyện.
+8|问|wèn|hỏi|🙋‍♂️|我可以问你一个问题吗？|Tôi có thể hỏi bạn một câu không?
+8|问题|wèn tí|câu hỏi; vấn đề|⁉️|没问题！|Không thành vấn đề!
+8|知道|zhī dào|biết|💡|我不知道。|Tôi không biết.
+8|会|huì|biết (làm gì, do học); sẽ|🎓|我会说汉语。|Tôi biết nói tiếng Trung.
+8|能|néng|có thể (có khả năng)|💪|你明天能来吗？|Mai bạn đến được không?
+8|可以|kě yǐ|có thể, được phép|👌|我可以坐这儿吗？|Tôi ngồi đây được không?
+9|起床|qǐ chuáng|thức dậy|⏰|我六点起床。|Tôi dậy lúc sáu giờ.
+9|睡|shuì|ngủ|😪|孩子睡了。|Con ngủ rồi.
+9|睡觉|shuì jiào|đi ngủ|😴|我十点睡觉。|Tôi mười giờ đi ngủ.
+9|休息|xiū xi|nghỉ ngơi|🛋️|你工作太多了，休息一下吧。|Bạn làm việc nhiều quá, nghỉ một chút đi.
+9|看|kàn|xem, nhìn, đọc|👀|我看书。|Tôi đọc sách.
+9|听|tīng|nghe|👂|我喜欢听妈妈说话。|Tôi thích nghe mẹ nói chuyện.
+9|听见|tīng jiàn|nghe thấy|👂|你听见了吗？|Bạn có nghe thấy không?
+9|电视|diàn shì|ti vi|📺|爸爸在看电视。|Bố đang xem ti vi.
+9|电影|diàn yǐng|phim|🎬|我们去看电影。|Chúng tôi đi xem phim.
+9|电影院|diàn yǐng yuàn|rạp chiếu phim|🎬|我们去电影院看电影吧。|Chúng ta đi rạp xem phim nhé.
+9|电脑|diàn nǎo|máy tính|💻|这是我的电脑。|Đây là máy tính của tôi.
+9|手机|shǒu jī|điện thoại di động|📱|这是我的新手机。|Đây là điện thoại mới của tôi.
+9|电话|diàn huà|điện thoại|☎️|你的电话是多少？|Số điện thoại của bạn là bao nhiêu?
+9|打电话|dǎ diàn huà|gọi điện thoại|📞|妈妈在打电话。|Mẹ đang gọi điện thoại.
+9|歌|gē|bài hát|🎵|这个歌很好听。|Bài hát này rất hay.
+9|唱|chàng|hát|🎤|她很爱唱歌。|Cô ấy rất thích hát.
+9|玩|wán|chơi|🎮|我们去外边玩吧。|Chúng ta ra ngoài chơi nhé.
+9|好玩儿|hǎo wánr|vui, thú vị|🎡|这里真好玩儿！|Ở đây vui thật!
+9|好看|hǎo kàn|đẹp, hay (để xem)|🖼️|这个电影很好看。|Bộ phim này rất hay.
+9|好听|hǎo tīng|hay, dễ nghe|🎶|你的名字真好听。|Tên của bạn hay thật.
+9|狗|gǒu|chó|🐶|我家有狗。|Nhà tôi có chó.
+9|猫|māo|mèo|🐱|小猫在睡觉。|Mèo con đang ngủ.
+9|做|zuò|làm|🛠️|你在做什么？|Bạn đang làm gì?
+9|医生|yī shēng|bác sĩ|🧑‍⚕️|她是医生。|Cô ấy là bác sĩ.
+9|医院|yī yuàn|bệnh viện|🏥|他在医院工作。|Anh ấy làm việc ở bệnh viện.
+9|病|bìng|bệnh; ốm|🤒|他病了。|Anh ấy ốm rồi.
+9|生病|shēng bìng|bị ốm|🤧|妈妈生病了。|Mẹ bị ốm rồi.
+9|看病|kàn bìng|đi khám bệnh|🩺|我去医院看病。|Tôi đi bệnh viện khám bệnh.
+9|一下|yí xià|một chút, thử (làm nhanh)|👆|你看一下。|Bạn xem thử một chút.
+10|天气|tiān qì|thời tiết|🌤️|今天天气怎么样？|Hôm nay thời tiết thế nào?
+10|冷|lěng|lạnh|🥶|北京很冷。|Bắc Kinh rất lạnh.
+10|热|rè|nóng|🥵|今天太热了！|Hôm nay nóng quá!
+10|下雨|xià yǔ|mưa|🌧️|明天会下雨。|Mai sẽ mưa.
+10|雨|yǔ|mưa|☔|外边在下雨。|Bên ngoài đang mưa.
+10|雪|xuě|tuyết|❄️|北京下雪了。|Bắc Kinh có tuyết rơi rồi.
+10|很|hěn|rất|💯|我很好。|Tôi rất khỏe.
+10|非常|fēi cháng|vô cùng, rất|🔥|今天非常热。|Hôm nay cực kỳ nóng.
+10|真|zhēn|thật, thật là|✨|你真好！|Bạn thật tốt!
+10|有点儿|yǒu diǎnr|hơi, có chút|🌡️|今天有点儿冷。|Hôm nay hơi lạnh.
+10|都|dōu|đều|🟰|我们都是学生。|Chúng tôi đều là học sinh.
+10|也|yě|cũng|➕|我也喜欢喝茶。|Tôi cũng thích uống trà.
+10|还|hái|còn, vẫn còn; còn nữa|⏸️|他还在睡觉。|Anh ấy vẫn còn đang ngủ.
+10|不要|bú yào|đừng, không được|⛔|不要说话！|Đừng nói chuyện!
+10|对|duì|đúng; đối với|✅|对，我是越南人。|Đúng, tôi là người Việt Nam.
+10|觉得|jué de|thấy, cảm thấy|💭|我觉得这个很好。|Tôi thấy cái này rất tốt.
+10|什么|shén me|cái gì|🤔|这是什么？|Đây là cái gì?
+10|大|dà|to, lớn|🐘|这个苹果很大。|Quả táo này rất to.
+10|小|xiǎo|nhỏ, bé|🐭|小猫很漂亮。|Mèo con rất xinh.
+10|新|xīn|mới|🆕|这是我的新衣服。|Đây là quần áo mới của tôi.
+10|有的|yǒu de|có cái, có người|🎈|有的人喜欢喝茶。|Có người thích uống trà.
+10|有些|yǒu xiē|có một số, hơi|🧩|有些东西很贵。|Có một số đồ rất đắt.
+10|事|shì|việc, chuyện|📌|你有什么事？|Bạn có việc gì?
