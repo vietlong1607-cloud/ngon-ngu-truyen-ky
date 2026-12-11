@@ -1,6 +1,6 @@
 // Nhân vật người chơi (spec 003): ảnh vẽ Dreamina ghép lớp trên canvas.
 // Thân + kiểu tóc (tóc vẽ màu xám để nhuộm), mặt nạ da/tóc để đổi màu; đồ mặc là lớp cắt sẵn (img/do/<id>-<g>.webp).
-import { DH } from './do-hoa.js';
+import { DH } from './do-hoa.js?v=20';
 
 // Da: 3 màu thật + 7 cầu vồng; tóc: đen, nâu + 7 cầu vồng (anh Long chốt 11/12, chỉ dùng ở nhân vật)
 const RAIN = [['#D8443A', 'Đỏ'], ['#E8893A', 'Cam'], ['#E9C64A', 'Vàng'], ['#4FA05A', 'Lục'], ['#3F7FD0', 'Lam'], ['#3B3F9E', 'Chàm'], ['#8A4FB8', 'Tím']];
@@ -20,8 +20,9 @@ const ORDER = ['bot', 'dress', 'shoe', 'top', 'neck', 'back', 'lip', 'face', 'ha
 const [W, H] = DH.size;
 
 const imgs = new Map();
+const V = new URL(import.meta.url).search; // A53: ảnh lớp theo số phiên bản
 function load(src) {
-  if (!imgs.has(src)) imgs.set(src, new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }));
+  if (!imgs.has(src)) imgs.set(src, new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src + V; }));
   return imgs.get(src);
 }
 function cv() { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
