@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "languages": [
+    {
+      "lang": "zh",
+      "name": "Tiếng Trung",
+      "flag": "🇨🇳",
+      "courses": [
+        { "id": "zh-hsk1", "file": "zh-hsk1.json", "title": "HSK 1", "world": "Làng Khởi Đầu", "words": 150 },
+        { "id": "zh-hsk2", "file": null, "title": "HSK 2", "world": "Rừng Trúc", "words": 150, "soon": true },
+        { "id": "zh-hsk3", "file": null, "title": "HSK 3", "world": "Thành Cổ", "words": 300, "soon": true },
+        { "id": "zh-hsk4", "file": null, "title": "HSK 4", "world": "Núi Mây", "words": 600, "soon": true }
+      ]
+    },
+    {
+      "lang": "en",
+      "name": "Tiếng Anh",
+      "flag": "🇬🇧",
+      "courses": [
+        { "id": "en-a1", "file": null, "title": "A1", "world": "Đảo Sương", "words": 500, "soon": true }
+      ]
+    }
+  ]
+}
