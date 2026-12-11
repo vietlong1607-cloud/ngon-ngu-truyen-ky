@@ -10,13 +10,13 @@ export const HAIRC = [{ c: '#1E1612', n: 'Đen' }, { c: '#5A3420', n: 'Nâu' }, 
 export const HAIR = { f: ['Dài thẳng', 'Đuôi ngựa', 'Búi cao', 'Ngắn bob'], m: ['Ngắn gọn', 'Rẽ ngôi', 'Vuốt dựng', 'Xoăn nhẹ'] };
 // Bộ đồ khởi đầu chọn ở màn tạo nhân vật (đồ Thường, tặng luôn)
 export const STARTER = [
-  { n: 'Áo bà ba', ids: ['i80', 'i72'] },
-  { n: 'Sơ mi caro', ids: ['i75', 'i3'] },
-  { n: 'Áo phông', ids: ['i1', 'i73'] },
+  { n: 'Áo bà ba', ids: ['i80', 'i72', 'i11'] },
+  { n: 'Sơ mi caro', ids: ['i75', 'i3', 'i77'] },
+  { n: 'Áo phông', ids: ['i1', 'i73', 'i10'] },
 ];
 export const DEFAULT_ME = { g: 'f', h: 0, hc: 0, s: 0, st: 0 };
 export const SLOTS = { top: 'Áo', bot: 'Quần váy', dress: 'Bộ liền', shoe: 'Giày', hat: 'Mũ tóc', face: 'Mặt', neck: 'Cổ', hand: 'Tay', back: 'Lưng', lip: 'Môi' };
-const ORDER = ['shoe', 'bot', 'dress', 'top', 'neck', 'back', 'lip', 'face', 'hand', 'hat'];
+const ORDER = ['bot', 'dress', 'shoe', 'top', 'neck', 'back', 'lip', 'face', 'hand', 'hat'];
 const [W, H] = DH.size;
 
 const imgs = new Map();
@@ -37,6 +37,7 @@ const cache = new Map();
 // worn: { slot: itemId }
 export async function composeMe(me, worn = {}) {
   me = { ...DEFAULT_ME, ...me };
+  if (!worn.shoe) worn = { ...worn, shoe: 'i11' }; // không bao giờ đi chân đất: chưa có giày thì đi dép quai hậu
   const key = JSON.stringify([me.g, me.h, me.hc, me.s, worn]);
   if (cache.has(key)) return cache.get(key);
   const p = (async () => {
