@@ -1,0 +1,234 @@
+/* =====================================================================
+   Lớp da "Sạp Quảng Châu" (11/12). Nạp SAU app.css, chỉ đổi phần nhìn.
+   Bảng màu rút từ chính tranh sạp Dreamina (đo bằng máy, sap-1/sap-3):
+     60%  giấy kem   #EBD8B4 / #E2CBA1      (ô, thẻ, bóng thoại)
+     30%  gỗ sơn mài #221915 / #3C2C21 / #8A6143 (nền, thanh, dock)
+     10%  đỏ đèn lồng #A8322A               (nút chính, con dấu, việc đang làm)
+     trạng thái nhỏ: ngọc #2F6B5A (đúng), đồng #B1916D (đường viền, chữ phụ)
+   Học: Genshin (ô giấy + chữ mực, viền mảnh, không kính mờ), Dave the Diver
+   (nút là vật thật có cạnh dày, không phát sáng), Coffee Talk (một bảng màu
+   theo cảnh, ít màu), Unpacking (biểu tượng nét vẽ, không emoji).
+   Cấm: gradient tím-xanh, backdrop-filter, viền phát sáng, chữ gradient.
+   ===================================================================== */
+:root{
+  --paper:#EBD8B4; --paper2:#E2CBA1; --paper3:#F3E6CA;
+  --ink0:#221915; --wood:#3C2C21; --wood2:#2A1E17; --oak:#8A6143; --brass:#B1916D;
+  --lac:#A8322A; --lac2:#6E1E17; --jade-s:#2F6B5A; --jade-d:#1D4539;
+  --ink:#F3E6CA; --mute:#C9B494; --dim:#8F7A5E; --line:rgba(235,216,180,.2);
+  --gold:#D9B26F; --gold2:#B1916D; --jade:#5FA98C; --red:#C8463A; --red2:#A8322A; --blue:#8FB0D8; --blue2:#5E7FA6;
+  --card:var(--paper); --card2:var(--paper3);
+  --t1:#E36F5E; --t2:#E3A24F; --t3:#6FB08F; --t4:#7FA6D6; --t0:#B7A383;
+  --f-sign:'Pattaya','Signika',serif; --f-body:'Signika',system-ui,sans-serif;
+  --tex-paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .15 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --tex-wood:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .32' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .03 0 0 0 0 .02 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+html,body{font-family:var(--f-body);background:var(--ink0)}
+body{letter-spacing:0}
+.ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none}
+
+/* ---------- nền: gỗ tối, không tím ---------- */
+#bg,body[data-theme] #bg{background:var(--tex-wood),radial-gradient(90% 50% at 50% 30%,#4a3426,transparent 70%),var(--ink0)}
+.screen,.screen.solid,.onb,.lesson{background:var(--tex-wood),linear-gradient(#2c2019,#1b1410)}
+.screen{background-attachment:local}
+
+/* ---------- vật liệu ---------- */
+.card,.quest-card,.m-box,.build,.track,.mode,.world-item,.stat,.ex,.tone-card,.gift,.item,.patron,.unl,.al-bub,.buddy .b-say,.msg .bub,.opt,.tok,input.name{
+  --ink:#2A1D16; --mute:#6E5841; --dim:#9B8466; --line:rgba(42,29,22,.16);
+  color:var(--ink); background:var(--tex-paper),var(--paper); border:0; box-shadow:0 2px 0 rgba(20,12,8,.55);
+}
+.card,.m-box,.build,.track,.mode,.world-item,.quest-card{border-radius:6px}
+.small,.sub{color:var(--mute)}
+.screen>.sub,.screen>.small{color:var(--mute)}
+
+/* chữ */
+.h1,.logo h1,.town-name b,.quest-title,.track b,.mode h3,.al-name b,.result .h1{font-family:var(--f-sign);font-weight:400;letter-spacing:0}
+.h1{font-size:30px;line-height:1.15;color:var(--paper3)}
+.q-kicker,.m-kick,.track-game{font-family:var(--f-body);font-weight:700;letter-spacing:.12em;color:var(--brass)}
+.m-kick{color:var(--lac)}
+.q-title{font-weight:600;color:var(--paper3)}
+
+/* ---------- HUD: thẻ gỗ ---------- */
+.hud{background:linear-gradient(rgba(20,14,10,.75),rgba(20,14,10,0))}
+.chip{background:var(--tex-wood),var(--wood2);border:1px solid rgba(235,216,180,.22);border-radius:6px;padding:6px 10px;font-weight:700;color:var(--paper3)}
+.chip .ico{color:var(--brass);font-size:17px;display:inline-flex}
+#coinchip b{color:var(--paper3)}
+.lvl svg circle:first-child{fill:var(--wood2);stroke:rgba(235,216,180,.18)}
+.lvl svg circle:last-child{stroke:var(--lac)}
+.lvl b{color:var(--paper3);font-weight:700}
+
+/* ---------- tên sạp: chữ sơn tay ---------- */
+.town-name{text-shadow:0 2px 0 rgba(20,12,8,.85),0 0 14px rgba(20,12,8,.55)}
+.town-name b{font-size:30px;line-height:1.05;color:var(--paper3)}
+.town-name span{font-size:13px;font-weight:600;color:var(--paper);opacity:.92;display:block;margin-top:4px}
+
+/* ---------- thẻ việc hôm nay: tờ giấy ghim ---------- */
+.quest-card{padding:14px 16px 16px;position:relative}
+.quest-card::before{content:"";position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--lac);box-shadow:0 2px 0 var(--lac2)}
+.quest-top .badge{background:var(--lac);color:var(--paper3);border-radius:3px;padding:3px 8px;font-weight:700;letter-spacing:.06em}
+.quest-top .pace{color:var(--mute);font-weight:600}
+.quest-title{font-size:27px;line-height:1.1;margin:4px 0 6px;color:var(--ink)}
+.pill{background:transparent;border:1px dashed rgba(42,29,22,.4);border-radius:3px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:5px}
+.pill .ic{color:var(--oak)}
+.pill.boss{background:transparent;border-color:var(--lac);color:var(--lac)}
+.pill.boss .ic{color:var(--lac)}
+.strip{gap:3px}
+.strip i{height:6px;border-radius:1px;background:rgba(42,29,22,.14)}
+.strip i.done{background:var(--jade-s)}
+.strip i.cur{background:var(--lac);box-shadow:none}
+.strip i.boss{background:rgba(168,50,42,.3)}
+.strip i.boss.done{background:var(--lac)}
+
+/* ---------- nút: vật thật có cạnh, không phát sáng ---------- */
+.btn{font-family:var(--f-sign);font-weight:400;font-size:24px;letter-spacing:0;border-radius:8px;padding:11px 18px 13px;
+  background:var(--lac);color:var(--paper3);border:1.5px solid var(--lac2);box-shadow:0 4px 0 var(--lac2)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--lac2)}
+.btn.jade{background:var(--jade-s);color:var(--paper3);border-color:var(--jade-d);box-shadow:0 4px 0 var(--jade-d)}
+.btn.jade:active{box-shadow:0 1px 0 var(--jade-d)}
+.btn.red{background:var(--lac2);border-color:#4a130e;box-shadow:0 4px 0 #4a130e;color:var(--paper3)}
+.btn.ghost{font-family:var(--f-body);font-weight:700;font-size:16px;background:transparent;color:inherit;border:1.5px solid currentColor;box-shadow:none;opacity:.92}
+.btn.ghost:active{transform:translateY(2px);box-shadow:none}
+.btn.ghost .ic{opacity:.8}
+.btn.sm{font-family:var(--f-body);font-weight:700;font-size:15px;border-radius:6px;padding:9px 12px}
+.btn[disabled]{filter:saturate(.2) brightness(.85)}
+.row2 .btn{gap:7px}
+
+/* ---------- thanh dưới: thanh gỗ liền đáy ---------- */
+.nav{left:0;right:0;bottom:0;border-radius:0;padding:5px 6px calc(5px + var(--safe-b));background:var(--tex-wood),var(--wood2);border:0;border-top:1px solid rgba(235,216,180,.25);box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+.nav button{color:var(--dim);font-weight:600;font-size:11.5px;border-radius:4px;gap:3px}
+.nav button .i{font-size:22px;filter:none;display:inline-flex;line-height:1}
+.nav button.on{color:var(--paper3);background:transparent}
+.nav button.on .i{transform:none;color:var(--paper3)}
+.nav button.on::after{content:"";position:absolute;left:30%;right:30%;bottom:-1px;height:3px;border-radius:2px;background:var(--lac)}
+.nav .dot{background:var(--lac);border:1.5px solid var(--wood2)}
+.map-ui{padding-bottom:calc(72px + var(--safe-b))}
+
+/* ---------- dock: thẻ gỗ treo ---------- */
+.dk{width:50px;padding:6px 0 4px;border-radius:6px;background:var(--tex-wood),var(--wood2);border:1px solid rgba(235,216,180,.25);color:var(--paper3);backdrop-filter:none;box-shadow:0 2px 0 rgba(0,0,0,.5)}
+.dk span{font-size:21px;line-height:1;display:inline-flex}
+.dk small{font-size:11px;font-weight:600;margin-top:3px}
+.dk i{background:var(--lac);border:1.5px solid var(--wood2);font-weight:700}
+.dk.lk{opacity:1;color:var(--dim)}
+.dk .dk-face,.al-face{border-color:var(--brass);box-shadow:none}
+.dock.tight{gap:4px}.dock.tight .dk{padding:4px 0 3px}.dock.tight .dk span{font-size:18px}.dock.tight .dk small{font-size:10px;margin-top:1px}
+
+/* ---------- A Long nói: giấy, viền mực ---------- */
+.buddy .b-say{background:var(--tex-paper),var(--paper3);border:1.5px solid var(--ink0);border-radius:6px;box-shadow:0 2px 0 rgba(20,12,8,.6);font-weight:500;font-size:14.5px;color:#2A1D16}
+.buddy .b-say b,.al-bub b{color:var(--lac);font-weight:700;letter-spacing:.02em}
+body.w2 .map-ui .buddy .b-say{border-radius:6px;font-size:14px}
+body.w2 .map-ui .buddy .b-say::after{right:-10px;border-width:9px;border-left-color:var(--ink0)}
+body.w2 .map-ui .buddy .b-say::before{content:"";position:absolute;right:-7px;bottom:10px;border:7px solid transparent;border-left-color:var(--paper3);border-right:0;z-index:1}
+
+/* ---------- bài học ---------- */
+.l-top .x{background:var(--wood2);border:1px solid rgba(235,216,180,.2);border-radius:6px;color:var(--paper3)}
+.bar{background:rgba(235,216,180,.14);border-radius:2px}
+.bar i,.bar.gold i{background:var(--jade);border-radius:2px}
+.bar.gold i{background:var(--brass)}
+.combo{color:var(--brass)}
+.word-hero .han{color:var(--paper3);text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.word-hero .mean{color:var(--paper3);font-weight:600}
+.word-hero .emoji{filter:none}
+.sound{background:var(--paper);color:var(--ink0);border:1.5px solid var(--ink0);box-shadow:0 3px 0 var(--oak);font-size:24px}
+.sound:active{transform:translateY(3px);box-shadow:0 0 0 var(--oak)}
+.sound.sm{box-shadow:0 2px 0 var(--oak);font-size:19px}
+.sound.big{box-shadow:0 5px 0 var(--oak);font-size:42px}
+.sound.slow{background:var(--paper);color:var(--jade-s);box-shadow:0 3px 0 var(--oak)}
+.mic{background:var(--lac);color:var(--paper3);border:2px solid var(--lac2);box-shadow:0 6px 0 var(--lac2);font-size:44px}
+.mic.rec{animation:micpulse 1s infinite}
+@keyframes micpulse{0%{box-shadow:0 6px 0 var(--lac2),0 0 0 0 rgba(168,50,42,.55)}100%{box-shadow:0 6px 0 var(--lac2),0 0 0 22px rgba(168,50,42,0)}}
+.opt{border:1.5px solid rgba(42,29,22,.25);border-radius:6px;font-weight:600;box-shadow:0 3px 0 var(--oak)}
+.opt:active{box-shadow:0 1px 0 var(--oak)}
+.opt.sel{border-color:var(--ink0);background:var(--tex-paper),var(--paper2)}
+.opt.right{border-color:var(--jade-s);background:var(--tex-paper),#CFDDC4;color:#14352b}
+.opt.wrong{border-color:var(--lac);background:var(--tex-paper),#E9C2B4;color:#5a1610}
+.tok{border:1.5px solid rgba(42,29,22,.25);border-radius:5px;box-shadow:0 3px 0 var(--oak)}
+.slots{border-bottom:2px dashed rgba(235,216,180,.25)}
+.l-foot.ok{background:rgba(47,107,90,.32)}
+.l-foot.bad{background:rgba(168,50,42,.3)}
+.l-foot.ok .fb{color:#9CD3B9}
+.l-foot.bad .fb{color:#F0A99D}
+.syl{border-width:1.5px;border-radius:4px}
+.syl.ok{border-color:var(--jade);background:rgba(47,107,90,.25)}
+.syl.tone{border-color:var(--brass);background:rgba(177,145,109,.2)}
+.syl.bad{border-color:var(--red);background:rgba(168,50,42,.22)}
+canvas.pitch{background:rgba(0,0,0,.3);border-color:rgba(235,216,180,.18);border-radius:6px}
+.patron{border-radius:4px;box-shadow:0 2px 0 rgba(20,12,8,.5)}
+.patron .p-txt{color:var(--mute)}
+.patron .p-coin{color:var(--oak);font-weight:700}
+
+/* tin nhắn */
+.msg .bub{border-radius:6px;box-shadow:0 2px 0 rgba(20,12,8,.55)}
+.msg.me .bub{background:var(--jade-s);color:var(--paper3);border-radius:6px}
+.msg .py span{filter:none}.msg.me .py span{filter:brightness(1.4)}
+
+/* ---------- màn khác ---------- */
+.stat b{color:var(--ink);font-family:var(--f-sign);font-weight:400;font-size:28px}
+.stat span{color:var(--mute)}
+.result .big{filter:none}
+.stars{color:var(--brass)}
+.track{align-items:flex-start;padding:16px}
+.track.on{box-shadow:0 0 0 2px var(--lac),0 2px 0 rgba(20,12,8,.55)}
+.track-game{color:var(--lac)}
+.track p{color:var(--mute)}
+.track-lv span{background:transparent;border:1px solid var(--jade-s);color:var(--jade-s);border-radius:3px;font-weight:600}
+.track-lv span.soon{border:1px dashed rgba(42,29,22,.3);color:var(--dim)}
+.mode.m7,.mode.m14,.mode.m21{background:var(--tex-paper),var(--paper)}
+.mode.on{box-shadow:0 0 0 2px var(--lac),0 2px 0 rgba(20,12,8,.55)}
+.mode .days{color:rgba(42,29,22,.12);font-family:var(--f-sign);font-weight:400}
+.world-item .num{background:var(--lac);color:var(--paper3);border-radius:4px;font-family:var(--f-sign);font-weight:400}
+.world-item.lock .num{background:rgba(42,29,22,.15);color:var(--dim)}
+.world-item.on{box-shadow:0 0 0 2px var(--lac)}
+.build.own{box-shadow:0 0 0 2px var(--jade-s)}
+.build .b-emo{filter:saturate(.75)}
+.dq{border-color:var(--line)}
+.modal{background:rgba(20,12,8,.72)}
+.m-box{padding:18px;box-shadow:0 3px 0 rgba(20,12,8,.7),0 18px 40px rgba(0,0,0,.45)}
+.unl{border-radius:4px;box-shadow:none;background:var(--tex-paper),var(--paper2)}
+.seg{background:var(--wood2);border:1px solid rgba(235,216,180,.2);border-radius:6px}
+.seg button{color:var(--mute);border-radius:4px;font-weight:600}
+.seg button.on{background:var(--tex-paper),var(--paper);color:#2A1D16}
+.toggle{border-color:var(--line)}
+.sw{background:#4a3a2e}.sw.on{background:var(--jade-s)}
+input.name{border-radius:6px;border:1.5px solid rgba(42,29,22,.3);font-family:var(--f-body)}
+input.name:focus{border-color:var(--lac)}
+.item{border:1.5px solid transparent;border-radius:6px}
+.item.on{box-shadow:0 0 0 2px var(--jade-s)}
+.item.r-r{border-color:var(--jade-s)}
+.item.r-e{border-color:var(--lac);background:var(--tex-paper),var(--paper)}
+.rt.r-r{color:var(--jade)}.rt.r-e{color:var(--brass)}
+.bar i.r-c{background:var(--dim)}.bar i.r-r{background:var(--jade)}.bar i.r-e{background:var(--brass)}
+.gift{border-radius:5px}.gift.cur{box-shadow:0 0 0 2px var(--lac)}
+.spin-card .back{background:var(--lac);border:3px solid var(--lac2);border-radius:8px;color:var(--paper3);font-family:var(--f-sign)}
+.spin-card .front{background:var(--tex-paper),var(--paper);border:3px solid var(--oak);border-radius:8px;color:#2A1D16;--mute:#6E5841}
+.spin-card .front.r-r{border-color:var(--jade-s);box-shadow:none}
+.spin-card .front.r-e{border-color:var(--lac);box-shadow:none;background:var(--tex-paper),var(--paper)}
+.levelup{background:rgba(20,12,8,.94);backdrop-filter:none}
+.levelup .n{color:var(--paper3);text-shadow:0 4px 0 var(--lac2);font-family:var(--f-sign);font-weight:400}
+.xp-pop{color:var(--paper3);text-shadow:0 2px 0 var(--lac2)}
+.xp-pop.coin{color:var(--paper)}
+#toast{background:var(--tex-paper),var(--paper3);color:#2A1D16;border:1.5px solid var(--ink0);border-radius:6px;box-shadow:0 3px 0 rgba(20,12,8,.6)}
+.al-step>img{border:3px solid var(--paper);border-radius:6px;box-shadow:0 3px 0 rgba(20,12,8,.6)}
+.al-hero{border-radius:6px}
+.al-name{background:linear-gradient(transparent,rgba(20,12,8,.92))}
+.al-name span{color:var(--paper)}
+.bond .n{background:rgba(42,29,22,.15)}.bond.on .n{background:var(--lac);color:var(--paper3)}
+.bond.cur{background:rgba(168,50,42,.08)}
+.card.rew{color:var(--lac)}
+
+/* ---------- màn đầu: con dấu 传奇 thay gấu trúc ---------- */
+.logo .panda{font-size:0;display:inline-grid;place-items:center;width:84px;height:84px;background:var(--lac);border-radius:8px;transform:rotate(-4deg);box-shadow:0 3px 0 var(--lac2);filter:none}
+.logo .panda::before{content:"传奇";font-family:var(--han);font-size:30px;font-weight:700;color:var(--paper3);writing-mode:vertical-rl;letter-spacing:2px;line-height:1}
+.logo h1{font-size:38px;color:var(--paper3);margin-top:14px}
+.logo p{color:var(--mute)}
+.logo .han{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--paper3);filter:none}
+#toast{transform:translate(-50%,-220%)}#toast.show{transform:translate(-50%,0)}
+.quest-top .pace .ic{color:var(--jade-s);vertical-align:-.25em}
+.card,.quest-card,.m-box,.ex,.tone-card,.al-bub,.buddy .b-say,.msg .bub,.opt,.tok,.patron,.item,.gift,.list-word{--t1:#B0392B;--t2:#A8661A;--t3:#2F7A55;--t4:#2F5E9C;--t0:#8A7A66}
+.msg.me .bub{--t1:#FFD2C8;--t2:#FFE0A8;--t3:#CFF2DD;--t4:#D6E6FF;--t0:#E8DCC4}
+.track-ico{color:var(--oak);font-size:40px;line-height:1;padding-top:2px}
+.card .q-kicker,.m-box .q-kicker{color:var(--oak)}
+.card,.quest-card,.m-box,.build,.track,.mode,.world-item,.stat,.ex,.tone-card,.gift,.item,.patron,.unl,.al-bub,.opt,.tok{--gold:#8A5A1E;--gold2:#8A5A1E;--jade:#2F6B5A;--red:#A8322A;--blue:#2F5E9C}
+.build.own{box-shadow:0 2px 0 rgba(20,12,8,.55)}
+.h1 .ic{color:var(--brass);margin-right:4px;font-size:.9em;vertical-align:-.12em}
+.world-item .num .ic{font-size:22px}
+.dq .ic{color:var(--oak)}
+.dk,.chip,.nav,.modal,.m-box{-webkit-backdrop-filter:none;backdrop-filter:none}
