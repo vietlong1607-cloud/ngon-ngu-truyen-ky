@@ -32,20 +32,23 @@ vendor/         three.js, pinyin-pro (kèm giấy phép MIT)
 ## Thêm cấp mới / ngôn ngữ mới = thêm file dữ liệu
 
 1. Tạo `data/<mã>.json` theo cấu trúc dưới (ví dụ `zh-hsk2.json`, `en-a1.json`).
-2. Trong `data/index.json`, ở thế giới tương ứng: đặt `"file": "zh-hsk2.json"` và bỏ `"soon": true`.
+2. Trong `data/index.json`, ở dòng cấp tương ứng trong `courses`: đặt `"file": "zh-hsk2.json"` và **xoá** `"soon": true` (cờ này khoá nút chọn).
+3. Thêm tên file mới vào danh sách `CORE` trong `sw.js` để dùng được khi mất mạng.
 
-Không phải sửa code. Ngôn ngữ không có thanh điệu (tiếng Anh): đặt `script.tones: false`, bỏ `toneIntro`; phần chấm nói sẽ so theo từ.
+Không phải sửa code. Ngôn ngữ không có thanh điệu (tiếng Anh): đặt `script.tones: false`, bỏ `toneIntro`; phần chấm nói sẽ so theo từ (nhánh này có trong code nhưng chưa chạy thử với dữ liệu thật). Lưu ý khi làm tiếng Anh: dòng hướng dẫn cài giọng ở màn Hồ sơ đang viết cho tiếng Trung.
 
 ### data/index.json
 
 ```json
-{ "languages": [
-  { "id": "zh", "name": "Tiếng Trung", "flag": "🇨🇳",
-    "worlds": [
-      { "id": "zh-hsk1", "title": "HSK 1", "name": "Làng Khởi Đầu", "file": "zh-hsk1.json" },
-      { "id": "zh-hsk2", "title": "HSK 2", "name": "Rừng Trúc", "file": null, "soon": true }
-    ] } ] }
+{ "schema": 1,
+  "languages": [
+    { "lang": "zh", "name": "Tiếng Trung", "flag": "🇨🇳",
+      "courses": [
+        { "id": "zh-hsk1", "file": "zh-hsk1.json", "title": "HSK 1", "world": "Làng Khởi Đầu", "words": 150 },
+        { "id": "zh-hsk2", "file": null, "title": "HSK 2", "world": "Rừng Trúc", "words": 150, "soon": true }
+      ] } ] }
 ```
+`id` phải trùng `id` trong file dữ liệu.
 
 ### data/<mã>.json
 
