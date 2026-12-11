@@ -211,4 +211,12 @@ for (const fn of fs.readdirSync(path.join(ROOT_JS(), ''))) {
   catch (e) { console.error('LỖI CÚ PHÁP js/' + fn + '\n' + String(e.stderr || e.message).slice(0, 600)); process.exit(1); }
 }
 console.log('OK cú pháp js/');
+// Sổ lỗi A17: mọi chữ Hán trong zh-hsk1-game.json (cả tên đồ, biển hiệu) phải thuộc HSK1, trừ tên riêng
+{
+  const dir = path.join(ROOT_JS(), '..', 'tools');
+  const ok = new Set([...fs.readFileSync(path.join(dir, 'hsk1-chinh-thuc.tsv'), 'utf8'), ...'小美王李明北京越南阿龙帅']);
+  const bad = [...new Set([...fs.readFileSync(path.join(dir, 'zh-hsk1-game.json'), 'utf8')].filter((ch) => /\p{Script=Han}/u.test(ch) && !ok.has(ch)))];
+  if (bad.length) { console.error('LỖI: chữ ngoài HSK1 trong zh-hsk1-game.json: ' + bad.join(' ')); process.exit(1); }
+  console.log('OK chữ HSK1 trong game.json');
+}
 function ROOT_JS() { return path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..', 'js'); }
