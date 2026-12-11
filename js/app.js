@@ -152,7 +152,7 @@ function go(v) {
 const TIPS = {
   map: ['#play', 'Bấm «Mở sạp» để học bài hôm nay. Kéo thanh này lên để xem lịch và nâng cấp.'],
   till: ['#till', 'Két tự đầy khi em vắng, tối đa 8 tiếng. Chạm để thu tiền và đọc lời khách để lại.'],
-  dock: ['.dock', 'Quà, Tủ đồ, Vòng quay, Chợ đêm ở cột này. Chạm mặt A Long để nghe gợi ý.'],
+  dock: ['.dock', 'Quà, Tủ đồ, Vòng quay, Chợ đêm ở cột này. Mặt A Long ở góc trái: chạm để nghe gợi ý.'],
   review: ['#rv', 'Ôn các từ sắp quên. Mỗi ngày 5 phút là đủ.'],
   chat: [null, 'Tin nhắn của bạn hàng. Đọc để mở tiếp truyện.'],
   gym: [null, 'Nghe mẫu rồi nói theo, máy chấm thanh điệu cho em.'],
@@ -329,7 +329,7 @@ function renderCreator(first) {
   let nm = S.name && S.name !== 'Bạn' ? S.name : '';
   const lab2 = (vi, zh) => `${vi}<small class="zh">${zh}</small>`;
   const sw = (k, arr, lab) => `<div class="cr-row"><div class="cr-lab">${lab}</div><div class="cr-opts">${arr}</div></div>`;
-  const startWorn = () => { const [a, b] = STARTER[L0.st || 0].ids; return { [IT[a].s]: a, [IT[b].s]: b }; };
+  const startWorn = () => Object.fromEntries(STARTER[L0.st || 0].ids.map((id) => [IT[id].s, id]));
   const preview = () => meHTML(L0, pickStart ? startWorn() : worn(), 'full');
   function draw() {
     app.innerHTML = `<div class="screen solid creator">
@@ -1519,7 +1519,6 @@ function dockHTML() {
     ${b('ward', '👗', 'Tủ đồ', '', lock('ward'), 2, '衣柜')}
     ${b('spin', '🎡', 'Quay', lock('spin') ? '' : c.tk || '', lock('spin'), 3, '抽奖')}
     ${b('night', '🌙', 'Chợ đêm', '', false, 0, '夜市')}
-    ${market() ? b('along', '', 'A Long', '', false, 0, '龙哥').replace('<span></span>', `<span>${buddyFace('dk-face')}</span>`) : ''}
   </div>`;
 }
 function bindDock() { app.querySelectorAll('[data-lk]').forEach((x) => (x.onclick = () => toast(`Mở vào ngày học thứ ${x.dataset.lk}. Mỗi ngày học xong mở thêm 1 món.`))); }
