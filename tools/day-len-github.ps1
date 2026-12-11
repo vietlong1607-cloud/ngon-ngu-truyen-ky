@@ -1,6 +1,6 @@
 param([string]$Root, [string]$Repo, [string]$Msg = "Cap nhat app")
 $ErrorActionPreference = 'Stop'
-$files = Get-ChildItem $Root -Recurse -File | Where-Object { $_.FullName -notmatch '\\(node_modules|\.git)\\' -and $_.Name -ne 'SO-LOI.md' }
+$files = Get-ChildItem $Root -Recurse -File | Where-Object { $_.FullName -notmatch '\\(node_modules|\.git|\.specify|\.claude|specs)\\' -and $_.Name -ne 'SO-LOI.md' }
 foreach ($f in $files) {
   $rel = $f.FullName.Substring($Root.Length).TrimStart('\').Replace('\', '/')
   $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))
