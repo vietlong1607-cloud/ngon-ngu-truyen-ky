@@ -44,8 +44,8 @@ Không phải sửa code. Ngôn ngữ không có thanh điệu (tiếng Anh): đ
   "languages": [
     { "lang": "zh", "name": "Tiếng Trung", "flag": "🇨🇳",
       "courses": [
-        { "id": "zh-hsk1", "file": "zh-hsk1.json", "title": "HSK 1", "world": "Làng Khởi Đầu", "words": 150 },
-        { "id": "zh-hsk2", "file": null, "title": "HSK 2", "world": "Rừng Trúc", "words": 150, "soon": true }
+        { "id": "zh-hsk1", "file": "zh-hsk1.json", "title": "HSK 1", "world": "Ngõ nhỏ", "words": 300 },
+        { "id": "zh-hsk2", "file": null, "title": "HSK 2", "world": "Phố cổ", "words": 200, "soon": true }
       ] } ] }
 ```
 `id` phải trùng `id` trong file dữ liệu.
