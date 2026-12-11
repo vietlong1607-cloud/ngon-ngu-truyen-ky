@@ -43,9 +43,9 @@ const TONE_INTRO = {
   tones: [
     { n: 1, name: 'Thanh 1 ˉ', shape: [5, 5], vi: 'Cao và NGANG, kéo dài đều như hát một nốt cao. Gần giống thanh ngang tiếng Việt nhưng cao hơn.', ex: { text: '妈', roman: 'mā', mean: 'mẹ' } },
     { n: 2, name: 'Thanh 2 ˊ', shape: [3, 5], vi: 'Đi LÊN từ giữa lên cao, như khi hỏi lại "hả?". Gần thanh sắc.', ex: { text: '麻', roman: 'má', mean: 'gai' } },
-    { n: 3, name: 'Thanh 3 ˇ', shape: [2, 1, 4], vi: 'Xuống THẤP rồi hơi lên, giọng trầm. Gần thanh hỏi. Đi trước thanh 3 khác thì đọc thành thanh 2.', ex: { text: '马', roman: 'mǎ', mean: 'ngựa' } },
+    { n: 3, name: 'Thanh 3 ˇ', shape: [2, 1, 4], vi: 'Xuống THẤP, giọng trầm. Nói nhanh trong câu thường chỉ xuống thấp rồi dừng (nửa thanh 3); chỉ lên lại khi đứng một mình hoặc cuối câu. Hai thanh 3 liền nhau thì chữ đầu đọc thành thanh 2 (你好 → ní hǎo).', ex: { text: '马', roman: 'mǎ', mean: 'ngựa' } },
     { n: 4, name: 'Thanh 4 ˋ', shape: [5, 1], vi: 'Rơi MẠNH từ cao xuống thấp, dứt khoát như ra lệnh. Gần thanh huyền nhưng gắt hơn.', ex: { text: '骂', roman: 'mà', mean: 'mắng' } },
-    { n: 0, name: 'Thanh nhẹ', shape: [3, 3], vi: 'Đọc nhẹ và ngắn, không dấu: 吗 ma, 的 de, 爸爸 bà ba.', ex: { text: '吗', roman: 'ma', mean: '(hỏi)' } },
+    { n: 0, name: 'Thanh nhẹ', shape: [3, 3], vi: 'Đọc nhẹ và ngắn, không dấu, không lên xuống. Khác hẳn thanh hỏi tiếng Việt: 吗 ma, 的 de, 爸爸 bà ba.', ex: { text: '吗', roman: 'ma', mean: 'thanh nhẹ · trợ từ hỏi' } },
   ],
   drill: [
     ['妈', 'mā'], ['麻', 'má'], ['马', 'mǎ'], ['骂', 'mà'], ['八', 'bā'], ['拔', 'bá'], ['把', 'bǎ'], ['爸', 'bà'],
@@ -66,27 +66,40 @@ const EXAM_SECTIONS = [
 
 const COURSES = [
   {
-    id: 'zh-hsk1', count: 150, title: 'HSK 1', level: 1, track: 'giaotiep',
-    world: 'Ngõ nhỏ Thượng Hải', subtitle: '150 từ · 22 điểm ngữ pháp · 4 thanh điệu',
-    source: 'Danh sách từ HSK 2.0 cấp 1 (150 từ), đối chiếu github.com/clem109/hsk-vocabulary',
-    examTitle: 'Trùm cuối: Thi thử HSK 1', examNote: 'Theo dạng đề HSK 1 thật',
-    units: [
-      { id: 'u1', title: 'Chào hỏi & con số', icon: '👋', color: '#ff6b6b', desc: 'Chào, cảm ơn, xin lỗi, đếm 0–10' },
-      { id: 'u2', title: 'Gia đình & bạn bè', icon: '👨‍👩‍👧', color: '#ffa94d', desc: 'Giới thiệu bản thân, người thân' },
-      { id: 'u3', title: 'Thời gian & thời tiết', icon: '🕗', color: '#ffd43b', desc: 'Giờ, ngày, thứ, nóng lạnh' },
-      { id: 'u4', title: 'Ăn uống & mua sắm', icon: '🛒', color: '#69db7c', desc: 'Gọi món, hỏi giá, mua đồ' },
-      { id: 'u5', title: 'Đi lại & nơi chốn', icon: '🚕', color: '#4dabf7', desc: 'Ở đâu, đi bằng gì' },
-      { id: 'u6', title: 'Sinh hoạt hằng ngày', icon: '📺', color: '#b197fc', desc: 'Học, làm, xem, nghe, gọi điện' },
+    id: 'zh-hsk1', count: 300, dataVer: 2, official: 'hsk1-chinh-thuc.tsv', title: 'HSK 1', level: 1, track: 'giaotiep',
+    world: 'Ngõ nhỏ Thượng Hải', subtitle: '300 từ · 38 điểm ngữ pháp · 4 thanh điệu (chuẩn HSK 3.0 mới nhất)',
+    source: 'đại cương HSK 3.0 mới nhất《中文水平考试 HSK考试大纲》(CTI, phát hành 11/2025, áp dụng 7/2026, thi từ 13/12/2026), cấp 1 = 300 từ; giáo trình đi kèm《新HSK教程1》(FLTRP, 2026)',
+    examTitle: 'Trùm cuối: Thi thử HSK 1 (đề mới)', examNote: 'Theo khung đề mẫu HSK 3.0 cấp 1: 40 câu, nghe 20 + đọc 20, khoảng 40 phút. Điểm chuẩn đề mới chưa công bố, app tính đạt từ 60%',
+    exam: [
+      { name: 'Nghe 1 · Nghe, chọn hình đúng', kind: 'listen-emoji', count: 5 },
+      { name: 'Nghe 2 · Nghe câu, chọn câu đúng', kind: 'listen-sentence-text', count: 5 },
+      { name: 'Nghe 3 · Nghe câu, chọn nghĩa', kind: 'listen-sentence', count: 5 },
+      { name: 'Nghe 4 · Nghe từ, chọn chữ', kind: 'listen-text', count: 5 },
+      { name: 'Đọc 1 · Nhìn hình, chọn chữ', kind: 'emoji-text', count: 5 },
+      { name: 'Đọc 2 · Đọc câu, chọn nghĩa', kind: 'sentence-mean', count: 5 },
+      { name: 'Đọc 3 · Điền từ vào câu', kind: 'grammar-fill', count: 5 },
+      { name: 'Đọc 4 · Đọc chữ, chọn nghĩa', kind: 'text-mean', count: 5 },
     ],
-    pic: '爸爸 妈妈 儿子 老师 学生 医生 菜 茶 吃 出租车 打电话 电脑 电视 电影 狗 猫 飞机 火车站 米饭 苹果 水 书 衣服 椅子 医院 学校 商店 饭馆 下雨 冷 热 睡觉 看 听 写 钱 一 二 三 四 五 六 七 八 九 十 零 大 小 爱 高兴 中国 家 人 月 日 我们 说话 买 坐',
+    units: [
+      { id: 'u1', title: 'Chào hỏi & làm quen', icon: '👋', color: '#ff6b6b', desc: 'Chào, cảm ơn, xin lỗi, hỏi tên' },
+      { id: 'u2', title: 'Con số & tiền', icon: '💰', color: '#ff922b', desc: 'Đếm, hỏi giá, đắt rẻ' },
+      { id: 'u3', title: 'Gia đình & mọi người', icon: '👨‍👩‍👧', color: '#ffd43b', desc: 'Bố mẹ, anh chị em, bạn bè' },
+      { id: 'u4', title: 'Thời gian', icon: '🕗', color: '#a9e34b', desc: 'Giờ, ngày, thứ, năm' },
+      { id: 'u5', title: 'Ăn uống', icon: '🍜', color: '#69db7c', desc: 'Gọi món, bữa ăn, ngon' },
+      { id: 'u6', title: 'Nơi chốn & phương hướng', icon: '🧭', color: '#38d9a9', desc: 'Đây, đó, trên dưới trước sau' },
+      { id: 'u7', title: 'Đi lại & mua sắm', icon: '🛒', color: '#4dabf7', desc: 'Xe, siêu thị, quần áo' },
+      { id: 'u8', title: 'Học tập & công việc', icon: '🎒', color: '#748ffc', desc: 'Trường, lớp, công ty, đọc viết' },
+      { id: 'u9', title: 'Sinh hoạt & giải trí', icon: '📺', color: '#b197fc', desc: 'Ngủ dậy, phim, hát, ốm đau' },
+      { id: 'u10', title: 'Thời tiết & từ hay dùng', icon: '🌦️', color: '#f783ac', desc: 'Nóng lạnh, mưa tuyết, cũng, đều, rất' },
+    ],
+    pic: '爸爸 妈妈 儿子 女儿 老师 学生 医生 菜 茶 吃 喝 出租车 打电话 电脑 电视 电影 狗 猫 飞机 火车 米饭 苹果 水 书 衣服 椅子 桌子 医院 学校 商店 超市 下雨 雪 冷 热 睡觉 看 听 写 钱 一 二 三 四 五 六 七 八 九 十 大 小 爱 高兴 中国 家 人 月 我们 说话 买 坐 鸡蛋 面包 面条儿 包子 牛奶 手机 歌 唱 开车 起床',
     modes: [
-      { days: 7, name: 'Ác Mộng', stars: 3, hours: '1,5–2 giờ/ngày', xp: 2, note: 'Cày gắt: ~25 từ mới mỗi ngày. Đủ để thi thử đạt, phát âm chưa thật chắc.' },
-      { days: 14, name: 'Anh Hùng', stars: 2, hours: '45–60 phút/ngày', xp: 1.5, note: 'Cân bằng: ~12 từ/ngày, có thời gian sửa thanh điệu.' },
-      { days: 21, name: 'Lữ Khách', stars: 1, hours: '30 phút/ngày', xp: 1, note: 'Nhẹ nhàng: ~8 từ/ngày, nhớ lâu nhất.' },
+      { days: 14, name: 'Ác Mộng', stars: 3, hours: '1,5–2 giờ/ngày', xp: 2, note: 'Cày gắt: ~23 từ mới mỗi ngày. Kịp thi nhưng phải ôn đều mỗi tối.' },
+      { days: 21, name: 'Anh Hùng', stars: 2, hours: '45–60 phút/ngày', xp: 1.5, note: 'Cân bằng: ~15 từ/ngày, có thời gian sửa thanh điệu.' },
+      { days: 30, name: 'Lữ Khách', stars: 1, hours: '30 phút/ngày', xp: 1, note: 'Nhẹ nhàng: ~10 từ/ngày, nhớ lâu nhất.' },
     ],
   },
-  {
-    id: 'zh-cx1', count: 96, title: 'Công xưởng 1', level: 1, track: 'congxuong',
+  {    id: 'zh-cx1', count: 96, title: 'Công xưởng 1', level: 1, track: 'congxuong',
     world: 'Xưởng Quảng Đông', subtitle: '96 từ công xưởng · 12 điểm ngữ pháp · 4 thanh điệu',
     source: 'Bộ từ tự soạn cho người Việt làm trong xưởng Trung Quốc (không theo đề HSK)',
     examTitle: 'Trùm cuối: Thi lên tổ trưởng', examNote: 'Bài thi riêng của tuyến Công xưởng, không phải đề HSK',
@@ -119,11 +132,20 @@ for (const cfg of COURSES) {
   const words = rows.map((line, k) => {
     const [unit, text, roman, mean, emoji, exText, exMean] = line.split('|');
     const sy = roman.trim().split(/\s+/);
-    if ([...text].filter(isHan).length !== sy.length) throw new Error('Số âm tiết lệch: ' + line);
+    const erhua = text.length > 1 && text.endsWith('儿') && /r$/.test(sy[sy.length - 1]) && !/^[eéěèē]r$/.test(sy[sy.length - 1]) ? 1 : 0; // 哪儿 nǎr: 儿 nhập vào âm trước
+    if ([...text].filter(isHan).length - erhua !== sy.length) throw new Error('Số âm tiết lệch: ' + line);
     return { id: 'w' + (k + 1), unit: 'u' + unit, text, roman: sy, tones: sy.map(toneOf), mean, emoji, ...(PIC.has(text) ? { pic: true } : {}), ex: { text: exText, roman: sp(exText), mean: exMean } };
   });
   if (words.length !== cfg.count) throw new Error(cfg.id + ': phải đủ ' + cfg.count + ' từ, đang có ' + words.length);
-  const dupE = words.map((w) => w.emoji).filter((e, i, a) => a.indexOf(e) !== i);
+  // emoji chỉ cần khác nhau ở từ có hình (dùng làm đáp án nhìn hình); từ trừu tượng được trùng
+  const dupE = words.filter((w) => w.pic).map((w) => w.emoji).filter((e, i, a) => a.indexOf(e) !== i);
+  const noPic = [...PIC].filter((h) => !words.some((w) => w.text === h)); if (noPic.length) throw new Error(cfg.id + ': từ có hình không nằm trong danh sách: ' + noPic.join(' '));
+  if (cfg.official) { // đối 100% chữ + pinyin với danh sách chính thức
+    const off = new Map(read(cfg.official).split(/\r?\n/).slice(1).filter(Boolean).map((l) => { const [h, p] = l.split('\t'); return [h, p.split('/')[0].replace(/[\s’'-]/g, '')]; }));
+    const miss = [...off.keys()].filter((h) => !words.some((w) => w.text === h)), extra = words.filter((w) => !off.has(w.text)).map((w) => w.text);
+    const pyBad = words.filter((w) => off.has(w.text) && w.roman.join('') !== off.get(w.text)).map((w) => w.text + ' ' + w.roman.join(' ') + ' ≠ ' + off.get(w.text));
+    if (miss.length || extra.length || pyBad.length) throw new Error(cfg.id + ' lệch danh sách chính thức. Thiếu: ' + miss.join(' ') + ' | Thừa: ' + extra.join(' ') + ' | Pinyin: ' + pyBad.join('; '));
+  }
   if (dupE.length) throw new Error(cfg.id + ': emoji trùng ' + dupE.join(' '));
   const dupT = words.map((w) => w.text).filter((e, i, a) => a.indexOf(e) !== i);
   if (dupT.length) throw new Error(cfg.id + ': từ trùng ' + dupT.join(' '));
@@ -161,10 +183,10 @@ for (const cfg of COURSES) {
   const course = {
     schema: 2, id: cfg.id, lang: 'zh', langName: 'Tiếng Trung', track: cfg.track, level: cfg.level, title: cfg.title,
     world: cfg.world, subtitle: cfg.subtitle, source: cfg.source,
-    speech: { tts: 'zh-CN', asr: 'zh-CN' }, script: { romanName: 'pinyin', tones: true, bigText: true },
+    speech: { tts: 'zh-CN', asr: 'zh-CN' }, dataVer: cfg.dataVer || 1, script: { romanName: 'pinyin', tones: true, bigText: true },
     modes: cfg.modes, toneIntro: TONE_INTRO, theme: game.theme, chars: game.chars, story,
     units, words, grammar,
-    exam: { title: cfg.examTitle, note: cfg.examNote, minutes: 40, total: 200, pass: 120, sections: EXAM_SECTIONS },
+    exam: { title: cfg.examTitle, note: cfg.examNote, minutes: 40, total: 200, pass: 120, sections: cfg.exam || EXAM_SECTIONS },
   };
   fs.writeFileSync(path.join(root, 'data', cfg.id + '.json'), JSON.stringify(course));
   if (process.env.DUMP) {
