@@ -100,7 +100,7 @@ function hud() {
   const L = levelOf(S.xp);
   const pct = L.into / L.need, R = 16, circ = 2 * Math.PI * R;
   return `<div class="hud">
-    <button class="chip world" data-go="worlds"><span class="ico">${INDEX.languages.find((l) => l.lang === C.lang)?.flag || '🌏'}</span><span>${esc(C.title)} · ${esc(modeName())}</span></button>
+    <button class="chip world" data-go="worlds"><span class="ico">${INDEX.languages.find((l) => l.lang === C.lang)?.flag || '🌏'}</span><span>${esc(C.title)} · ${courseState(C.id).mode} ngày</span></button>
     <div class="chip" title="Chuỗi ngày"><span class="ico">🔥</span>${streakNow()}</div>
     <div class="chip" title="Kinh nghiệm"><span class="ico">⚡</span>${S.xp}</div>
     <button class="lvl" data-go="profile" title="Cấp"><svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="${R}" fill="#1d1452" stroke="rgba(255,255,255,.12)" stroke-width="4"/><circle cx="19" cy="19" r="${R}" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - pct)}"/></svg><b>${L.level}</b></button>
@@ -492,7 +492,7 @@ function stSpeak(s) {
         finish(!c.ok ? 0 : c.tone === want ? 90 : 35, `<div class="small" style="text-align:center">${!c.ok ? 'Chưa nghe rõ, nói to và kéo dài hơn' : `Máy nghe ra thanh ${c.tone}, đúng là thanh ${want}`}</div>`);
       } else {
         mic.classList.remove('rec');
-        finish(70, '<div class="small" style="text-align:center">Đã ghi nhận lượt luyện (máy không chấm được)</div>');
+        $('#hint').textContent = 'Máy này không chấm được câu dài (cần Chrome có nhận dạng giọng). Đọc to theo mẫu rồi bấm Tiếp tục.'; showNext('Tiếp tục');
       }
     } catch (e) {
       mic.classList.remove('rec');
@@ -795,7 +795,7 @@ function renderProfile() {
     </div>
     <div class="card"><div class="q-kicker">Độ thuộc theo chặng</div>${C.units.map((u) => `<div class="row" style="margin:10px 0"><span style="font-size:22px">${u.icon}</span><div class="grow"><div class="small" style="color:var(--ink);font-weight:700">${esc(u.title)}</div><div class="bar" style="margin-top:4px"><i style="width:${mastery(C.id, u.words) * 100}%;background:${u.color}"></i></div></div><b class="small">${Math.round(mastery(C.id, u.words) * 100)}%</b></div>`).join('')}</div>
     <div class="card"><div class="q-kicker">Phó bản</div><div class="row"><div class="grow"><b>${esc(modeName())}</b><div class="small">Bắt đầu ${esc(cs.start || '')}</div></div><button class="btn ghost sm" data-go="modes">Đổi</button></div>
-      <button class="btn red" id="exam" style="margin-top:12px">Thi thử HSK ngay (luyện) 👹</button></div>
+      <button class="btn red" id="exam" style="margin-top:12px">Thi thử ${esc(C.title)} ngay (luyện) 👹</button></div>
     <div class="card"><div class="q-kicker">Cài đặt</div>
       <div class="toggle">Hiện pinyin<button class="sw ${S.settings.pinyin ? 'on' : ''}" data-k="pinyin"></button></div>
       <div class="toggle">Âm thanh hiệu ứng<button class="sw ${S.settings.sfx ? 'on' : ''}" data-k="sfx"></button></div>
