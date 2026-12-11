@@ -1,5 +1,5 @@
 // Lưu sẵn app để mở được cả khi mạng yếu. Đổi VERSION mỗi lần cập nhật.
-const VERSION = 'tk-v2';
+const VERSION = 'tk-v3';
 const CORE = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/store.js', 'js/speech.js', 'js/world3d.js', 'vendor/three.min.js', 'vendor/pinyin-pro.js',
   'data/index.json', 'data/zh-hsk1.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())); });
