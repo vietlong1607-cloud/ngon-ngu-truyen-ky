@@ -95,6 +95,11 @@ async function loadCourse(id) {
   C._u = Object.fromEntries(C.units.map((u) => [u.id, u]));
   C._g = Object.fromEntries(C.grammar.map((g) => [g.id, g]));
   const cs = courseState(C.id);
+  // Dữ liệu cấp học đổi bản (vd HSK 2.0 → HSK 3.0): mã từ đã khác, nên làm lại lịch + độ thuộc, giữ tiền, đồ, truyện
+  if ((cs.dataVer || 1) !== (C.dataVer || 1)) {
+    if (cs.mode) { cs.mode = null; cs.days = {}; cs.prog = {}; cs.exam = { best: 0, tries: 0 }; cs.upgraded = true; }
+    cs.dataVer = C.dataVer || 1; save();
+  }
   PLAN = cs.mode ? buildSchedule(C, cs.mode) : null;
   document.body.dataset.theme = C.theme.kind;
   if (tones()) preloadPinyin();
@@ -179,6 +184,7 @@ function renderModes(first) {
     app.innerHTML = `<div class="screen solid" style="padding-top:calc(24px + var(--safe-t))">
       ${first ? '' : '<button class="btn ghost sm" data-go="profile">‹ Quay lại</button>'}
       <div class="h1" style="margin-top:12px">Chọn độ khó phó bản</div>
+      ${cs.upgraded ? `<div class="card" style="border-color:var(--gold)"><b style="color:var(--gold)">📢 Bài học đã lên chuẩn mới</b><div class="small">${esc(C.title)} giờ theo ${esc(C.source)}. Tiền, đồ trong tiệm và truyện vẫn giữ; lịch ngày làm lại từ đầu.</div></div>` : ''}
       <p class="sub">${themeIcon()} <b style="color:var(--ink)">${esc(TH().name)}</b> · ${esc(C.title)}: ${esc(C.subtitle)}. Cùng một kho bài, máy tự chia theo số ngày. Ngày cuối là ${esc(C.exam.title.replace(/^Trùm cuối:\s*/, ''))} (${C.exam.total} điểm, đạt từ ${C.exam.pass}). ${esc(C.exam.note)}.</p>
       ${C.modes.map((m) => `<div class="mode m${m.days} ${sel === m.days ? 'on' : ''}" data-m="${m.days}">
         <div class="days">${m.days}</div>
@@ -195,6 +201,7 @@ function renderModes(first) {
     $('#go').onclick = async () => {
       if (cs.mode && cs.mode !== sel && Object.keys(cs.days).length && !confirm('Đổi phó bản sẽ bắt đầu lại lịch ải. Từ đã thuộc vẫn giữ. Đồng ý?')) return;
       if (cs.mode !== sel || first) setMode(C.id, sel);
+      if (cs.upgraded) { delete cs.upgraded; save(); }
       PLAN = buildSchedule(C, sel);
       await ensureWorld(); go('map');
     };
