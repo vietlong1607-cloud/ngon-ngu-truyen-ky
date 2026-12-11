@@ -4,7 +4,47 @@ let R = null;
 
 const TIER = (n) => (n >= 8 ? 3 : n >= 4 ? 2 : 1);
 
-export function initTown(canvas, onTap, onAlong) {
+// --- Lớp sống của sạp: khách đi ngang, đèn lồng đung đưa, giá treo áo có thẻ giá chữ Hán (chỉ dùng chữ HSK 1)
+// Màu theo bảng: gỗ #3C2C21, giấy #E2CBA1, đỏ #A8322A, ngọc #2F6B5A, đồng #B1916D
+const WALKERS = [
+  { d: 19, o: 2, s: 1, c: '#2A1E17', bag: '#A8322A' },
+  { d: 24, o: 11, s: 0.86, c: '#33241B', bag: '#E2CBA1', r: 1 },
+  { d: 28, o: 6, s: 0.92, c: '#241913', bag: 0 },
+  { d: 22, o: 17, s: 0.8, c: '#2E2119', bag: '#2F6B5A', r: 1 },
+  { d: 26, o: 9, s: 0.95, c: '#3A2618', bag: '#B1916D', vip: 1 },
+];
+function walker(c, bag) {
+  return `<svg viewBox="0 0 40 104" aria-hidden="true"><g fill="${c}">
+    <circle cx="20" cy="11" r="8"/><path d="M11.5 11c-.5-8 17.5-8 17 0-2-3.5-15-3.5-17 0z" fill="#1B130E"/>
+    <path d="M11 24c0-4 4-6 9-6s9 2 9 6l2 32H9z"/>
+    <g class="lg a"><rect x="12.5" y="54" width="6" height="44" rx="3"/></g><g class="lg b"><rect x="21.5" y="54" width="6" height="44" rx="3" fill="#2A1E17"/></g>
+    <g class="ar"><rect x="6" y="24" width="5.5" height="28" rx="2.7"/></g></g>
+    ${bag ? `<g class="ar"><path d="M30 44h9l-1 15h-7z" fill="${bag}"/><path d="M32 44c0-4 5-4 5 0" fill="none" stroke="${bag}" stroke-width="1.5"/></g>` : ''}</svg>`;
+}
+function lantern() {
+  return `<svg viewBox="0 0 60 120" aria-hidden="true"><path d="M30 0v18" stroke="#2A1E17" stroke-width="2"/>
+    <rect x="20" y="16" width="20" height="7" rx="1.5" fill="#B1916D"/>
+    <path d="M10 46c0-14 9-22 20-22s20 8 20 22v8c0 14-9 22-20 22S10 68 10 54z" fill="#A8322A"/>
+    <path d="M30 24c-6 6-8 16-8 26s2 20 8 26M30 24c6 6 8 16 8 26s-2 20-8 26M12 40h36M12 60h36" fill="none" stroke="#6E1E17" stroke-width="1.6"/>
+    <path d="M17 33c-3 4-4 10-4 16" fill="none" stroke="#E07A55" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+    <rect x="20" y="75" width="20" height="7" rx="1.5" fill="#B1916D"/><path d="M26 82h8l-1 28h-6z" fill="#B1916D"/><path d="M27 84v26M30 84v28M33 84v26" stroke="#8A6143" stroke-width="1"/></svg>`;
+}
+const G = {
+  shirt: (f) => `<path d="M14 6 4 11l3 9 5-2v24h24V18l5 2 3-9-10-5c-1 3-4 5-8 5s-7-2-8-5z" fill="${f}"/><path d="M14 6c1 3 4 5 8 5s7-2 8-5" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.4"/><path d="M22 11v31" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/>`,
+  dress: (f) => `<path d="M16 5h12l-1 9 9 30H8l9-30z" fill="${f}"/><path d="M17 14h10" stroke="rgba(0,0,0,.25)" stroke-width="1.6"/><path d="M14 30l-2 14M30 30l2 14" stroke="rgba(0,0,0,.14)" stroke-width="1.2"/>`,
+  coat: (f) => `<path d="M14 5 5 10l1 34h11l5-30 5 30h11l1-34-9-5c-1 4-4 6-8 6s-7-2-8-6z" fill="${f}"/><path d="M22 14v30M18 22h.1M18 29h.1M18 36h.1" stroke="rgba(0,0,0,.3)" stroke-width="2" stroke-linecap="round"/>`,
+};
+const RACK_ITEMS = [
+  { g: 'coat', f: '#A8322A', tag: '新', p: 80 },
+  { g: 'shirt', f: '#E2CBA1', tag: '衣服', p: 50 },
+  { g: 'dress', f: '#2F6B5A', tag: '好看', p: 60 },
+  { g: 'shirt', f: '#8A6143', tag: '便宜', p: 30 },
+];
+const RACK = `<div class="rk-bar"></div>${RACK_ITEMS.map((x, i) => `<div class="rk-it" style="--i:${i}">
+  <svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 1.5a2.6 2.6 0 1 1-2.6 2.6M22 4.5 9 9.5h26z" fill="none" stroke="#B1916D" stroke-width="1.8" stroke-linecap="round"/>${G[x.g](x.f)}</svg>
+  <span class="rk-tag"><b>${x.tag}</b>${x.p}块</span></div>`).join('')}<div class="rk-leg l"></div><div class="rk-leg r"></div>`;
+
+export function initTown(canvas, onTap, onAlong, onMe) {
   const box = document.createElement('div');
   box.id = 'world2d';
   box.innerHTML = `
@@ -12,7 +52,12 @@ export function initTown(canvas, onTap, onAlong) {
     <img class="w2-bg" alt="" draggable="false">
     <div class="w2-rays"></div>
     <canvas class="w2-dust"></canvas>
+    <div class="w2-crowd">${WALKERS.map((w, i) => `<div class="w2-walk${w.vip ? ' vipw' : ''}" style="--d:${w.d}s;--dl:${-w.o}s;--s:${w.s};--dir:${w.r ? -1 : 1}">${walker(w.c, w.bag)}</div>`).join('')}</div>
+    <div class="w2-lan l1">${lantern()}</div><div class="w2-lan l2">${lantern()}</div>
+    <div class="w2-rack">${RACK}</div>
+    <div class="w2-decor" hidden></div>
     <img class="w2-al" src="img/along-full.webp" alt="A Long" draggable="false">
+    <div class="w2-me"></div>
     <div class="w2-shade"></div>`;
   canvas.style.display = 'none';
   canvas.after(box);
@@ -20,6 +65,7 @@ export function initTown(canvas, onTap, onAlong) {
   R = { box, bg: bgEl, al: box.querySelector('.w2-al'), dust: box.querySelector('.w2-dust'), tx: 0, ty: 0, x: 0, y: 0, tier: 0, visible: true, raf: 0, motes: [] };
   box.addEventListener('click', (e) => {
     if (e.target === R.al && onAlong) { onAlong(); return; }
+    if (e.target.closest && e.target.closest('.w2-me') && onMe) { onMe(); return; }
     onTap && onTap();
   });
   const mv = (cx, cy) => { R.tx = (cx / innerWidth - 0.5) * 2; R.ty = (cy / innerHeight - 0.5) * 2; };
@@ -54,8 +100,15 @@ function frame(t) {
 }
 function start() { if (R && !R.raf) R.raf = requestAnimationFrame(frame); }
 
-export function setTown({ owned = [] }) {
+export function setTown({ owned = [], me = '', vip = false, decor = '' }) {
   if (!R) return;
+  const dc = R.box.querySelector('.w2-decor');
+  if (dc && dc.dataset.k !== decor) { dc.dataset.k = decor; dc.innerHTML = decor; dc.hidden = !decor; }
+  // spec 001: nhân vật người chơi đứng giữa sạp, A Long dạt phải; đồ Huyền thoại thêm 1 khách quen
+  const meBox = R.box.querySelector('.w2-me');
+  if (meBox && meBox.dataset.k !== me) { meBox.dataset.k = me; meBox.innerHTML = me; }
+  document.body.classList.toggle('has-me', !!me);
+  R.box.classList.toggle('vip', vip);
   const tier = TIER(owned.length);
   if (tier !== R.tier) { R.tier = tier; R.bg.src = `img/sap-${tier}.jpg`; }
   const night = new Date().getHours() >= 18 || new Date().getHours() < 6;
@@ -70,6 +123,7 @@ function fit() {
   document.documentElement.style.setProperty('--card-h', (innerHeight - top) + 'px');
   // A23: đầu A Long phải nằm dưới tiêu đề sạp, không bị chữ đè mặt
   const roof = tn ? tn.getBoundingClientRect().bottom + 8 : 120;
+  R.box.style.setProperty('--roof', roof + 'px');
   const dock = document.querySelector('.dock'); // A23: dock nằm dưới tên sạp, không đè thẻ việc
   if (dock) { dock.classList.remove('tight'); dock.style.top = roof + 'px'; if (dock.getBoundingClientRect().bottom > top - 6) dock.classList.add('tight'); }
   R.al.style.height = Math.max(150, Math.min(innerHeight * 0.36, 330, top - 2 - roof)) + 'px';
