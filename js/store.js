@@ -1,6 +1,8 @@
 // Trạng thái người học, lưu trên máy (localStorage). Không gửi đi đâu.
 const KEY = 'truyenky-v1';
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const realDay = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+// A67: đồng hồ máy lùi 1–2 ngày (chỉnh giờ, đổi múi) thì vẫn coi là ngày lớn nhất đã thấy → không nhận quà/vé lần 2, không mất chuỗi. Lùi xa hơn (máy đặt nhầm năm) thì theo giờ thật.
+const today = () => { const r = realDay(), m = S && S.maxDay; if (m && m > r && dayDiff(r, m) <= 2) return m; if (S && S.maxDay !== r) S.maxDay = r; return r; };
 const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
 
 const fresh = () => ({
@@ -11,10 +13,16 @@ const fresh = () => ({
   settings: { pinyin: true, rate: 0.8, sfx: true },
 });
 
-export const S = (() => {
+export let S = null; S = (() => {
   try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return fresh(); }
 })();
-export function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+// A68: mở 2 nơi (app cài + tab) thì nơi kia ghi đè. Mỗi lần lưu tăng rev; nơi khác lưu bản mới hơn thì nạp lại, không ghi đè.
+let saveErr = false;
+export function save() {
+  try { const cur = JSON.parse(localStorage.getItem(KEY) || '{}'); if ((cur.rev || 0) > (S.rev || 0)) { location.reload(); return; } S.rev = (S.rev || 0) + 1; localStorage.setItem(KEY, JSON.stringify(S)); saveErr = false; }
+  catch (e) { if (!saveErr) { saveErr = true; dispatchEvent(new CustomEvent('save-fail', { detail: e })); } }
+}
+addEventListener('storage', (e) => { if (e.key === KEY && e.newValue) { try { if ((JSON.parse(e.newValue).rev || 0) > (S.rev || 0)) location.reload(); } catch {} } });
 export function resetAll() { localStorage.removeItem(KEY); location.reload(); }
 export { today, dayDiff };
 
@@ -30,9 +38,11 @@ export const QUESTS = [
   { id: 'sp', ico: '🎙️', text: 'Nói đạt 8 lần (≥ 70 điểm)', goal: 8, key: 'speak' },
   { id: 'cb', ico: '🔥', text: 'Đạt combo 10', goal: 10, key: 'combo' },
 ];
+// A81: ngày đã lưu LỚN hơn hôm nay (đồng hồ lùi >2 ngày, ≤30 ngày) thì giữ ngăn ngày cũ: không mở lại trần vé/quà/nhiệm vụ
+export const backDay = (saved, t) => !!saved && saved > t && dayDiff(t, saved) <= 30;
 export function dailyRoll() {
   const t = today();
-  if (S.daily.date !== t) S.daily = { date: t, xp: 0, review: 0, speak: 0, combo: 0, lessons: 0, claimed: false };
+  if (S.daily.date !== t && !backDay(S.daily.date, t)) S.daily = { date: t, xp: 0, review: 0, speak: 0, combo: 0, lessons: 0, claimed: false };
 }
 export function questsDone() { dailyRoll(); return QUESTS.every((q) => S.daily[q.key] >= q.goal); }
 
@@ -44,6 +54,7 @@ export function addXp(n) {
   // chuỗi ngày: tính khi hôm nay có ≥ 30 XP
   if (S.daily.xp >= 30 && S.streak.last !== S.daily.date) {
     const gap = S.streak.last ? dayDiff(S.streak.last, S.daily.date) : 99;
+    if (gap < 1) { save(); return levelOf(S.xp).level > before; } // A67: ngày lưu lớn hơn hôm nay (đồng hồ lùi) thì giữ nguyên chuỗi
     let keep = gap === 1;
     if (!keep && gap > 1 && gap < 99 && S.streak.n > 0 && canFreeze(gap - 1)) { useFreeze(gap - 1); keep = true; }
     S.streak.n = keep ? S.streak.n + 1 : 1;
@@ -56,7 +67,7 @@ export function streakNow() { if (!S.streak.last) return 0; const g = dayDiff(S.
 
 // ---------- Cày: vé quay, quà ngày, tủ đồ, độ thân (chung cho mọi cấp, chỉ kiếm bằng học) ----------
 export const TK_CAP = 3, FRZ_WEEK = 2;
-export function weekKey(d = today()) { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); }
+export function weekKey(d = today()) { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); } // giờ máy, không UTC
 export function cay() {
   const c = (S.cay = S.cay || {});
   c.tk ??= 0; c.shard ??= 0; c.inv ??= {}; c.eq ??= { o: null, d: [] }; c.eq.w ??= {}; // spec 003: mặc theo ô; c.eq.o cũ được app.js chuyển sang ô
@@ -64,8 +75,8 @@ export function cay() {
   c.frz ??= 0; c.frzUsed ??= []; c.studied ??= []; c.readOk ??= 0; c.badges ??= []; c.miles ??= []; c.unl ??= [];
   c.tut ??= false; c.night ??= 0; c.week ??= { k: '', n: 0 }; c.tk7 ??= 0;
   const t = today();
-  if (!c.d || c.d.date !== t) c.d = { date: t, tk: 0, src: {}, read: 0, exch: false, nr: 0, np: 0, sec: 0, rest: false };
-  if (c.week.k !== weekKey()) c.week = { k: weekKey(), n: 0 };
+  if (!c.d || (c.d.date !== t && !backDay(c.d.date, t))) c.d = { date: t, tk: 0, src: {}, read: 0, exch: false, nr: 0, np: 0, sec: 0, rest: false };
+  if (c.week.k !== weekKey() && !backDay(c.week.k, weekKey())) c.week = { k: weekKey(), n: 0 }; // A81: lùi đồng hồ sang tuần trước không xoá tiến độ tuần
   return c;
 }
 // Vé: trần 3 vé/ngày tính gộp MỌI nguồn (học, đọc, chuỗi, quà ngày, đổi tệ)
@@ -73,6 +84,8 @@ export function grantTk(n, src) { const c = cay(); const g = Math.max(0, Math.mi
 function frzThisWeek() { const c = cay(), wk = weekKey(); return c.frzUsed.filter((d) => weekKey(d) === wk).length; }
 export function canFreeze(miss) { const c = cay(); return miss >= 1 && c.frz >= miss && frzThisWeek() + miss <= FRZ_WEEK; }
 function useFreeze(miss) { const c = cay(); c.frz -= miss; for (let i = 0; i < miss; i++) c.frzUsed.push(today()); }
+// A70: MỘT hàm "xong bài hôm nay" cho bài ngày, bài thi, thi lại sau phá đảo. Quà ngày, chợ đêm, vé bài, mở khoá đều đọc từ đây.
+export function markDayDone() { dailyRoll(); S.daily.lessons++; const first = markStudied(); save(); return first; }
 export function markStudied() { const c = cay(), t = today(); if (c.studied.includes(t)) return false; c.studied.push(t); save(); return true; }
 
 // ---------- Khoá học / phó bản ----------
@@ -139,6 +152,9 @@ export function currentDay(cid, plan) {
 
 // ---------- Ôn cách quãng (SRS kiểu Leitner) ----------
 const STEP_H = [0, 0.2, 10, 24, 60, 144, 336]; // giờ chờ theo hộp
+let srsOk = null; export function srsFilter(fn) { srsOk = fn; } // app.js đặt: chỉ nhận mã từ còn trong bộ dữ liệu
+// A69: bộ dữ liệu cấp học đổi bản (mã từ wN trỏ sang từ khác) → xoá độ thuộc cũ của cấp đó
+export function srsReset(cid) { for (const k of Object.keys(S.srs)) if (k.startsWith(cid + ':')) delete S.srs[k]; }
 export function srsKey(cid, wid) { return cid + ':' + wid; }
 export function srsSeen(cid, wid) { return !!S.srs[srsKey(cid, wid)]; }
 export function srsGrade(cid, wid, ok) {
@@ -150,10 +166,10 @@ export function srsGrade(cid, wid, ok) {
 }
 export function srsDue(cid) {
   const now = Date.now();
-  return Object.entries(S.srs).filter(([k, s]) => k.startsWith(cid + ':') && s.due <= now).sort((a, b) => a[1].b - b[1].b || a[1].due - b[1].due).map(([k]) => k.split(':')[1]);
+  return Object.entries(S.srs).filter(([k, s]) => k.startsWith(cid + ':') && s.due <= now && (!srsOk || srsOk(k.split(':')[1]))).sort((a, b) => a[1].b - b[1].b || a[1].due - b[1].due).map(([k]) => k.split(':')[1]);
 }
 export function srsWeak(cid, n) {
-  return Object.entries(S.srs).filter(([k]) => k.startsWith(cid + ':')).sort((a, b) => (b[1].ng - b[1].ok) - (a[1].ng - a[1].ok) || a[1].b - b[1].b).slice(0, n).map(([k]) => k.split(':')[1]);
+  return Object.entries(S.srs).filter(([k]) => k.startsWith(cid + ':') && (!srsOk || srsOk(k.split(':')[1]))).sort((a, b) => (b[1].ng - b[1].ok) - (a[1].ng - a[1].ok) || a[1].b - b[1].b).slice(0, n).map(([k]) => k.split(':')[1]);
 }
 export function mastery(cid, ids) {
   if (!ids.length) return 0;
