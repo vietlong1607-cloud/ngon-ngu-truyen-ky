@@ -1,6 +1,6 @@
 // Nhân vật người chơi (spec 003): ảnh vẽ Dreamina ghép lớp trên canvas.
 // Thân + kiểu tóc (tóc vẽ màu xám để nhuộm), mặt nạ da/tóc để đổi màu; đồ mặc là lớp cắt sẵn (img/do/<id>-<g>.webp).
-import { DH } from './do-hoa.js?v=23';
+import { DH } from './do-hoa.js?v=24';
 
 // Da: 3 màu thật + 7 cầu vồng; tóc: đen, nâu + 7 cầu vồng (anh Long chốt 11/12, chỉ dùng ở nhân vật)
 const RAIN = [['#D8443A', 'Đỏ'], ['#E8893A', 'Cam'], ['#E9C64A', 'Vàng'], ['#4FA05A', 'Lục'], ['#3F7FD0', 'Lam'], ['#3B3F9E', 'Chàm'], ['#8A4FB8', 'Tím']];
@@ -74,7 +74,9 @@ async function paint(el) {
   const url = await composeMe(me, worn);
   if (el.dataset.me !== d) return;
   if (el.classList.contains('me-head')) {
-    const i = await load(url), c = document.createElement('canvas'), s = Math.round(W * 0.5);
+    // ảnh đã ghép là data URL: nạp thẳng, không gắn số phiên bản (gắn vào là hỏng ảnh, mặt tròn trống)
+    const i = await new Promise((ok) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => ok(null); m.src = url; }); if (!i) return;
+    const c = document.createElement('canvas'), s = Math.round(W * 0.5);
     c.width = s; c.height = s; c.getContext('2d').drawImage(i, (W - s) / 2, 0, s, s, 0, 0, s, s);
     el.src = c.toDataURL('image/webp', 0.85);
   } else el.src = url;
