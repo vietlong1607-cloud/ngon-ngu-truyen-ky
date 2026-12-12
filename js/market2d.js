@@ -44,7 +44,18 @@ const RACK = `<div class="rk-bar"></div>${RACK_ITEMS.map((x, i) => `<div class="
   <svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 1.5a2.6 2.6 0 1 1-2.6 2.6M22 4.5 9 9.5h26z" fill="none" stroke="#B1916D" stroke-width="1.8" stroke-linecap="round"/>${G[x.g](x.f)}</svg>
   <span class="rk-tag"><b>${x.tag}</b>${x.p}块</span></div>`).join('')}<div class="rk-leg l"></div><div class="rk-leg r"></div>`;
 
-export function initTown(canvas, onTap, onAlong, onMe) {
+// spec 002 FR-11: trong sạp = nền nội thất img/canh/sap.webp (720x1280) + điểm chạm: cửa, giá treo, gương, ma-nơ-canh, két, kho
+const HOT = [
+  { id: 'out', vi: 'Ra phố', zh: '出门', at: [78, 470] },
+  { id: 'rack', vi: 'Giá treo', zh: '衣架', at: [275, 405] },
+  { id: 'mirror', vi: 'Gương thử đồ', zh: '镜子', at: [487, 575] },
+  { id: 'mq', vi: 'Ma-nơ-canh', zh: '模特', at: [630, 385] },
+  { id: 'till', vi: 'Két', zh: '钱箱', at: [600, 730] },
+  { id: 'kho', vi: 'Kho hàng', zh: '库存', at: [60, 875] },
+];
+const IW = 720, IH = 1280, VQ = new URL(import.meta.url).search;
+const pc = (v, t) => (v / t) * 100 + '%';
+export function initTown(canvas, onTap, onAlong, onMe, onHot) {
   const box = document.createElement('div');
   box.id = 'world2d';
   box.innerHTML = `
@@ -56,17 +67,25 @@ export function initTown(canvas, onTap, onAlong, onMe) {
     <div class="w2-lan l1">${lantern()}</div><div class="w2-lan l2">${lantern()}</div>
     <div class="w2-rack">${RACK}</div>
     <div class="w2-decor" hidden></div>
-    <img class="w2-al" src="img/along-full.webp" alt="A Long" draggable="false">
+    <img class="w2-al" alt="" hidden draggable="false"><!-- anh Long 12/12: A Long không đứng trong cảnh, chỉ hiện mặt tròn -->
+    <div class="w2-light"></div>
     <div class="w2-me"></div>
-    <div class="w2-shade"></div>`;
+    <div class="w2-shade"></div>
+    <div class="w2-hot" hidden><div class="w2-hbox" style="position:absolute">
+      <img class="w2-mq" alt="" hidden style="left:${pc(600, IW)};top:${pc(486, IH)}">
+      <div class="w2-rk"></div>
+      <span class="w2-coin" hidden style="left:${pc(585, IW)};top:${pc(835, IH)}"></span>
+      ${HOT.map((h) => `<button class="ph-spot" data-hot="${h.id}" style="left:${pc(h.at[0], IW)};top:${pc(h.at[1], IH)}"><span class="lb">${h.vi}<small>${h.zh}</small></span><span class="pin"></span></button>`).join('')}
+    </div></div>`;
   canvas.style.display = 'none';
   canvas.after(box);
   const bgEl = box.querySelector('.w2-bg'); bgEl.onerror = () => { const m = bgEl.src.match(/sap-(\d)\.jpg/); if (m && m[1] > 1) bgEl.src = 'img/sap-' + (m[1] - 1) + '.jpg'; };
-  R = { box, bg: bgEl, al: box.querySelector('.w2-al'), dust: box.querySelector('.w2-dust'), tx: 0, ty: 0, x: 0, y: 0, tier: 0, visible: true, raf: 0, motes: [] };
+  R = { box, hot: box.querySelector('.w2-hot'), hbox: box.querySelector('.w2-hbox'), bg: bgEl, al: box.querySelector('.w2-al'), dust: box.querySelector('.w2-dust'), tx: 0, ty: 0, x: 0, y: 0, tier: 0, visible: true, raf: 0, motes: [] };
   box.addEventListener('click', (e) => {
     if (e.target === R.al && onAlong) { onAlong(); return; }
+    const hs = e.target.closest && e.target.closest('[data-hot]'); if (hs && onHot) { onHot(hs.dataset.hot); return; }
     if (e.target.closest && e.target.closest('.w2-me') && onMe) { onMe(); return; }
-    onTap && onTap();
+    if (!R.inside) onTap && onTap();
   });
   const mv = (cx, cy) => { R.tx = (cx / innerWidth - 0.5) * 2; R.ty = (cy / innerHeight - 0.5) * 2; };
   addEventListener('pointermove', (e) => mv(e.clientX, e.clientY), { passive: true });
@@ -84,7 +103,7 @@ function frame(t) {
   if (!R || !R.visible) { R && (R.raf = 0); return; }
   const drift = Math.sin(t / 5200) * 0.25;
   R.x += (R.tx + drift - R.x) * 0.05; R.y += (R.ty - R.y) * 0.05;
-  R.bg.style.transform = `translate3d(${-R.x * 10}px, ${-R.y * 6}px, 0) scale(1.08)`;
+  R.bg.style.transform = R.hot.style.transform = `translate3d(${-R.x * 10}px, ${-R.y * 6}px, 0) scale(1.08)`;
   const bob = Math.sin(t / 900) * 2.2, sway = Math.sin(t / 1700) * 0.8;
   R.al.style.transform = `translate3d(${R.x * 18}px, ${R.y * 8 + bob}px, 0) rotate(${sway}deg)${R.bounce > 0 ? ` scale(${1 + R.bounce * 0.06})` : ''}`;
   if (R.bounce > 0) R.bounce = Math.max(0, R.bounce - 0.03);
@@ -100,24 +119,38 @@ function frame(t) {
 }
 function start() { if (R && !R.raf) R.raf = requestAnimationFrame(frame); }
 
-export function setTown({ owned = [], me = '', vip = false, decor = '' }) {
+export function setTown({ owned = [], me = '', vip = false, decor = '', inside = false, mq = '', till = null, stock = null, rack = [] }) {
   if (!R) return;
   const dc = R.box.querySelector('.w2-decor');
   if (dc && dc.dataset.k !== decor) { dc.dataset.k = decor; dc.innerHTML = decor; dc.hidden = !decor; }
   // spec 001: nhân vật người chơi đứng giữa sạp, A Long dạt phải; đồ Huyền thoại thêm 1 khách quen
   const meBox = R.box.querySelector('.w2-me');
-  if (meBox && meBox.dataset.k !== me) { meBox.dataset.k = me; meBox.innerHTML = me; }
+  if (meBox && meBox.dataset.k !== me) { meBox.dataset.k = me; meBox.innerHTML = me; const im = meBox.querySelector('.me-img'), sw = meBox.querySelector('.glt.on-body s'); if (im && sw) { const fx = () => { if (im.src) sw.style.webkitMaskImage = sw.style.maskImage = 'url("' + im.src + '")'; }; im.addEventListener('load', fx); fx(); } }
   document.body.classList.toggle('has-me', !!me);
   R.box.classList.toggle('vip', vip);
   const tier = TIER(owned.length);
-  if (tier !== R.tier) { R.tier = tier; R.bg.src = `img/sap-${tier}.jpg`; }
-  const night = new Date().getHours() >= 18 || new Date().getHours() < 6;
+  R.inside = inside; R.box.classList.toggle('inside', inside); R.hot.hidden = !inside;
+  if (inside) { if (R.tier !== 'in') { R.tier = 'in'; R.bg.src = 'img/canh/sap.webp' + VQ; } }
+  else if (tier !== R.tier) { R.tier = tier; R.bg.src = `img/sap-${tier}.jpg`; }
+  const mqEl = R.box.querySelector('.w2-mq');
+  if (mq) { const u = `img/do/${mq}.webp${VQ}`; if (mqEl.dataset.k !== u) { mqEl.dataset.k = u; mqEl.src = u; } mqEl.hidden = false; } else mqEl.hidden = true;
+  const rk = R.box.querySelector('.w2-rk'), rkK = rack.join(','); // FR-11: áo người chơi treo trên giá hiện ngay trong cảnh
+  if (rk && rk.dataset.k !== rkK) { rk.dataset.k = rkK; rk.innerHTML = rack.map((id, i) => id ? `<img src="img/do/${id}.webp${VQ}" alt="" style="left:${pc(236 + i * 25, IW)};top:${pc(410, IH)}">` : '').join(''); }
+  const ce = R.box.querySelector('.w2-coin');
+  if (till && till.v > 0) { ce.hidden = false; ce.textContent = '+' + till.v + ' ' + till.cur; ce.classList.toggle('full', !!till.full); } else ce.hidden = true;
+  if (stock != null) { const k = R.box.querySelector('[data-hot="kho"] .lb'); k.innerHTML = `Kho: ${stock} chiếc<small>库存 ${stock} 件</small>`; k.parentElement.classList.toggle('main', stock < 5); }
+  const night = new Date().getHours() >= 19 || new Date().getHours() < 5; // khớp giờ Chợ đêm ngoài phố
   R.box.classList.toggle('night', night);
   R.box.classList.toggle('lit', owned.includes('lantern') || owned.includes('neon'));
 }
 export function cheer() { if (R) R.bounce = 1; }
-export function show(v) { if (!R) return; R.visible = v; R.box.style.visibility = v ? 'visible' : 'hidden'; document.body.classList.toggle('w2', v); if (v) { start(); requestAnimationFrame(fit); if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(fit)); } }
+export function show(v) { if (!R) return; R.visible = v; R.box.style.visibility = v ? 'visible' : 'hidden'; document.body.classList.toggle('w2', v || document.body.dataset.mk === '1'); /* A60: chế độ chợ giữ cỡ HUD ở màn giấy */ if (v) { start(); requestAnimationFrame(fit); if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(fit)); } }
 function fit() {
+  if (R && R.inside) { // khung ảnh nội thất phủ màn (cover, tâm 50% 40%) để điểm chạm khớp đồ vật
+    const sw = innerWidth, sh = innerHeight, s = Math.max(sw / IW, sh / IH);
+    Object.assign(R.hbox.style, { width: IW * s + 'px', height: IH * s + 'px', left: (sw - IW * s) / 2 + 'px', top: (sh - IH * s) * 0.4 + 'px' });
+    requestAnimationFrame(clampHot);
+  }
   const q = document.querySelector('.map-ui .till-row') || document.querySelector('.map-ui .quest-card'); if (!q || !R) return;
   const hd = document.querySelector('.hud'); if (hd) document.documentElement.style.setProperty('--hud-b', Math.round(hd.getBoundingClientRect().bottom) + 'px');
   const top = q.getBoundingClientRect().top, tn = document.querySelector('.town-name');
@@ -129,5 +162,22 @@ function fit() {
   if (dock) { dock.classList.remove('tight'); dock.style.top = roof + 'px'; if (dock.getBoundingClientRect().bottom > top - 6) dock.classList.add('tight'); }
   R.al.style.height = Math.max(150, Math.min(innerHeight * 0.36, 330, top - 2 - roof)) + 'px';
   // spec 002 FR-05: người chơi là trung tâm, cao ~60% màn, đầu dưới tên sạp, chân trên thanh việc
-  const me = R.box.querySelector('.w2-me'); if (me) me.style.height = Math.max(220, Math.min(innerHeight * 0.64, top - roof + 14)) + 'px';
+  const me = R.box.querySelector('.w2-me'); if (me) me.style.height = Math.max(220, Math.min(innerHeight * (R.inside ? 0.55 : 0.64), top - roof + 14)) + 'px'; // FR-11: trong sạp nhỏ hơn để thấy giá treo, gương
+}
+
+// nhãn điểm chạm không tràn mép, không chui dưới tên sạp / thanh việc
+function clampHot() {
+  if (!R || !R.inside) return;
+  const roof = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--roof')) || 120;
+  const card = document.querySelector('.map-ui .till-row') || document.querySelector('.map-ui .quest-card');
+  const floor = card ? card.getBoundingClientRect().top - 4 : innerHeight - 120;
+  R.hbox.querySelectorAll('.ph-spot').forEach((b) => {
+    const lb = b.querySelector('.lb'); lb.style.transform = '';
+    const r = lb.getBoundingClientRect(); let dx = 0, dy = 0;
+    if (r.right > innerWidth - 6) dx = innerWidth - 6 - r.right;
+    if (r.left + dx < 6) dx = 6 - r.left;
+    if (r.top < roof + 2) dy = roof + 2 - r.top;
+    if (r.bottom + dy + 8 > floor) dy = floor - 8 - r.bottom;
+    if (dx || dy) lb.style.transform = `translate(${dx}px,${dy}px)`;
+  });
 }
