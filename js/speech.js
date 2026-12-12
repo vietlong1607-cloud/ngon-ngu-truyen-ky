@@ -45,7 +45,7 @@ export function speak(text, lang, rate = 0.85, slow = false) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const hasASR = !!SR;
 let activeRec = null;
-export function stopListen() { try { activeRec && activeRec.stop(); } catch {} }
+export function stopListen() { try { if (activeRec) { activeRec._user = true; activeRec.stop(); } } catch {} }
 // hold: nghe tới khi người học chạm micro lần nữa (stopListen) hoặc hết ms; onPart(text) báo chữ máy đang nghe
 export function listen(lang, ms = 6000, hold = false, onPart = null) {
   return new Promise((resolve, reject) => {
@@ -54,22 +54,30 @@ export function listen(lang, ms = 6000, hold = false, onPart = null) {
     const r = new SR();
     activeRec = r;
     r.lang = lang; r.interimResults = hold; r.maxAlternatives = 5; r.continuous = hold;
-    let done = false, snap = [], t = 0;
+    let done = false, snap = [], acc = [], t = 0;
+    const end = Date.now() + ms;
     const fin = (v, e) => { if (done) return; done = true; clearTimeout(t); activeRec = null; e ? reject(e) : resolve(v); };
     const build = () => {
       // Android hay lặp kết quả dồn dần ("你", "你好"): bỏ đoạn là đầu của đoạn sau
-      const segs = snap.map((x) => x[0].text).filter(Boolean).filter((s, i, a) => !(a[i + 1] && a[i + 1].startsWith(s)));
+      const all = acc.concat(snap);
+      const segs = all.map((x) => x[0].text).filter(Boolean).filter((s, i, a) => !(a[i + 1] && a[i + 1].startsWith(s)));
       const out = [{ text: segs.join(''), conf: 1 }];
-      if (snap.length === 1) for (const a of snap[0].slice(1)) out.push(a);
+      if (all.length === 1) for (const a of all[0].slice(1)) out.push(a);
       return out.filter((a) => a.text);
     };
     if (hold) {
       r.onresult = (ev) => {
         snap = [...ev.results].map((res) => [...res].map((a) => ({ text: a.transcript.trim(), conf: a.confidence })));
-        onPart && onPart(snap.map((x) => x[0].text).join(''));
+        onPart && onPart(acc.concat(snap).map((x) => x[0].text).join(''));
       };
-      r.onerror = (e) => (e.error === 'no-speech' && snap.length ? fin(build()) : fin(null, new Error(e.error || 'asr')));
-      r.onend = () => fin(build());
+      // im lặng (no-speech) không phải lỗi khi đang giữ mic: để onend bật nghe lại
+      r.onerror = (e) => { if (e.error !== 'no-speech' && e.error !== 'aborted') fin(null, new Error(e.error || 'asr')); };
+      // A95b: điện thoại tự ngắt khi im lặng → người học chưa chạm lần 2 thì bật nghe tiếp, giữ chữ đã nghe
+      r.onend = () => {
+        if (done) return;
+        if (!r._user && Date.now() < end - 500) { acc = acc.concat(snap); snap = []; try { r.start(); return; } catch {} }
+        fin(build());
+      };
     } else {
       r.onresult = (ev) => {
         const alts = [];
