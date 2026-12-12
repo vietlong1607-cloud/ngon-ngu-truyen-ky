@@ -44,15 +44,23 @@ const RACK = `<div class="rk-bar"></div>${RACK_ITEMS.map((x, i) => `<div class="
   <svg viewBox="0 0 44 52" aria-hidden="true"><path d="M22 1.5a2.6 2.6 0 1 1-2.6 2.6M22 4.5 9 9.5h26z" fill="none" stroke="#B1916D" stroke-width="1.8" stroke-linecap="round"/>${G[x.g](x.f)}</svg>
   <span class="rk-tag"><b>${x.tag}</b>${x.p}块</span></div>`).join('')}<div class="rk-leg l"></div><div class="rk-leg r"></div>`;
 
-// spec 002 FR-11: trong sạp = nền nội thất img/canh/sap.webp (720x1280) + điểm chạm: cửa, giá treo, gương, ma-nơ-canh, két, kho
+// spec 004 FR-05: trong sạp = nền rộng img/canh/sap-1.webp (720x1280, kệ để trống) + hàng THẬT trong kho bày lên.
+// Toạ độ theo ảnh gốc 720x1280. Ít nhãn cho thoáng: cửa, giá treo, kệ, tủ kính, ma-nơ-canh, két, kho
 const HOT = [
-  { id: 'out', vi: 'Ra phố', zh: '出门', at: [78, 470] },
-  { id: 'rack', vi: 'Giá treo', zh: '衣架', at: [275, 405] },
-  { id: 'mirror', vi: 'Gương thử đồ', zh: '镜子', at: [487, 575] },
-  { id: 'mq', vi: 'Ma-nơ-canh', zh: '模特', at: [630, 385] },
-  { id: 'till', vi: 'Két', zh: '钱箱', at: [600, 730] },
-  { id: 'kho', vi: 'Kho hàng', zh: '库存', at: [60, 875] },
+  { id: 'out', vi: 'Ra phố', zh: '出门', at: [70, 760] },
+  { id: 'rack', vi: 'Giá treo', zh: '衣架', at: [112, 462] },
+  { id: 'shelf', vi: 'Kệ hàng', zh: '货架', at: [363, 268] },
+  { id: 'mq', vi: 'Ma-nơ-canh', zh: '模特', at: [620, 575] },
+  { id: 'glass', vi: 'Tủ kính', zh: '橱窗', at: [470, 645] },
+  { id: 'till', vi: 'Két', zh: '钱箱', at: [610, 790] },
+  { id: 'kho', vi: 'Kho hàng', zh: '库存', at: [64, 900] },
 ];
+// chỗ bày: giá treo (móc trên thanh gỗ trái), kệ 4x3 (hàng 2 → 3 → 1 → 4), tủ kính trên quầy; bậc sau dùng thêm ô
+const SLOT = {
+  rack: [[62, 505], [84, 505], [106, 505], [128, 505], [150, 505], [172, 505], [40, 505], [194, 505], [216, 505], [238, 505]], // A90: áo hẹp + bước 22 → mỗi áo lộ ≥50%
+  shelf: [[289, 438], [363, 438], [441, 438], [289, 511], [363, 511], [441, 511], [289, 585], [363, 585], [441, 585], [289, 658], [363, 658], [441, 658]], // 2 hàng trên trước: nhân vật đứng che hàng dưới
+  glass: [[452, 728], [532, 728], [492, 728], [572, 728], [432, 700], [512, 700]],
+};const W = { rack: 5.4, shelf: 7.8, glass: 8.6 }; // bề rộng ảnh món, % khung
 const IW = 720, IH = 1280, VQ = new URL(import.meta.url).search;
 const pc = (v, t) => (v / t) * 100 + '%';
 export function initTown(canvas, onTap, onAlong, onMe, onHot) {
@@ -73,9 +81,9 @@ export function initTown(canvas, onTap, onAlong, onMe, onHot) {
     <div class="w2-me"></div>
     <div class="w2-shade"></div>
     <div class="w2-hot" hidden><div class="w2-hbox" style="position:absolute">
-      <img class="w2-mq" alt="" hidden style="left:${pc(600, IW)};top:${pc(486, IH)}">
+      <img class="w2-mq" alt="" hidden style="left:${pc(574, IW)};top:${pc(548, IH)}">
       <div class="w2-rk"></div>
-      <span class="w2-coin" hidden style="left:${pc(585, IW)};top:${pc(835, IH)}"></span>
+      <span class="w2-coin" hidden style="left:${pc(520, IW)};top:${pc(800, IH)}"></span>
       ${HOT.map((h) => `<button class="ph-spot" data-hot="${h.id}" style="left:${pc(h.at[0], IW)};top:${pc(h.at[1], IH)}"><span class="lb">${h.vi}<small>${h.zh}</small></span><span class="pin"></span></button>`).join('')}
     </div></div>`;
   canvas.style.display = 'none';
@@ -116,7 +124,7 @@ function frame(t) {
 }
 function start() { if (R && !R.raf) R.raf = requestAnimationFrame(frame); }
 
-export function setTown({ owned = [], me = '', vip = false, decor = '', inside = false, mq = '', till = null, stock = null, rack = [] }) {
+export function setTown({ owned = [], me = '', vip = false, decor = '', inside = false, mq = '', till = null, stock = null, shelf = null, spk = () => '' }) {
   if (!R) return;
   const dc = R.box.querySelector('.w2-decor');
   if (dc && dc.dataset.k !== decor) { dc.dataset.k = decor; dc.innerHTML = decor; dc.hidden = !decor; }
@@ -126,13 +134,22 @@ export function setTown({ owned = [], me = '', vip = false, decor = '', inside =
   document.body.classList.toggle('has-me', !!me); // go() gỡ khi rời chế độ chợ
   R.box.classList.toggle('vip', vip);
   const tier = TIER(owned.length);
+  if (R.inside !== inside) requestAnimationFrame(fit); // đổi trong/ngoài sạp thì đo lại cỡ nhân vật
   R.inside = inside; R.box.classList.toggle('inside', inside); R.hot.hidden = !inside;
-  if (inside) { if (R.tier !== 'in') { R.tier = 'in'; R.bg.src = 'img/canh/sap.webp' + VQ; } }
+  const bgIn = (shelf && shelf.tier && shelf.tier.bg) || 'img/canh/sap-1.webp';
+  if (inside) { if (R.tier !== bgIn) { R.tier = bgIn; R.bg.src = bgIn + VQ; } }
   else if (tier !== R.tier) { R.tier = tier; R.bg.src = `img/sap-${tier}.jpg`; }
   const mqEl = R.box.querySelector('.w2-mq');
   if (mq) { const u = `img/do/${mq}.webp${VQ}`; if (mqEl.dataset.k !== u) { mqEl.dataset.k = u; mqEl.src = u; } mqEl.hidden = false; } else mqEl.hidden = true;
-  const rk = R.box.querySelector('.w2-rk'), rkK = rack.join(','); // FR-11: áo người chơi treo trên giá hiện ngay trong cảnh
-  if (rk && rk.dataset.k !== rkK) { rk.dataset.k = rkK; rk.innerHTML = rack.map((id, i) => id ? `<img src="img/do/${id}.webp${VQ}" alt="" style="left:${pc(236 + i * 25, IW)};top:${pc(410, IH)}">` : '').join(''); }
+  // spec 004 FR-05: hàng trong kho bày đúng món, đúng ảnh, kèm số chiếc; Hiếm/Sử thi ở tủ kính có lấp lánh
+  const rk = R.box.querySelector('.w2-rk'), rkK = shelf ? JSON.stringify([shelf.rack, shelf.shelf, shelf.glass]) : '';
+  if (rk && rk.dataset.k !== rkK) {
+    rk.dataset.k = rkK;
+    rk.innerHTML = !shelf ? '' : ['rack', 'shelf', 'glass'].map((k) => shelf[k].map((x, i) => { const at = SLOT[k][i]; if (!at) return '';
+      return `<span class="w2-it wi-${k} r-${x.r}" style="left:${pc(at[0], IW)};top:${pc(at[1], IH)};width:${W[k]}%"><img src="img/do/${x.id}.webp${VQ}" alt="" draggable="false">${spk(x.r)}<em>×${x.n}</em></span>`; }).join('')).join('')
+      + (shelf.more ? `<span class="w2-more" style="left:${pc(365, IW)};top:${pc(348, IH)}">+${shelf.more} món nữa trong kho</span>` : '')
+      + (shelf.rack.length + shelf.shelf.length + shelf.glass.length ? '' : `<span class="w2-empty" style="left:${pc(404, IW)};top:${pc(560, IH)}">Kệ trống · ra chợ sỉ nhập hàng<small>货架空了</small></span>`);
+  }
   const ce = R.box.querySelector('.w2-coin');
   if (till && till.v > 0) { ce.hidden = false; ce.textContent = '+' + till.v + ' ' + till.cur; ce.classList.toggle('full', !!till.full); } else ce.hidden = true;
   if (stock != null) { const k = R.box.querySelector('[data-hot="kho"] .lb'); k.innerHTML = `Kho: ${stock} chiếc<small>库存 ${stock} 件</small>`; k.parentElement.classList.toggle('main', stock < 5); }
@@ -145,7 +162,8 @@ export function show(v) { if (!R) return; R.visible = v; R.box.style.visibility 
 function fit() {
   if (R && R.inside) { // khung ảnh nội thất phủ màn (cover, tâm 50% 40%) để điểm chạm khớp đồ vật
     const sw = innerWidth, sh = innerHeight, s = Math.max(sw / IW, sh / IH);
-    Object.assign(R.hbox.style, { width: IW * s + 'px', height: IH * s + 'px', left: (sw - IW * s) / 2 + 'px', top: (sh - IH * s) * 0.4 + 'px' });
+    Object.assign(R.hbox.style, { width: IW * s + 'px', height: IH * s + 'px', left: (sw - IW * s) * 0.12 + 'px', top: (sh - IH * s) * 0.4 + 'px' }); // lệch trái để thấy giá treo
+    R.bg.style.objectPosition = '12% 40%';
     requestAnimationFrame(clampHot);
   }
   const q = document.querySelector('.map-ui .till-row') || document.querySelector('.map-ui .quest-card'); if (!q || !R) return;
@@ -158,7 +176,7 @@ function fit() {
   const dock = document.querySelector('.dock'); // A23: dock nằm dưới tên sạp, không đè thẻ việc
   if (dock) { dock.classList.remove('tight'); dock.style.top = roof + 'px'; if (dock.getBoundingClientRect().bottom > top - 6) dock.classList.add('tight'); }
   // spec 002 FR-05: người chơi là trung tâm, cao ~60% màn, đầu dưới tên sạp, chân trên thanh việc
-  const me = R.box.querySelector('.w2-me'); if (me) me.style.height = Math.max(220, Math.min(innerHeight * (R.inside ? 0.55 : 0.64), top - roof + 14)) + 'px'; // FR-11: trong sạp nhỏ hơn để thấy giá treo, gương
+  const me = R.box.querySelector('.w2-me'); if (me) me.style.height = Math.max(220, Math.min(innerHeight * (R.inside ? 0.27 : 0.64), top - roof + 14)) + 'px'; // FR-11: trong sạp nhỏ hơn để thấy giá treo, gương
 }
 
 // nhãn điểm chạm không tràn mép, không chui dưới tên sạp / thanh việc
