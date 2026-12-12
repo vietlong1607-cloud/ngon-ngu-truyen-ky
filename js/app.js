@@ -1,12 +1,12 @@
 // Ngôn Ngữ Truyền Kỳ — khung app dùng chung cho mọi ngôn ngữ. Nội dung nằm hết trong data/*.json
 import { S, save, resetAll, today, dayDiff, levelOf, rankOf, QUESTS, dailyRoll, questsDone, addXp, streakNow,
-  courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markDayDone, srsFilter, srsReset, backDay } from './store.js?v=26';
-import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, RZH, GIFTS, BOND, TIERS, SHARD, RWHY, ICO } from './items.js?v=26';
-import { meHTML, composeMe, DEFAULT_ME, SKIN, HAIRC, HAIR, STARTER } from './avatar.js?v=26';
-import { autoIcons } from './icons.js?v=26';
-import * as PHOM from './pho.js?v=26';
+  courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markDayDone, srsFilter, srsReset, backDay } from './store.js?v=27';
+import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, RZH, GIFTS, BOND, TIERS, SHARD, RWHY, ICO } from './items.js?v=27';
+import { meHTML, composeMe, DEFAULT_ME, SKIN, HAIRC, HAIR, STARTER } from './avatar.js?v=27';
+import { autoIcons } from './icons.js?v=27';
+import * as PHOM from './pho.js?v=27';
 const VER = new URL(import.meta.url).search; // A53: dữ liệu theo số phiên bản
-import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js?v=26';
+import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js?v=27';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -323,7 +323,7 @@ async function ensureWorld() {
   worldKind = want;
   const canvas = $('#world');
   try {
-    const m = await import(want === '2d' ? './market2d.js?v=26' : './town3d.js?v=26');
+    const m = await import(want === '2d' ? './market2d.js?v=27' : './town3d.js?v=27');
     if (want === '3d') { canvas.style.display = ''; const b = document.getElementById('world2d'); if (b) b.style.visibility = 'hidden'; }
     const ok = m.initTown(canvas, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('shop'); } }, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('along'); } }, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go(opened('ward') ? 'ward' : 'profile'); } }, (id) => { if (view === 'map' && !lessonOn) { sfx('tap'); hotTap(id); } });
     world3d = ok ? m : false;
@@ -974,7 +974,7 @@ function stLearn(s) {
   const isNew = !srsSeen(C.id, w.id);
   lessonShell(`<div class="q-kicker">${isNew ? '✨ ' + esc(TH().newWord) : 'Nhắc lại'} · ${esc(C._u[w.unit].title)}</div>
     ${wordHero(w, { forcePy: true })}
-    <div style="display:flex;justify-content:center;gap:14px"><button class="sound" id="snd">🔊</button><button class="sound slow" id="slow">🐢</button></div>
+    ${sndRow()}
     ${w.ex ? `<div class="ex"><button class="sound sm" id="exs">🔊</button><div><div class="han">${esc(w.ex.text)}</div><div class="py">${pyLine(w.ex.roman)}</div><div class="vi">${esc(w.ex.mean)}</div></div></div>` : ''}`);
   say(w.text);
   $('#snd').onclick = () => say(w.text); $('#slow').onclick = () => say(w.text, true);
@@ -1045,34 +1045,39 @@ function stSpeak(s) {
   const single = w.roman.length === 1 && tones() && navigator.mediaDevices;
   lessonShell(`<div class="q-kicker">🎙️ Luyện nói${s.kind === 'speak-s' ? ' cả câu' : ''}</div><div class="q-title">Nghe mẫu rồi đọc to</div>
     <div class="word-hero" style="padding-top:4px">${s.kind === 'speak' ? `<div class="emoji">${w.emoji}</div>` : ''}<div class="han" style="${w.text.length > 4 ? 'font-size:40px' : ''}">${esc(w.text)}</div>${pyHTML(w.roman)}<div class="mean">${esc(w.mean)}</div></div>
-    <div style="display:flex;justify-content:center;gap:14px"><button class="sound" id="snd">🔊</button><button class="sound slow" id="slow">🐢</button></div>
+    ${sndRow()}
     <div id="res"></div>
-    <button class="mic" id="mic">🎤</button><div class="small" style="text-align:center" id="hint">${canASR ? 'Chạm micro rồi nói' : single ? 'Chạm micro, đọc âm này (máy đo cao độ)' : 'Máy này chưa hỗ trợ chấm giọng: nghe mẫu và đọc theo 3 lần'}</div>
+    <button class="mic" id="mic">🎤</button><div class="small" style="text-align:center" id="hint">${canASR ? 'Chạm micro để nói, nói xong chạm lần nữa để nộp' : single ? 'Chạm micro, đọc âm này (máy đo cao độ)' : 'Máy này chưa hỗ trợ chấm giọng: nghe mẫu và đọc theo 3 lần'}</div>
     <div style="text-align:center;margin-top:10px"><button class="small" id="skip" style="text-decoration:underline">Đang ở chỗ đông, bỏ qua phần nói hôm nay</button></div>`);
   say(w.text);
   $('#snd').onclick = () => say(w.text); $('#slow').onclick = () => say(w.text, true);
   $('#skip').onclick = () => { L.noSpeak = true; next(); };
-  let tries = 0;
+  // Chấm thang 10 (Long 12/12): 9–10 qua; 8 = gần đạt, chọn Nói lại hoặc Qua bài; dưới 8 phải nói lại, 3 lần chưa được mới cho bỏ qua
+  let tries = 0, paid = false;
+  const pay = () => { if (paid) return; paid = true; dailyRoll(); S.daily.speak++; readHook(); L.ok++; L.total++; L.combo++; const g = Math.round(15 * mult() * modeXp()); L.xp += g; gainXp(g, $('#mic')); earn(8, $('#mic')); if (L.ok % 4 === 0) serveCustomer(); if (s.w && L.opt.srs !== false) srsGrade(C.id, s.w, true); save(); };
+  const addBtn = (t, cls, fn) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.style.marginBottom = '10px'; b.textContent = t; b.onclick = fn; $('#lf').appendChild(b); };
   const finish = (score, html) => {
     tries++;
+    const pts = Math.round(score / 10), pass = pts >= (L.opt.tut ? 5 : 9), near = !pass && pts >= 8;
     $('#res').innerHTML = ring(score) + html;
-    const ok = score >= (L.opt.tut ? 45 : 70);
-    if (ok) { dailyRoll(); S.daily.speak++; readHook(); }
-    const lf = $('#lf'); lf.className = 'l-foot ' + (ok ? 'ok' : 'bad');
-    $('#fb').innerHTML = ok ? (score >= 90 ? 'Phát âm chuẩn!' : 'Đạt rồi!') : 'Chưa đạt, nghe mẫu rồi thử lại nhé';
-    if (ok) { L.ok++; L.total++; L.combo++; const g = Math.round(15 * mult() * modeXp()); L.xp += g; gainXp(g, $('#mic')); earn(8, $('#mic')); if (L.ok % 4 === 0) serveCustomer(); sfx('ok'); if (s.w && L.opt.srs !== false) srsGrade(C.id, s.w, true); }
-    else sfx('bad');
+    const lf = $('#lf'); lf.className = 'l-foot ' + (pass ? 'ok' : near ? 'near' : 'bad');
+    setTimeout(() => $('#res')?.lastElementChild?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); // cho thấy chữ nào đọc sai, không bị thanh dưới che
+    $('#fb').innerHTML = pass ? (pts >= 10 ? 'Phát âm chuẩn! 10/10' : `Đạt ${pts}/10, qua bài!`) : near ? 'Gần đạt 8/10: nói lại cho chuẩn hoặc qua bài' : `Mới ${pts}/10, cần 9/10. Nghe mẫu (bấm rùa để nghe chậm) rồi nói lại nhé`;
+    if (pass) { pay(); sfx('ok'); } else sfx('bad');
     save();
     lf.querySelectorAll('.btn').forEach((b) => b.remove());
-    if (!ok && tries < 3) { const b = document.createElement('button'); b.className = 'btn ghost'; b.style.marginBottom = '10px'; b.textContent = '🎤 Nói lại'; b.onclick = () => $('#mic').click(); lf.appendChild(b); }
-    showNext(ok ? 'Tiếp tục' : 'Bỏ qua câu này');
+    if (pass) return showNext('Tiếp tục');
+    addBtn('🎤 Nói lại', 'ghost', () => $('#mic').click());
+    if (near) addBtn('Qua bài', 'jade', () => { pay(); next(); });
+    else if (tries >= 3) addBtn('Bỏ qua câu này', 'red', next);
   };
   $('#mic').onclick = async () => {
-    const mic = $('#mic'); if (mic.classList.contains('rec')) return;
-    mic.classList.add('rec'); setHint('Đang nghe… nói ngay');
+    const mic = $('#mic');
+    if (mic.classList.contains('rec')) { if (canASR) { stopListen(); setHint('Đang chấm…'); } return; } // chạm lần 2 = nộp bài
+    mic.classList.add('rec'); setHint(canASR ? 'Đang nghe… nói xong chạm micro lần nữa để nộp' : 'Đang nghe… nói ngay');
     try {
       if (canASR) {
-        const alts = await listen(C.speech.asr, s.kind === 'speak-s' ? 7000 : 5000);
+        const alts = await listen(C.speech.asr, 20000, true, (p) => setHint('Máy nghe: ' + p + ' · chạm micro để nộp'));
         mic.classList.remove('rec'); setHint('Chạm micro để nói lại');
         const r = await scoreSpeech(w, alts, C.speech.asr);
         finish(r.score, sylFeedback(r));
@@ -1092,9 +1097,10 @@ function stSpeak(s) {
     }
   };
 }
+const sndRow = () => `<div class="snd-row"><span class="snd-c"><button class="sound" id="snd" aria-label="Nghe">🔊</button><small>Nghe</small></span><span class="snd-c"><button class="sound slow" id="slow" aria-label="Đọc chậm">🐢</button><small>Đọc chậm</small></span></div>`;
 function ring(score) {
-  const R = 50, c = 2 * Math.PI * R, col = score >= 90 ? 'var(--jade)' : score >= 70 ? 'var(--gold)' : 'var(--red)';
-  return `<div class="score-ring"><svg width="120" height="120"><circle cx="60" cy="60" r="${R}" stroke="rgba(255,255,255,.1)" stroke-width="10" fill="none"/><circle cx="60" cy="60" r="${R}" stroke="${col}" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - score / 100)}" style="transition:stroke-dashoffset .8s"/></svg><b style="color:${col}">${score}</b></div>`;
+  const pts = Math.round(score / 10), R = 50, c = 2 * Math.PI * R, col = pts >= 9 ? 'var(--jade)' : pts >= 8 ? 'var(--gold)' : 'var(--red)';
+  return `<div class="score-ring"><svg width="120" height="120"><circle cx="60" cy="60" r="${R}" stroke="rgba(255,255,255,.1)" stroke-width="10" fill="none"/><circle cx="60" cy="60" r="${R}" stroke="${col}" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - score / 100)}" style="transition:stroke-dashoffset .8s"/></svg><b style="color:${col}"><span>${pts}<small>/10</small></span></b></div>`;
 }
 function sylFeedback(r) {
   return `<div class="syl-row">${r.syl.map((x) => `<div class="syl ${x.st === 'ok' ? 'ok' : x.st === 'tone' ? 'tone' : 'bad'}">${pyHTML([x.t])}<small>${x.st === 'ok' ? 'chuẩn' : x.st === 'tone' ? 'sai thanh: ' + esc(x.heard) : 'chưa rõ'}</small></div>`).join('')}</div>
