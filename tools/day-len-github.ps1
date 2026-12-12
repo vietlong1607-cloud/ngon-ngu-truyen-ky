@@ -3,7 +3,7 @@ param([string]$Root, [string]$Repo, [string]$Msg = "Cap nhat app")
 $ErrorActionPreference = 'Stop'
 # A53: mỗi lần đăng tự tăng tk-vN + gắn ?v=N vào js/css, máy đã mở bản cũ không dính bộ nhớ đệm
 python (Join-Path $Root 'tools\dong-dau.py')
-$skip = '\\(node_modules|\.git|\.specify|\.claude|specs|raw|lop|__pycache__)\\'
+$skip = '\\(node_modules|\.git|\.specify|\.claude|specs|tester|raw|lop|__pycache__)\\'
 $files = Get-ChildItem $Root -Recurse -File | Where-Object { $_.FullName -notmatch $skip -and $_.Name -ne 'SO-LOI.md' }
 $remote = @{}
 (gh api "repos/$Repo/git/trees/main?recursive=1" | ConvertFrom-Json).tree | Where-Object { $_.type -eq 'blob' } | ForEach-Object { $remote[$_.path] = $_.sha }
