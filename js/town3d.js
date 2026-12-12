@@ -22,7 +22,12 @@ function textTex(txt, { bg = '#6e1414', fg = '#ffd166', w = 256, h = 128, size =
 }
 const plaque = (txt, w, h, opt) => new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: textTex(txt, opt), side: T.DoubleSide }));
 
+let INITED = null; // A77: dựng WebGL MỘT lần, gọi lại thì dùng lại
 export function initTown(canvas, onTap) {
+  if (INITED !== null) { canvas.style.display = ''; return INITED; }
+  INITED = initOnce(canvas, onTap); return INITED;
+}
+function initOnce(canvas, onTap) {
   let renderer;
   try { renderer = new T.WebGLRenderer({ canvas, antialias: window.devicePixelRatio < 2, alpha: true, powerPreference: 'low-power' }); }
   catch { return false; }
