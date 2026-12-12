@@ -169,7 +169,7 @@ body.pho .dock{top:calc(var(--hud-b,56px) + 44px)}
 /* phố ẩn thì không nhận chạm (nhãn có visibility riêng) */
 body:not(.pho) #pho, body:not(.pho) #pho *{visibility:hidden!important;pointer-events:none!important}
 
-.w2-rk img{position:absolute;width:8.5%;transform:translate(-50%,0);pointer-events:none;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+.w2-rk{position:absolute;inset:0;pointer-events:none}
 /* chợ sỉ: nền là góc kho vải của phố (không tốn ảnh mới), chữ đậm trên giấy */
 .screen.si-scr{background:linear-gradient(180deg,rgba(34,25,21,.25) 0,rgba(34,25,21,.55) 120px,rgba(34,25,21,.93) 300px),url(../img/canh/pho.webp) -20px -330px/230% auto no-repeat,#221915}
 .si-scr .si-opt,.si-scr .si-opt .zh{color:#221915}
@@ -231,3 +231,48 @@ body.still .glt b,body.still .glt s::before{animation:none!important}
 .glt.on-body b{--st:12px}.glt-e.on-body b{--st:14px}.glt-l.on-body b{--st:16px}
 .rs-it .glt b,.rs-slot .glt b{--st:12px}
 .ph-me:has(.glt-e) .me-img,.ph-me:has(.glt-l) .me-img,#world2d .w2-me:has(.glt-e)>.me-img,#world2d .w2-me:has(.glt-l)>.me-img{animation:none;filter:drop-shadow(0 0 2px rgba(255,240,200,1)) drop-shadow(0 0 14px rgba(255,205,120,.6)) drop-shadow(-3px 6px 5px rgba(20,10,5,.5))!important}
+
+/* spec 004 FR-01: khung cố định. Trang không tự cuộn; vùng cuộn nằm giữa 2 thanh (fitBars đo --hud-b, --nav-h) */
+html,body{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:none}
+.screen{overscroll-behavior:contain}
+body.has-hud .screen{top:var(--hud-b,calc(58px + var(--safe-t)));padding-top:14px}
+body.has-nav .screen{bottom:var(--nav-h,calc(64px + var(--safe-b)));padding-bottom:20px}
+body.has-scr .hud{background:var(--tex-wood),var(--wood2);border-bottom:1px solid rgba(235,216,180,.2);box-shadow:0 6px 14px rgba(0,0,0,.35);padding-bottom:8px}
+#app>.hud,#app>.nav{z-index:6}
+button.stat{font:inherit;color:inherit;cursor:pointer}
+
+/* spec 004 FR-05: hàng thật bày trong sạp (giá treo / kệ / tủ kính) */
+#world2d.inside .w2-me{left:30%!important}
+#world2d .w2-it{position:absolute;pointer-events:none;z-index:2;transform:translate(-50%,-100%)}
+#world2d .w2-it.wi-rack{transform:translate(-50%,-6%)}
+#world2d .w2-it img{position:static;display:block;transform:none;width:100%;height:auto;filter:drop-shadow(0 3px 3px rgba(20,10,5,.5))}
+#world2d .w2-it em{position:absolute;right:-6%;bottom:2%;font:700 9px/1 var(--f-body);font-style:normal;color:#F3E6CC;background:rgba(40,26,18,.86);border:1px solid rgba(226,203,161,.45);border-radius:6px;padding:2px 3px}
+#world2d .w2-it.wi-rack em{bottom:auto;top:62%}
+#world2d .w2-it.wi-glass img{filter:drop-shadow(0 0 4px rgba(255,226,160,.7)) drop-shadow(0 2px 2px rgba(20,10,5,.5))}
+#world2d .w2-it .glt{position:absolute;inset:0}
+#world2d .w2-empty{position:absolute;transform:translate(-50%,-50%);background:rgba(40,26,18,.82);color:#F3E6CC;border:1px solid rgba(226,203,161,.4);border-radius:8px;padding:6px 10px;font-size:12px;text-align:center;white-space:nowrap;pointer-events:none}
+#world2d .w2-empty small{display:block;opacity:.75}
+/* chợ sỉ chọn món + bảng kho */
+.si-goods{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 12px}
+.si-g{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-radius:10px;background:rgba(243,230,204,.08);border:1.5px solid rgba(226,203,161,.25);text-align:center}
+.si-g.on{border-color:var(--lac,#A8322A);background:rgba(168,50,42,.18)}
+.si-g .si-gi{position:relative;width:64px;height:64px}
+.si-g .si-gi img{width:100%;height:100%;object-fit:contain}
+.si-g b{font-size:13px;line-height:1.2}
+.si-g small{font-size:11px;opacity:.8}
+.si-g em{position:absolute;top:5px;right:6px;font-style:normal;font-size:10px;background:rgba(40,26,18,.85);border-radius:6px;padding:1px 4px}
+.si-g.r-r{border-color:rgba(91,141,214,.55)}.si-g.r-e{border-color:rgba(176,112,220,.6)}
+.stk-list{display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow-y:auto}
+.stk-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.06)}
+.stk-ic{position:relative;width:44px;height:44px;flex:0 0 44px}.stk-ic img{width:100%;height:100%;object-fit:contain}
+.stk-row b{display:block;font-size:14px}.stk-row small{font-size:12px;opacity:.8}
+.stk-tier{display:flex;gap:6px;margin-top:10px}
+.stk-tier span{flex:1;text-align:center;font-size:11px;padding:6px 2px;border-radius:8px;border:1px dashed rgba(120,90,60,.45);opacity:.6}
+.stk-tier span.on{opacity:1;border-style:solid;font-weight:700}
+.stk-tier small,.stk-tier em{display:block;font-style:normal}
+#world2d.inside .w2-mq{width:11%}
+#world2d.inside .w2-me{left:29%!important}
+#world2d.inside .w2-me{left:57%!important;z-index:3}
+#world2d .w2-it.wi-rack:nth-child(even) em{top:84%}
+#world2d .w2-more{position:absolute;transform:translate(-50%,-50%);background:rgba(40,26,18,.85);color:#F3E6CC;border:1px solid rgba(226,203,161,.4);border-radius:8px;padding:3px 8px;font-size:11px;white-space:nowrap;pointer-events:none;z-index:2}
+#world2d .w2-it.wi-rack em{display:none} /* giá treo áo sát nhau: số chiếc xem trong bảng 'Hàng trong sạp' (chạm Giá treo) */
