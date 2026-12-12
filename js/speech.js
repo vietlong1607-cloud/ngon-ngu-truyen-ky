@@ -8,10 +8,24 @@ export function hasTTS(lang) {
   const l = lang.toLowerCase();
   return voices.some((v) => v.lang.toLowerCase().replace('_', '-').startsWith(l.slice(0, 2)));
 }
-export function speak(text, lang, rate = 0.85) {
+// slow: đọc chậm rõ trên mọi máy (A94: iPhone gần như bỏ qua rate, Long bấm rùa vẫn nghe như thường).
+// Từ ngắn (≤4 chữ Hán) chèn dấu phẩy giữa các chữ cho máy ngắt từng chữ; câu dài chèn ngắt giữa các cụm.
+export function slowText(text) {
+  const hz = [...text].filter((c) => /\p{Script=Han}/u.test(c));
+  if (hz.length >= 2 && hz.length <= 4 && hz.length === [...text.replace(/[\s，。？！,.?!]/g, '')].length) return hz.join('，');
+  if (hz.length > 4 && window.Intl && Intl.Segmenter) {
+    const seg = [...new Intl.Segmenter('zh', { granularity: 'word' }).segment(text)];
+    return seg.map((s) => s.segment).join('，').replace(/，?([，。？！,.?!、])，?/g, '$1');
+  }
+  return text;
+}
+export function speak(text, lang, rate = 0.85, slow = false) {
   return new Promise((res) => {
     if (!('speechSynthesis' in window)) return res(false);
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
     speechSynthesis.cancel();
+    if (slow) { text = slowText(text); rate = 0.6; }
+    const go = () => {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang; u.rate = rate;
     const l = lang.toLowerCase();
@@ -20,7 +34,10 @@ export function speak(text, lang, rate = 0.85) {
     if (pick) u.voice = pick;
     u.onend = () => res(true); u.onerror = () => res(false);
     speechSynthesis.speak(u);
-    setTimeout(() => res(true), 6000);
+    };
+    // iPhone: nói ngay sau cancel() hay mất cài đặt tốc độ, chờ một nhịp
+    if (busy) setTimeout(go, 150); else go();
+    setTimeout(() => res(true), slow ? 10000 : 6000);
   });
 }
 
