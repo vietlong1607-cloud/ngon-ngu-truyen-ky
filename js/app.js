@@ -1,12 +1,12 @@
 // Ngôn Ngữ Truyền Kỳ — khung app dùng chung cho mọi ngôn ngữ. Nội dung nằm hết trong data/*.json
 import { S, save, resetAll, today, dayDiff, levelOf, rankOf, QUESTS, dailyRoll, questsDone, addXp, streakNow,
-  courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markDayDone, srsFilter, srsReset, backDay } from './store.js?v=27';
-import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, RZH, GIFTS, BOND, TIERS, SHARD, RWHY, ICO } from './items.js?v=27';
-import { meHTML, composeMe, DEFAULT_ME, SKIN, HAIRC, HAIR, STARTER } from './avatar.js?v=27';
-import { autoIcons } from './icons.js?v=27';
-import * as PHOM from './pho.js?v=27';
+  courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markDayDone, srsFilter, srsReset, backDay } from './store.js?v=28';
+import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, RZH, GIFTS, BOND, TIERS, SHARD, RWHY, ICO } from './items.js?v=28';
+import { meHTML, composeMe, DEFAULT_ME, SKIN, HAIRC, HAIR, STARTER } from './avatar.js?v=28';
+import { autoIcons } from './icons.js?v=28';
+import * as PHOM from './pho.js?v=28';
 const VER = new URL(import.meta.url).search; // A53: dữ liệu theo số phiên bản
-import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js?v=27';
+import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js?v=28';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -28,7 +28,7 @@ function pyLine(str) {
   if (!tones()) return esc(str);
   return String(str).split(' ').map((s) => { const t = sylParts(s).tone; return `<span class="t${t}">${esc(s)}</span>`; }).join(' ');
 }
-const say = (text, slow) => speak(text, C.speech.tts, slow ? 0.5 : S.settings.rate);
+const say = (text, slow) => speak(text, C.speech.tts, S.settings.rate, !!slow);
 
 // âm thanh hiệu ứng
 let actx = null;
@@ -323,7 +323,7 @@ async function ensureWorld() {
   worldKind = want;
   const canvas = $('#world');
   try {
-    const m = await import(want === '2d' ? './market2d.js?v=27' : './town3d.js?v=27');
+    const m = await import(want === '2d' ? './market2d.js?v=28' : './town3d.js?v=28');
     if (want === '3d') { canvas.style.display = ''; const b = document.getElementById('world2d'); if (b) b.style.visibility = 'hidden'; }
     const ok = m.initTown(canvas, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('shop'); } }, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('along'); } }, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go(opened('ward') ? 'ward' : 'profile'); } }, (id) => { if (view === 'map' && !lessonOn) { sfx('tap'); hotTap(id); } });
     world3d = ok ? m : false;
