@@ -1,12 +1,12 @@
 // Ngôn Ngữ Truyền Kỳ — khung app dùng chung cho mọi ngôn ngữ. Nội dung nằm hết trong data/*.json
 import { S, save, resetAll, today, dayDiff, levelOf, rankOf, QUESTS, dailyRoll, questsDone, addXp, streakNow,
-  courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markDayDone, srsFilter, srsReset, backDay } from './store.js?v=28';
-import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, RZH, GIFTS, BOND, TIERS, SHARD, RWHY, ICO } from './items.js?v=28';
-import { meHTML, composeMe, DEFAULT_ME, SKIN, HAIRC, HAIR, STARTER } from './avatar.js?v=28';
-import { autoIcons } from './icons.js?v=28';
-import * as PHOM from './pho.js?v=28';
+  courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markDayDone, srsFilter, srsReset, backDay } from './store.js?v=29';
+import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, RZH, GIFTS, BOND, TIERS, SHARD, RWHY, ICO } from './items.js?v=29';
+import { meHTML, composeMe, DEFAULT_ME, SKIN, HAIRC, HAIR, STARTER } from './avatar.js?v=29';
+import { autoIcons } from './icons.js?v=29';
+import * as PHOM from './pho.js?v=29';
 const VER = new URL(import.meta.url).search; // A53: dữ liệu theo số phiên bản
-import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js?v=28';
+import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js?v=29';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -323,7 +323,7 @@ async function ensureWorld() {
   worldKind = want;
   const canvas = $('#world');
   try {
-    const m = await import(want === '2d' ? './market2d.js?v=28' : './town3d.js?v=28');
+    const m = await import(want === '2d' ? './market2d.js?v=29' : './town3d.js?v=29');
     if (want === '3d') { canvas.style.display = ''; const b = document.getElementById('world2d'); if (b) b.style.visibility = 'hidden'; }
     const ok = m.initTown(canvas, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('shop'); } }, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('along'); } }, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go(opened('ward') ? 'ward' : 'profile'); } }, (id) => { if (view === 'map' && !lessonOn) { sfx('tap'); hotTap(id); } });
     world3d = ok ? m : false;
@@ -954,7 +954,7 @@ function stTones() {
 function stToneQ(s) {
   const [han, py] = s.syl; const t = sylParts(py).tone;
   lessonShell(`<div class="q-kicker">Nghe đoán thanh</div><div class="q-title">Âm này là thanh mấy?</div>
-    <button class="sound big" id="snd">🔊</button><div style="text-align:center" class="small">Chạm để nghe lại · <button id="slow" style="color:var(--gold);font-weight:800">🐢 nghe chậm</button></div>
+    <button class="sound big" id="snd">🔊</button><div style="text-align:center" class="small">Chạm để nghe lại · <button id="slow" style="color:var(--gold);font-weight:800">🐢 Đọc chậm</button></div>
     <div class="opts g2">${[1, 2, 3, 4].map((n) => `<button class="opt tone-opt" data-v="${n}">${toneSvg(C.toneIntro.tones[n - 1].shape, `var(--t${n})`).replace('<svg', '<svg style="height:34px;width:100%"')}<div>Thanh ${n}</div></button>`).join('')}</div>`);
   const play = () => say(han); play();
   $('#snd').onclick = play; $('#slow').onclick = () => say(han, true);
@@ -992,7 +992,7 @@ function stMCQ(s) {
     opts = shuffle([w, ...distractors(w, 3, 'mean', r)], r).map((x) => ({ v: x.id, html: esc(x.mean) })); ans = w.id;
   } else if (s.kind === 'q-listen') {
     kicker = 'Nghe chọn chữ'; title = 'Bạn nghe thấy từ nào?';
-    prompt = `<button class="sound big" id="snd">🔊</button><div style="text-align:center"><button id="slow" class="small" style="color:var(--gold);font-weight:800">🐢 nghe chậm</button></div>`; play = w.text;
+    prompt = `<button class="sound big" id="snd">🔊</button><div style="text-align:center"><button id="slow" class="small" style="color:var(--gold);font-weight:800">🐢 Đọc chậm</button></div>`; play = w.text;
     opts = shuffle([w, ...(s.pool ? s.pool.filter((id) => id !== w.id).map((id) => C._w[id]) : distractors(w, 3, 'text', r))], r).map((x) => ({ v: x.id, html: `<span class="han">${esc(x.text)}</span>` })); ans = w.id; cols = 'g2';
   } else if (s.kind === 'q-rev') {
     kicker = 'Dịch sang ' + C.langName; title = `Chọn chữ có nghĩa: <span style="color:var(--gold)">"${esc(w.mean)}"</span>`;
@@ -1051,7 +1051,8 @@ function stSpeak(s) {
     <div style="text-align:center;margin-top:10px"><button class="small" id="skip" style="text-decoration:underline">Đang ở chỗ đông, bỏ qua phần nói hôm nay</button></div>`);
   say(w.text);
   $('#snd').onclick = () => say(w.text); $('#slow').onclick = () => say(w.text, true);
-  $('#skip').onclick = () => { L.noSpeak = true; next(); };
+  stopListen(); // A95: lượt nghe của câu trước (nếu còn) dừng, kết quả bị bỏ vì mic cũ đã rời màn
+  $('#skip').onclick = () => { stopListen(); L.noSpeak = true; next(); };
   // Chấm thang 10 (Long 12/12): 9–10 qua; 8 = gần đạt, chọn Nói lại hoặc Qua bài; dưới 8 phải nói lại, 3 lần chưa được mới cho bỏ qua
   let tries = 0, paid = false;
   const pay = () => { if (paid) return; paid = true; dailyRoll(); S.daily.speak++; readHook(); L.ok++; L.total++; L.combo++; const g = Math.round(15 * mult() * modeXp()); L.xp += g; gainXp(g, $('#mic')); earn(8, $('#mic')); if (L.ok % 4 === 0) serveCustomer(); if (s.w && L.opt.srs !== false) srsGrade(C.id, s.w, true); save(); };
@@ -1062,25 +1063,26 @@ function stSpeak(s) {
     $('#res').innerHTML = ring(score) + html;
     const lf = $('#lf'); lf.className = 'l-foot ' + (pass ? 'ok' : near ? 'near' : 'bad');
     setTimeout(() => $('#res')?.lastElementChild?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); // cho thấy chữ nào đọc sai, không bị thanh dưới che
-    $('#fb').innerHTML = pass ? (pts >= 10 ? 'Phát âm chuẩn! 10/10' : `Đạt ${pts}/10, qua bài!`) : near ? 'Gần đạt 8/10: nói lại cho chuẩn hoặc qua bài' : `Mới ${pts}/10, cần 9/10. Nghe mẫu (bấm rùa để nghe chậm) rồi nói lại nhé`;
+    $('#fb').innerHTML = pass ? (pts >= 10 ? 'Phát âm chuẩn! 10/10' : `Đạt ${pts}/10, qua bài!`) : near ? 'Gần đạt 8/10: nói lại cho chuẩn hoặc qua bài' : `Mới ${pts}/10, cần 9/10. Nghe mẫu (bấm Đọc chậm) rồi nói lại nhé`;
     if (pass) { pay(); sfx('ok'); } else sfx('bad');
     save();
     lf.querySelectorAll('.btn').forEach((b) => b.remove());
+    setHint(pass ? 'Xong câu này, bấm Tiếp tục' : 'Chạm micro để nói lại');
     if (pass) return showNext('Tiếp tục');
     addBtn('🎤 Nói lại', 'ghost', () => $('#mic').click());
     if (near) addBtn('Qua bài', 'jade', () => { pay(); next(); });
     else if (tries >= 3) addBtn('Bỏ qua câu này', 'red', next);
   };
   $('#mic').onclick = async () => {
-    const mic = $('#mic');
+    const mic = $('#mic'); if (mic.dataset.busy) return; // A96: đang chấm thì không mở lượt nghe chồng
     if (mic.classList.contains('rec')) { if (canASR) { stopListen(); setHint('Đang chấm…'); } return; } // chạm lần 2 = nộp bài
     mic.classList.add('rec'); setHint(canASR ? 'Đang nghe… nói xong chạm micro lần nữa để nộp' : 'Đang nghe… nói ngay');
     try {
       if (canASR) {
         const alts = await listen(C.speech.asr, 20000, true, (p) => setHint('Máy nghe: ' + p + ' · chạm micro để nộp'));
-        mic.classList.remove('rec'); setHint('Chạm micro để nói lại');
-        const r = await scoreSpeech(w, alts, C.speech.asr);
-        finish(r.score, sylFeedback(r));
+        if (!mic.isConnected) return; // đã rời câu này
+        mic.classList.remove('rec'); mic.dataset.busy = 1;
+        try { const r = await scoreSpeech(w, alts, C.speech.asr); if (mic.isConnected) finish(r.score, sylFeedback(r)); } finally { delete mic.dataset.busy; }
       } else if (single) {
         const { track } = await recordPitch(1700);
         mic.classList.remove('rec');
