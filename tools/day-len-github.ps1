@@ -1,6 +1,9 @@
 param([string]$Root, [string]$Repo, [string]$Msg = "Cap nhat app")
 # Đẩy app lên GitHub Pages: CHỈ file khác bản trên web (so mã blob), bỏ thư mục nháp (A45).
 $ErrorActionPreference = 'Stop'
+# A80: kiểm cú pháp KIỂU MODULE mọi file js trước khi đẩy; lỗi là dừng, không đẩy bản trắng màn
+$node = 'E:\Claude-LamViec\tools\node\node.exe'
+foreach ($j in Get-ChildItem (Join-Path $Root 'js') -Filter *.js) { Get-Content $j.FullName -Raw -Encoding utf8 | & $node --input-type=module --check; if ($LASTEXITCODE) { throw "Loi cu phap: $($j.Name) - khong day" } }
 # A53: mỗi lần đăng tự tăng tk-vN + gắn ?v=N vào js/css, máy đã mở bản cũ không dính bộ nhớ đệm
 python (Join-Path $Root 'tools\dong-dau.py')
 $skip = '\\(node_modules|\.git|\.specify|\.claude|specs|tester|raw|lop|__pycache__)\\'
