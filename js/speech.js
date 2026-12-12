@@ -29,23 +29,40 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const hasASR = !!SR;
 let activeRec = null;
 export function stopListen() { try { activeRec && activeRec.stop(); } catch {} }
-export function listen(lang, ms = 6000) {
+// hold: nghe tới khi người học chạm micro lần nữa (stopListen) hoặc hết ms; onPart(text) báo chữ máy đang nghe
+export function listen(lang, ms = 6000, hold = false, onPart = null) {
   return new Promise((resolve, reject) => {
     if (!SR) return reject(new Error('no-asr'));
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     const r = new SR();
     activeRec = r;
-    r.lang = lang; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
-    let done = false;
+    r.lang = lang; r.interimResults = hold; r.maxAlternatives = 5; r.continuous = hold;
+    let done = false, snap = [], t = 0;
     const fin = (v, e) => { if (done) return; done = true; clearTimeout(t); activeRec = null; e ? reject(e) : resolve(v); };
-    r.onresult = (ev) => {
-      const alts = [];
-      for (const res of ev.results) for (let i = 0; i < res.length; i++) alts.push({ text: res[i].transcript.trim(), conf: res[i].confidence });
-      fin(alts);
+    const build = () => {
+      // Android hay lặp kết quả dồn dần ("你", "你好"): bỏ đoạn là đầu của đoạn sau
+      const segs = snap.map((x) => x[0].text).filter(Boolean).filter((s, i, a) => !(a[i + 1] && a[i + 1].startsWith(s)));
+      const out = [{ text: segs.join(''), conf: 1 }];
+      if (snap.length === 1) for (const a of snap[0].slice(1)) out.push(a);
+      return out.filter((a) => a.text);
     };
-    r.onerror = (e) => fin(null, new Error(e.error || 'asr'));
-    r.onend = () => fin([]);
-    const t = setTimeout(() => { try { r.stop(); } catch {} }, ms);
+    if (hold) {
+      r.onresult = (ev) => {
+        snap = [...ev.results].map((res) => [...res].map((a) => ({ text: a.transcript.trim(), conf: a.confidence })));
+        onPart && onPart(snap.map((x) => x[0].text).join(''));
+      };
+      r.onerror = (e) => (e.error === 'no-speech' && snap.length ? fin(build()) : fin(null, new Error(e.error || 'asr')));
+      r.onend = () => fin(build());
+    } else {
+      r.onresult = (ev) => {
+        const alts = [];
+        for (const res of ev.results) for (let i = 0; i < res.length; i++) alts.push({ text: res[i].transcript.trim(), conf: res[i].confidence });
+        fin(alts);
+      };
+      r.onerror = (e) => fin(null, new Error(e.error || 'asr'));
+      r.onend = () => fin([]);
+    }
+    t = setTimeout(() => { try { r.stop(); } catch {} }, ms);
     try { r.start(); } catch (e) { fin(null, e); }
   });
 }
