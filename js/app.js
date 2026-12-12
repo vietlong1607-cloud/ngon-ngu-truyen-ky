@@ -1,12 +1,12 @@
 // Ngôn Ngữ Truyền Kỳ — khung app dùng chung cho mọi ngôn ngữ. Nội dung nằm hết trong data/*.json
 import { S, save, resetAll, today, dayDiff, levelOf, rankOf, QUESTS, dailyRoll, questsDone, addXp, streakNow,
-  courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markStudied } from './store.js?v=24';
-import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, RZH, GIFTS, BOND, TIERS, SHARD, RWHY, ICO } from './items.js?v=24';
-import { meHTML, composeMe, DEFAULT_ME, SKIN, HAIRC, HAIR, STARTER } from './avatar.js?v=24';
-import { autoIcons } from './icons.js?v=24';
-import * as PHOM from './pho.js?v=24';
+  courseState, setMode, buildSchedule, currentDay, srsGrade, srsDue, srsWeak, srsSeen, mastery, addCoins, cay, grantTk, TK_CAP, FRZ_WEEK, markDayDone, srsFilter, srsReset, backDay } from './store.js?v=25';
+import { ITEMS, ALL_ITEMS, RATE, PITY, RNAME, RZH, GIFTS, BOND, TIERS, SHARD, RWHY, ICO } from './items.js?v=25';
+import { meHTML, composeMe, DEFAULT_ME, SKIN, HAIRC, HAIR, STARTER } from './avatar.js?v=25';
+import { autoIcons } from './icons.js?v=25';
+import * as PHOM from './pho.js?v=25';
 const VER = new URL(import.meta.url).search; // A53: dữ liệu theo số phiên bản
-import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js?v=24';
+import { speak, hasTTS, hasASR, listen, stopListen, scoreSpeech, preloadPinyin, recordPitch, classifyTone, sylParts } from './speech.js?v=25';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -63,6 +63,7 @@ function xpPop(n, el, text) {
   $('#fx').appendChild(d); setTimeout(() => d.remove(), 1000);
 }
 function gainXp(n, el) {
+  if (L && L.xpOff) return; // A82: thi lại trong cùng ngày không cộng XP (chặn cày cấp bằng thi lại)
   const up = addXp(n);
   if (el) xpPop(n, el);
   if (up && L && !L.done) { L.pendingUp = levelOf(S.xp).level; sfx('up'); toast('⬆️ Lên cấp ' + L.pendingUp + '!'); return; }
@@ -106,13 +107,17 @@ async function loadCourse(id) {
   // Dữ liệu cấp học đổi bản (vd HSK 2.0 → HSK 3.0): mã từ đã khác, nên làm lại lịch + độ thuộc, giữ tiền, đồ, truyện
   if ((cs.dataVer || 1) !== (C.dataVer || 1)) {
     if (cs.mode) { cs.mode = null; cs.days = {}; cs.prog = {}; cs.exam = { best: 0, tries: 0 }; cs.upgraded = true; }
-    cs.dataVer = C.dataVer || 1; save();
+    srsReset(C.id); cs.dataVer = C.dataVer || 1; save(); // A69
   }
+  srsFilter((id) => !!C._w[id]);
   PLAN = cs.mode ? buildSchedule(C, cs.mode) : null;
   document.body.dataset.theme = C.theme.kind;
   if (tones()) preloadPinyin();
 }
 
+// A72: điện thoại đóng app chạy nền → lưu giờ học + chỗ đang học. A75: lưu lỗi (máy đầy) thì báo, không im lặng.
+document.addEventListener('visibilitychange', () => { if (document.hidden && L) { addStudyTime(); save(); } });
+addEventListener('save-fail', () => toast('Máy không lưu được tiến độ (bộ nhớ trình duyệt đầy). Xoá bớt dữ liệu trình duyệt rồi mở lại nhé.', 5000));
 async function boot() {
   INDEX = await (await fetch('data/index.json' + VER)).json();
   dailyRoll();
@@ -149,7 +154,7 @@ function go(v) {
   const map = v === 'map';
   if (world3d) world3d.show(map);
   if (PHO) PHO.show(v === 'pho');
-  document.body.dataset.mk = market() ? '1' : ''; if (market()) document.body.classList.add('w2'); // A60: màn giấy giữ cỡ HUD của chợ
+  document.body.dataset.mk = market() ? '1' : ''; document.body.classList.toggle('w2', market()); if (!market()) document.body.classList.remove('has-me'); // A60/A78: CHỈ go() quyết lớp body; chế độ chợ thì mọi màn giữ cỡ HUD của chợ
   document.querySelectorAll('.ph-say').forEach((x) => x.remove());
   const r = ({ pho: renderPho, si: renderSi, map: renderMap, review: renderReview, gym: renderGym, profile: renderProfile, worlds: renderWorlds, chat: renderChat, shop: renderShop, days: renderDays, gift: renderGift, ward: renderWard, spin: renderSpin, night: renderNight, along: renderAlong, modes: () => renderModes(false) }[v] || renderMap)();
   Promise.resolve(r).then(() => setTimeout(() => coachFor(v), 450));
@@ -235,7 +240,7 @@ function renderOnboard() {
 function renderModes(first) {
   if (world3d) world3d.show(false);
   const cs = courseState(C.id);
-  let sel = cs.mode || C.modes[0].days;
+  let sel = cs.mode || C.modes[Math.floor(C.modes.length / 2)].days; // người mới: chọn sẵn mức vừa, không phải mức nặng nhất
   const draw = () => {
     app.innerHTML = `<div class="screen solid" style="padding-top:calc(24px + var(--safe-t))">
       ${first ? '' : '<button class="btn ghost sm" data-go="profile">‹ Quay lại</button>'}
@@ -275,7 +280,7 @@ async function ensureWorld() {
   worldKind = want;
   const canvas = $('#world');
   try {
-    const m = await import(want === '2d' ? './market2d.js?v=24' : './town3d.js?v=24');
+    const m = await import(want === '2d' ? './market2d.js?v=25' : './town3d.js?v=25');
     if (want === '3d') { canvas.style.display = ''; const b = document.getElementById('world2d'); if (b) b.style.visibility = 'hidden'; }
     const ok = m.initTown(canvas, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('shop'); } }, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go('along'); } }, () => { if (view === 'map' && !lessonOn) { sfx('tap'); go(opened('ward') ? 'ward' : 'profile'); } }, (id) => { if (view === 'map' && !lessonOn) { sfx('tap'); hotTap(id); } });
     world3d = ok ? m : false;
@@ -442,7 +447,7 @@ function tillRate() { return 5 + Math.min(10, courseState(C.id).owned.length) + 
 // FR-11: kho hàng. Két tự bán lấy hàng trong kho (10 tệ/chiếc), hết hàng thì két ngừng; bài học không bao giờ bị chặn
 const PIECE = 10;
 function stockN() { const c = cay(); c.stock ??= 30; return c.stock; }
-function tillNow() { const c = cay(); if (!c.till) { c.till = { t: Date.now() }; save(); } const h = Math.min(TILL_H, (Date.now() - c.till.t) / 3600000); return { h, v: Math.min(stockN() * PIECE, Math.floor(h * tillRate())) }; }
+function tillNow() { const c = cay(); if (!c.till) { c.till = { t: Date.now() }; save(); } if (c.till.t > Date.now()) { c.till.t = Date.now(); save(); } /* A67: đồng hồ lùi */ const h = Math.min(TILL_H, (Date.now() - c.till.t) / 3600000); return { h, v: Math.min(stockN() * PIECE, Math.floor(h * tillRate())) }; }
 function hotItem() { const pool = ITEMS.filter((x) => x.t === 'o'); const d = today(); let s = 0; for (const ch of d) s = (s * 31 + ch.charCodeAt(0)) >>> 0; return pool[s % pool.length]; }
 const hotOn = () => { const id = hotItem().id, c = cay(); return Object.values(worn()).includes(id) || (c.inv[id] && ((c.eq.r || []).includes(id) || c.eq.mq === id)); };
 function tillBar(nCust) {
@@ -616,7 +621,9 @@ function renderSi() {
   $('#sibub').onclick = () => say(bub[0]);
   if (SI.step === 0 && !SI.bub && !SI.done) setTimeout(() => view === 'si' && say(bub[0]), 400);
   app.querySelectorAll('[data-say]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); say(b.dataset.say); }));
+  let siBusy = false; // A79: bấm 2 lựa chọn trong lúc chờ chuyển câu thì chỉ tính cái đầu
   app.querySelectorAll('[data-o]').forEach((b) => (b.onclick = () => {
+    if (siBusy) return; siBusy = true;
     const o = st.opts[+b.dataset.o]; say(o.zh);
     if (o.bad) { b.classList.add('no'); sfx('bad'); SI.bub = o.bad; setTimeout(() => { if (view === 'si') renderSi(); }, 900); return; }
     b.classList.add('ok'); sfx(o.ok ? 'ok' : 'tap'); if (o.ok) gainXp(10, b);
@@ -798,6 +805,7 @@ function startLesson(steps, opt) {
   L = { served: 0, coins: 0, steps, i: Math.min(opt.resume || 0, steps.length - 1), combo: 0, maxCombo: 0, ok: 0, total: 0, xp: 0, opt, wrongQ: [], noSpeak: false, bossHp: {}, t0: Date.now(), tc: Date.now() };
   renderStep();
 }
+let RT = 0; // A73: một bộ đếm giờ cao điểm, thoát bài là dọn
 function lessonShell(body, foot = '') {
   const pct = (L.i / L.steps.length) * 100;
   app.innerHTML = `<div class="lesson">
@@ -807,9 +815,9 @@ function lessonShell(body, foot = '') {
     <div class="l-foot" id="lf"><div class="fb" id="fb"></div>${foot}</div></div>`;
   L.qt = Date.now();
   const pa = app.querySelector('.p-ask'); if (pa) pa.onclick = () => say(pa.dataset.ask);
-  if (L.opt.rush) { clearInterval(L._rt); L._rt = setInterval(() => { const e = $('#rusht'); if (!L || !e) return clearInterval(L && L._rt); const s = Math.ceil((L.opt.rush - Date.now()) / 1000); e.textContent = Math.max(0, s) + 's'; }, 500); }
+  clearInterval(RT); if (L.opt.rush) { RT = L._rt = setInterval(() => { const e = $('#rusht'); if (!L || !e) return clearInterval(RT); const s = Math.ceil((L.opt.rush - Date.now()) / 1000); e.textContent = Math.max(0, s) + 's'; }, 500); }
   $('#quit').onclick = () => {
-    stopListen(); speechSynthesis?.cancel?.(); addStudyTime();
+    stopListen(); speechSynthesis?.cancel?.(); addStudyTime(); clearInterval(RT);
     if (L.opt.day && !L.opt.exam) { courseState(C.id).prog[L.opt.day] = L.i; save(); toast('Đã lưu chỗ đang học, lúc khác chơi tiếp.'); }
     L = null; go(view === 'map' ? 'map' : view);
   };
@@ -874,7 +882,8 @@ function showNext(label = 'Tiếp tục') {
   const b = document.createElement('button'); b.className = 'btn ' + (lf.classList.contains('bad') ? 'red' : 'jade'); b.textContent = label;
   b.onclick = next; lf.appendChild(b);
 }
-function next() { L.i++; if (L.i >= L.steps.length || (L.opt.rush && Date.now() > L.opt.rush)) { clearInterval(L._rt); return finishLesson(); } renderStep(); }
+function next() { L.i++; if (L.opt.day && !L.opt.exam && L.i < L.steps.length) { courseState(C.id).prog[L.opt.day] = L.i; save(); } // A72: tắt app giữa bài vẫn giữ chỗ
+  if (L.i >= L.steps.length || (L.opt.rush && Date.now() > L.opt.rush)) { clearInterval(L._rt); return finishLesson(); } renderStep(); }
 
 function renderStep() {
   const s = L.steps[L.i];
@@ -1016,11 +1025,11 @@ function stSpeak(s) {
   };
   $('#mic').onclick = async () => {
     const mic = $('#mic'); if (mic.classList.contains('rec')) return;
-    mic.classList.add('rec'); $('#hint').textContent = 'Đang nghe… nói ngay';
+    mic.classList.add('rec'); setHint('Đang nghe… nói ngay');
     try {
       if (canASR) {
         const alts = await listen(C.speech.asr, s.kind === 'speak-s' ? 7000 : 5000);
-        mic.classList.remove('rec'); $('#hint').textContent = 'Chạm micro để nói lại';
+        mic.classList.remove('rec'); setHint('Chạm micro để nói lại');
         const r = await scoreSpeech(w, alts, C.speech.asr);
         finish(r.score, sylFeedback(r));
       } else if (single) {
@@ -1030,12 +1039,12 @@ function stSpeak(s) {
         finish(!c.ok ? 0 : c.tone === want ? 90 : 35, `<div class="small" style="text-align:center">${!c.ok ? 'Chưa nghe rõ, nói to và kéo dài hơn' : `Máy nghe ra thanh ${c.tone}, đúng là thanh ${want}`}</div>`);
       } else {
         mic.classList.remove('rec');
-        $('#hint').textContent = 'Máy này không chấm được câu dài (cần Chrome có nhận dạng giọng). Đọc to theo mẫu rồi bấm Tiếp tục.'; showNext('Tiếp tục');
+        setHint('Máy này không chấm được câu dài (cần Chrome có nhận dạng giọng). Đọc to theo mẫu rồi bấm Tiếp tục.'); showNext('Tiếp tục');
       }
     } catch (e) {
       mic.classList.remove('rec');
       const msg = /not-allowed|Permission|denied/i.test(e.message) ? 'Chưa cho phép micro. Bấm biểu tượng ổ khoá trên thanh địa chỉ → cho phép Micro.' : /network/i.test(e.message) ? 'Chấm giọng cần mạng. Kiểm tra wifi/4G rồi thử lại.' : /no-speech|aborted/i.test(e.message) ? 'Chưa nghe thấy gì, nói to hơn nhé.' : 'Không chấm được: ' + e.message;
-      $('#hint').textContent = msg;
+      setHint(msg);
     }
   };
 }
@@ -1127,14 +1136,13 @@ function finishLesson() {
     cs.days[o.day] = { done: true, stars: Math.max(stars, prev?.stars || 0), date: today() };
     delete cs.prog[o.day];
     if (!prev?.done) { bonus = 100; gainXp(bonus); earn(50); }
-    dailyRoll(); S.daily.lessons++;
-    save();
+    markDayDone(); // A70
   }
   addStudyTime();
   if (o.tut) { const c = cay(); if (!c.tut) { c.tut = true; addCoins(C.id, 100); L.coins = (L.coins || 0) + 100; save(); } }
   const extra = o.tut ? ['🔑 Chìa khoá sạp: từ giờ sạp là của em', '💰 Thưởng mở hàng +100' + TH().currency] : cayAfter(o, acc);
   L.done = true; sfx('up'); confetti(stars * 40);
-  if (L.pendingUp) setTimeout(showLevelUp, 900);
+  if (L.pendingUp) setTimeout(() => L && L.done && showLevelUp(), 900);
   app.innerHTML = `<div class="lesson"><div class="l-body"><div class="result">
     <div class="big">${stars === 3 ? '🏆' : stars === 2 ? '🎖️' : '🎉'}</div>
     <div class="h1">${o.day ? (isShop() ? 'Đóng cửa ngày ' : 'Hết ca ngày ') + o.day + '!' : esc(o.title) + ' xong!'}</div>
@@ -1161,7 +1169,7 @@ function startExam(day) {
   const steps = [{ kind: 'boss-intro', unit: '__exam', n: 40 }, ...examQuestions(Date.now() % 1e6)];
   C._u.__exam = { icon: '🏯', title: C.exam.title };
   startLesson(steps, { title: C.exam.title, exam: true, examDay: day, srs: false });
-  L.exam = { score: 0, sec: {} };
+  L.exam = { score: 0, sec: {} }; { const ex = courseState(C.id).exam; L.xpOff = ex.lastDay === today(); ex.lastDay = today(); save(); } // A85: ghi ngày thi ngay lúc vào, bỏ dở rồi thi lại cũng không cộng XP
   // ghi đè lời mở đầu
   app.querySelector('.result .h1').textContent = C.exam.title;
   app.querySelector('.result .sub').textContent = `${steps.length - 1} câu · ${C.exam.minutes} phút · mỗi câu đúng ${Math.round(C.exam.total / (steps.length - 1))} điểm. Đạt từ ${C.exam.pass}/${C.exam.total}. Bỏ qua lời giải, chỉ báo đúng sai.`;
@@ -1205,10 +1213,11 @@ function stExamQ(s) {
 function examEnd() {
   const sc = Math.round(L.exam.score), pass = sc >= C.exam.pass;
   const cs = courseState(C.id);
-  cs.exam.tries++; cs.exam.best = Math.max(cs.exam.best, sc);
+  cs.exam.tries++; cs.exam.best = Math.max(cs.exam.best, sc); L.xpOff = false; cs.exam.lastDay = today();
   if (pass) { cs.exam.passed = true; save(); }
-  if (pass && L.opt.examDay) { cs.days[L.opt.examDay] = { done: true, stars: sc >= 180 ? 3 : sc >= 150 ? 2 : 1, date: today() }; gainXp(300); }
-  L.done = true; if (L.pendingUp) setTimeout(showLevelUp, 1200);
+  if (pass && L.opt.examDay) { const prev = cs.days[L.opt.examDay]; cs.days[L.opt.examDay] = { done: true, stars: Math.max(prev?.stars || 0, sc >= 180 ? 3 : sc >= 150 ? 2 : 1), date: today() }; if (!prev?.done) gainXp(300); }
+  addStudyTime(); markDayDone(); const extra = cayAfter({ day: L.opt.examDay || 1 }, sc / C.exam.total); // A70: thi (kể cả thi lại sau phá đảo) cũng là học xong hôm nay
+  L.done = true; if (L.pendingUp) setTimeout(() => L && L.done && showLevelUp(), 1200); // A82: đã bấm Xong sang màn khác thì không đè
   save(); sfx(pass ? 'up' : 'bad'); if (pass) confetti(160);
   const listen = Object.entries(L.exam.sec).filter(([k]) => k.startsWith('Nghe')).reduce((a, [, v]) => a + v[0], 0) * 5;
   const read = Object.entries(L.exam.sec).filter(([k]) => k.startsWith('Đọc')).reduce((a, [, v]) => a + v[0], 0) * 5;
@@ -1218,6 +1227,7 @@ function examEnd() {
     <div style="font-size:64px;font-weight:900;color:${pass ? 'var(--jade)' : 'var(--red)'}">${sc}<span style="font-size:24px;color:var(--mute)">/${C.exam.total}</span></div>
     <p class="sub">Nghe ${listen}/100 · Đọc ${read}/100 · Cần ${C.exam.pass} để đạt. Kỷ lục: ${cs.exam.best}</p>
     <div class="card" style="text-align:left">${Object.entries(L.exam.sec).map(([k, v]) => `<div class="row" style="margin:6px 0"><div class="grow small" style="color:var(--ink)">${esc(k)}</div><b>${v[0]}/${v[1]}</b></div>`).join('')}</div>
+    ${extra.length ? `<div class="card rew">${extra.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : ''}
     <p class="sub">${pass ? (allCourses().find((c) => c.id === C.id.replace(/\d+$/, (n) => +n + 1))?.soon ? 'Thế giới tiếp theo đang được xây, sắp mở!' : '') : 'Vào Ôn tập để luyện các từ hay sai, rồi khiêu chiến lại.'}</p>
   </div></div><div class="l-foot"><button class="btn jade" id="back">Xong</button></div></div>`;
   $('#back').onclick = () => { L = null; go('map'); };
@@ -1425,7 +1435,7 @@ function checkUnlocks() {
   fresh.forEach((f) => {
     c.unl.push(f.id);
     if (f.id === 'ward') { giveItem('sFirst'); lines.push('Áo đồng phục sạp đã vào tủ đồ'); }
-    if (f.id === 'spin') { const g = grantTk(3, 'mở vòng quay'); lines.push(`+${g} vé quay`); }
+    if (f.id === 'spin') lines.push(...giveTk(3, 'mở vòng quay', 'mở vòng quay')); // A71
   });
   save();
   modal(`<div class="m-kick">Ngày ${n} · Mở khoá mới</div>${fresh.map((f) => `<div class="unl"><span>${f.e}</span><div><b>${esc(f.n)}</b><div class="small">${esc(f.t)}</div></div></div>`).join('')}${lines.length ? `<div class="small" style="margin-top:8px;color:var(--gold)">${lines.join('<br>')}</div>` : ''}
@@ -1462,7 +1472,7 @@ function owned() { return Object.keys(cay().inv).length; }
 function tkLeft() { return TK_CAP - cay().d.tk; }
 
 // --- quà hằng ngày
-function giftReady() { dailyRoll(); return S.daily.lessons > 0 && cay().gift.last !== today(); }
+function giftReady() { dailyRoll(); const l = cay().gift.last; return S.daily.lessons > 0 && l !== today() && !backDay(l, today()); } // A81
 // Long 12/12: chuỗi có thêm mốc ngắn 5-10-15-25-40-60-90 (giữ 7-30-100), quà tăng dần, có ảnh
 const MILES = [
   { m: 5, ic: 'g-coin', t: '100 tệ', g: [['coin', 100]] },
@@ -1485,7 +1495,7 @@ function grant(list) {
   const c = cay(), out = [];
   list.forEach(([k, v]) => {
     if (k === 'coin') { addCoins(C.id, v); out.push({ k, n: v, t: '+' + v + ' ' + TH().currency }); }
-    else if (k === 'tk') { const got = grantTk(v, 'quà ngày'); if (got) out.push({ k, n: got, t: '+' + got + ' vé quay' }); if (got < v) { const b = (v - got) * 40; addCoins(C.id, b); out.push({ k: 'coin', n: b, t: '+' + b + ' ' + TH().currency + ' (đủ ' + TK_CAP + ' vé hôm nay, đổi ra tệ)' }); } } // A62: vé đầy thì quy ra tệ, không mất quà
+    else if (k === 'tk') { const t0 = cay().tk; const lines = giveTk(v, 'quà ngày', 'quà'); const got = cay().tk - t0; if (got) out.push({ k, n: got, t: '+' + got + ' vé quay' }); if (got < v) out.push({ k: 'coin', n: (v - got) * 40, t: lines[lines.length - 1].replace(': quà', '') }); } // A62/A71
     else if (k === 'frz') { c.frz += v; out.push({ k, n: v, t: '+' + v + ' phiếu nghỉ' }); }
     else { const { it, dup } = k === 'item' ? giveItem(v) : giveRandom(v, 'o'); out.push({ k: 'item', id: it.id, n: 1, t: nmOf(it) + (dup ? ' (trùng → mảnh)' : '') }); }
   });
@@ -1525,6 +1535,7 @@ function claimFx(el, got, done) {
     setTimeout(() => done && done(), Math.max(1900, t0 + 1100));
   }, 650);
 }
+const regift = () => { if (view === 'gift' && !lessonOn) renderGift(); }; // A74: nhận quà xong đã sang màn khác thì không vẽ đè
 function renderGift() {
   if (world3d) world3d.show(false); if (PHO) PHO.show(false);
   const c = cay(), ready = giftReady(), s = streakNow(), gotToday = c.gift.last === today();
@@ -1558,7 +1569,7 @@ function renderGift() {
       busy = true; const g = GIFTS[c.gift.i];
       const got = grant([[g.k === 'rare' ? 'rand' : g.k, g.k === 'rare' ? 'r' : g.n]]);
       c.gift.i = (c.gift.i + 1) % GIFTS.length; c.gift.last = today(); save();
-      claimFx(b, got, renderGift);
+      claimFx(b, got, regift);
     } else if (b.classList.contains('wait')) {
       sfx('tap'); modal(`<div class="m-kick">Quà ngày ${todayI + 1}</div><p style="text-align:center">Học xong bài hôm nay là ô này mở được. Học xong quay lại chạm đúng ô này để nhận.</p>`, [{ t: 'Để sau', cls: 'ghost' }, { t: 'Học ngay', cls: 'jade', fn: () => openDay(currentDay(C.id, PLAN)) }]);
     } else if (b.classList.contains('got')) toast('Ô này nhận rồi');
@@ -1567,7 +1578,7 @@ function renderGift() {
   app.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => {
     const x = MILES.find((y) => y.m === +b.dataset.m);
     if (busy) return;
-    if (b.classList.contains('ready')) { busy = true; c.miles.push(x.m); const got = grant(x.g); claimFx(b, got, renderGift); }
+    if (b.classList.contains('ready')) { busy = true; c.miles.push(x.m); const got = grant(x.g); claimFx(b, got, regift); }
     else if (b.classList.contains('got')) toast(`Mốc ${x.m} ngày đã nhận`);
     else toast(`Học liền ${x.m} ngày để nhận ${mileName(x)} (đang ${s} ngày)`);
   }));
@@ -1575,7 +1586,7 @@ function renderGift() {
 function streakRewards() {
   const c = cay(), s = streakNow(), out = [];
   const had = (c.mReady || []).length; syncMiles().filter((x) => c.mReady.indexOf(x.m) >= had).forEach((x) => out.push(`Đạt chuỗi ${x.m} ngày! Vào Quà 🎁 chạm để nhận ${mileName(x)}`));
-  if (s > 0 && s % 7 === 0 && c.tk7 !== s) { c.tk7 = s; const g = grantTk(1, 'chuỗi 7 ngày'); if (g) out.push('+1 vé: tròn ' + s + ' ngày chuỗi'); }
+  if (s > 0 && s % 7 === 0 && c.tk7 !== S.streak.last) { c.tk7 = S.streak.last; out.push(...giveTk(1, 'chuỗi 7 ngày', 'tròn ' + s + ' ngày chuỗi')); } // A71: đánh dấu theo NGÀY chuỗi, không theo số (đứt rồi lên lại 7 vẫn nhận)
   save(); return out;
 }
 
@@ -1717,14 +1728,13 @@ function renderNight() {
   };
 }
 
+// A71: MỘT luật vé cho mọi nguồn: trần {TK_CAP} vé/ngày, vé dư đổi 40 tệ/vé (không mất thưởng). Trả về dòng chữ để hiện.
+function giveTk(n, src, why) { const got = grantTk(n, src), out = []; if (got) out.push('+' + got + ' vé quay: ' + why); if (got < n) { const b = (n - got) * 40; addCoins(C.id, b); out.push('+' + b + TH().currency + ': ' + why + ' (đủ ' + TK_CAP + ' vé hôm nay, đổi ra tệ)'); } return out; }
 // --- sau mỗi phiên học: vé, chuỗi, ca đêm. Trả về các dòng thưởng để hiện ở màn kết quả.
 function cayAfter(o, acc) {
   const c = cay(), out = [];
-  if (o.day) {
-    markStudied();
-    if (!c.d.src.lesson && !c.d.lessonTk) { c.d.lessonTk = 1; const g = grantTk(1, 'lesson'); out.push(g ? '+1 vé quay: học xong bài ngày' : `Hôm nay đã đủ ${TK_CAP} vé quay, mai nhận tiếp`); }
-    out.push(...streakRewards());
-  }
+  if (o.day && !c.d.lessonTk) { c.d.lessonTk = 1; out.push(...giveTk(1, 'lesson', 'học xong bài ngày')); }
+  out.push(...streakRewards()); // chuỗi có thể tròn 7 nhờ ôn tập/ca đêm, không chỉ bài ngày
   if (o.night) {
     c.night++;
     if (o.night === 'review' && acc >= 0.8) c.d.np++;
@@ -1737,10 +1747,11 @@ function cayAfter(o, acc) {
 }
 function readHook() {
   const c = cay(); c.readOk++; c.d.read++;
-  if (c.d.read === 5) { const g = grantTk(1, 'đọc 5 câu'); if (g) toast('+1 vé quay: đọc đạt 5 câu hôm nay', 2200); }
+  if (c.d.read === 5) toast(giveTk(1, 'đọc 5 câu', 'đọc đạt 5 câu hôm nay').join(' · '), 2400);
   save();
 }
 // --- thời gian học + nhắc nghỉ (không khoá)
+const setHint = (t) => { const h = $('#hint'); if (h) h.textContent = t; }; // A79: mic trả kết quả sau khi đã thoát bài thì bỏ qua
 function addStudyTime() { if (L && L.tc) { cay().d.sec += (Date.now() - L.tc) / 1000; L.tc = Date.now(); save(); } }
 function restCheck() {
   const c = cay(); if (c.d.rest || !L || L.opt.exam) return;
