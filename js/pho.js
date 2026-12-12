@@ -137,7 +137,7 @@ export function placeAt(id) { const s = SPOTS.find((x) => x.id === id); if (P &&
 export function show(v) {
   if (!P) return;
   P.visible = v; P.box.style.visibility = v ? 'visible' : 'hidden'; document.body.classList.toggle('pho', v);
-  if (v) document.body.classList.add('w2'); // dùng chung kiểu HUD + cột nút của cảnh 2D
+  // lớp w2 trên body do go() trong app.js quyết (A78)
   clearTimeout(P.sayT); if (!v) { document.querySelectorAll('.ph-say').forEach((x) => x.remove()); return; }
   applyTime(); requestAnimationFrame(layout); setTimeout(layout, 300); if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(layout));
   P.sayT = setTimeout(loop, 1500);
